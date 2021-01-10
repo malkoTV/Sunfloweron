@@ -32,36 +32,36 @@ public class Board : MonoBehaviour
 
         dicts[0].Add(Side.top_right, new Vertice(TileType.field));
         dicts[0].Add(Side.top_left, new Vertice(TileType.field));
-        temp = new Vertice(TileType.field);
+        temp = new Vertice(TileType.field, 2);
         dicts[0].Add(Side.bottom_right, temp);
         dicts[0].Add(Side.bottom_left, temp);
 
         //21 tile
-        temp = new Vertice(TileType.field);
+        temp = new Vertice(TileType.field, 5);
         dicts[1].Add(Side.top, temp);
         dicts[1].Add(Side.right, temp);
 
         dicts[1].Add(Side.top_right, temp);
         dicts[1].Add(Side.top_left, temp);
         dicts[1].Add(Side.bottom_right, temp);
-        dicts[1].Add(Side.bottom_left, new Vertice(TileType.field));
+        dicts[1].Add(Side.bottom_left, new Vertice(TileType.field, 2));
 
-        temp = new Vertice(TileType.road);
+        temp = new Vertice(TileType.road, 2);
         dicts[1].Add(Side.bottom, temp);
         dicts[1].Add(Side.left, temp);
 
         //19 tile
         dicts[2].Add(Side.top, new Vertice(TileType.city));
 
-        temp = new Vertice(TileType.road);
+        temp = new Vertice(TileType.road, 2);
         dicts[2].Add(Side.right, temp);
         dicts[2].Add(Side.left, temp);
 
-        temp = new Vertice(TileType.field);
+        temp = new Vertice(TileType.field, 2);
         dicts[2].Add(Side.top_right, temp);
         dicts[2].Add(Side.top_left, temp);
 
-        temp = new Vertice(TileType.field);
+        temp = new Vertice(TileType.field, 3);
         dicts[2].Add(Side.bottom_right, temp);
         dicts[2].Add(Side.bottom_left, temp);
         dicts[2].Add(Side.bottom, temp);
@@ -110,23 +110,16 @@ public class Board : MonoBehaviour
     {
         if (currentTile != null)
         {
-            //Print(currentTileScript.IndicatorArray);
-            bool canBePlaced = currentTileScript.CheckPlacement();
-            if (canBePlaced)
+            if (currentTileScript.CheckPlacement())
             {
-                currentTileCollider.size = colliderSize;
-                currentTileScript.PlaceTile();
-
-                currentTile.GetComponent<SpriteRenderer>().sortingOrder = 0;
-
-                UpdateMap();
-
-                //map.Add(currentTile); //not sure if I need it
-                RemoveCurrentTile();
+                Debug.Log("Can be placed");
+                currentTileScript.Place();
             }
             else
             {
                 //show text - tile cannot be placed
+                //Print the reasons
+                Debug.Log("Cannot be placed");
             }
         }
     }
