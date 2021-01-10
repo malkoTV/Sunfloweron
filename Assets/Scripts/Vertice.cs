@@ -12,13 +12,18 @@ public class Vertice : MonoBehaviour
         private set;
         get;
     }
-    Vertice[] edges;
+
+    public HashSet<Vertice> edges = new HashSet<Vertice>();
+
+    public bool isComplete
+    {
+        get { return (edgeCount == edges.Count); }
+    }
 
     public Vertice(TileType verticeType, int count = 1)
     {
         type = verticeType;
         //if(type == TileType.field) { edgeCount = 2;}
         edgeCount = count;
-        edges = new Vertice[edgeCount];
     }
 }

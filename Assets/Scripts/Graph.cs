@@ -4,15 +4,34 @@ using UnityEngine;
 
 public class Graph : MonoBehaviour
 {
-    // Start is called before the first frame update
-    void Start()
+    private List<Vertice> vertices = new List<Vertice>();
+    TileType type;
+    bool complete;
+
+    public Graph(Vertice first)
     {
-        
+        vertices.Add(first);
+        type = first.type;
     }
 
-    // Update is called once per frame
-    void Update()
+    public bool isComplete()
     {
-        
+        foreach (Vertice vert in vertices)
+        {
+            if (!vert.isComplete)
+            {
+                complete = false;
+                break;
+            }
+        }
+        return complete;
+    }
+
+    public void AddVertice(Vertice toAdd)
+    {
+        if(!vertices.Contains(toAdd))
+        {
+            vertices.Add(toAdd);
+        }
     }
 }

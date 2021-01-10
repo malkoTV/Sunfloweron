@@ -4,6 +4,8 @@ using UnityEngine;
 
 public class Board : MonoBehaviour
 {
+    private List<Graph> graphs = new List<Graph>();
+
     public GameObject[] tileObj;
     private Dictionary<Side, Vertice>[] dicts = new Dictionary<Side, Vertice>[3];
   
@@ -72,6 +74,32 @@ public class Board : MonoBehaviour
         {
             tileObj[i].GetComponent<TileScript>().Initialize(dicts[i]);
         }
+
+        //init 19 tile with graphs
+        /*Vertice[] vert = tileObj[2].GetComponent<TileScript>().vertices.Values;
+        for (int i = 0; i < vert.Lenght; i++)
+        {
+            vert[i].graph = new Graph(vert[i]);
+            graphs.Add(vert[i].graph);
+        }*/
+
+        /*Side[] keys = tileObj[2].GetComponent<TileScript>().vertices.keys;
+        for (int i = 0; i < keys.Length; i++)
+        {
+            keys[i].
+        }*/
+
+        tileObj[2].GetComponent<TileScript>().vertices[Side.top].graph = 
+            new Graph(tileObj[2].GetComponent<TileScript>().vertices[Side.top]);
+        graphs.Add(tileObj[2].GetComponent<TileScript>().vertices[Side.top].graph);
+
+        tileObj[2].GetComponent<TileScript>().vertices[Side.left].graph =
+            new Graph(tileObj[2].GetComponent<TileScript>().vertices[Side.left]);
+        graphs.Add(tileObj[2].GetComponent<TileScript>().vertices[Side.left].graph);
+
+        tileObj[2].GetComponent<TileScript>().vertices[Side.bottom].graph =
+            new Graph(tileObj[2].GetComponent<TileScript>().vertices[Side.bottom]);
+        graphs.Add(tileObj[2].GetComponent<TileScript>().vertices[Side.bottom].graph);
     }
 
     #region Movement
@@ -121,6 +149,14 @@ public class Board : MonoBehaviour
                 //Print the reasons
                 Debug.Log("Cannot be placed");
             }
+        }
+    }
+
+    public void Check()
+    {
+        foreach(Graph graph in graphs)
+        {
+            Debug.Log("Graph " + graph + " complete " + graph.isComplete());
         }
     }
 

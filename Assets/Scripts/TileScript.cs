@@ -21,7 +21,7 @@ public class TileScript : MonoBehaviour
     Vector3 colliderSize;
 
     //vertices present on the tiles
-    Dictionary<Side, Vertice> vertices = new Dictionary<Side, Vertice>();
+    public Dictionary<Side, Vertice> vertices = new Dictionary<Side, Vertice>();
     
     void Start()
     {
@@ -117,26 +117,38 @@ public class TileScript : MonoBehaviour
 
     public void Place()
     {
+        int i = 0;
+
         foreach (Side side in neighbours.Keys)
         {
             vertices[side].graph = neighbours[side].vertices[Opposite(side)].graph;
-            switch(side)
+            vertices[side].edges.Add(neighbours[side].vertices[Opposite(side)]);
+
+            switch (side)
             {
                 case Side.top:
                     vertices[Side.top_right].graph = neighbours[side].vertices[Side.bottom_right].graph;
+                    vertices[Side.top_right].edges.Add(neighbours[side].vertices[Side.bottom_right]);
                     vertices[Side.top_left].graph = neighbours[side].vertices[Side.bottom_left].graph;
+                    vertices[Side.top_left].edges.Add(neighbours[side].vertices[Side.bottom_left]);
                     break;
                 case Side.right:
                     vertices[Side.top_right].graph = neighbours[side].vertices[Side.top_left].graph;
+                    vertices[Side.top_right].edges.Add(neighbours[side].vertices[Side.top_left]);
                     vertices[Side.bottom_right].graph = neighbours[side].vertices[Side.bottom_left].graph;
+                    vertices[Side.bottom_right].edges.Add(neighbours[side].vertices[Side.bottom_left]);
                     break;
                 case Side.bottom:
                     vertices[Side.bottom_right].graph = neighbours[side].vertices[Side.top_right].graph;
+                    vertices[Side.bottom_right].edges.Add(neighbours[side].vertices[Side.top_right]);
                     vertices[Side.bottom_left].graph = neighbours[side].vertices[Side.top_left].graph;
+                    vertices[Side.bottom_left].edges.Add(neighbours[side].vertices[Side.top_left]);
                     break;
                 case Side.left:
                     vertices[Side.top_left].graph = neighbours[side].vertices[Side.top_right].graph;
+                    vertices[Side.top_left].edges.Add(neighbours[side].vertices[Side.top_left]);
                     vertices[Side.bottom_left].graph = neighbours[side].vertices[Side.bottom_right].graph;
+                    vertices[Side.bottom_left].edges.Add(neighbours[side].vertices[Side.bottom_right]);
                     break;
             }
         }
