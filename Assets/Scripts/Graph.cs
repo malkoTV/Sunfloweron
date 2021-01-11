@@ -5,7 +5,7 @@ using UnityEngine;
 public class Graph : MonoBehaviour
 {
     private List<Vertice> vertices = new List<Vertice>();
-    TileType type;
+    public TileType type;
     bool complete;
 
     public Graph(Vertice first)
@@ -29,7 +29,7 @@ public class Graph : MonoBehaviour
 
     public void AddVertice(Vertice toAdd)
     {
-        if(!vertices.Contains(toAdd))
+        if(!vertices.Contains(toAdd) && toAdd.type == type)
         {
             vertices.Add(toAdd);
         }

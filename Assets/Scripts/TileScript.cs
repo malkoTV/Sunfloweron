@@ -5,6 +5,7 @@ using System;
 
 public class TileScript : MonoBehaviour
 {
+    public static Board board;
     double difference = 0.1;
     //scriptable object
 
@@ -110,6 +111,18 @@ public class TileScript : MonoBehaviour
         }
     }
 
+    private static Side[] MainSides()
+    {
+        Side[] arr = { Side.top, Side.right, Side.bottom, Side.left };
+        return arr;
+    }
+
+    private static Side[] SubSides()
+    {
+        Side[] arr = { Side.top_right, Side.bottom_right, Side.top_left, Side.bottom_left };
+        return arr;
+    }
+
     public void Rotate()
     {
 
@@ -117,40 +130,46 @@ public class TileScript : MonoBehaviour
 
     public void Place()
     {
-        int i = 0;
-
         foreach (Side side in neighbours.Keys)
         {
-            vertices[side].graph = neighbours[side].vertices[Opposite(side)].graph;
-            vertices[side].edges.Add(neighbours[side].vertices[Opposite(side)]);
+            //connect each neigbour to the current tile 
+            neighbours[side].neighbours.Add(Opposite(side), this);
 
-            switch (side)
+            //connect vertices on the main sides (top, bottom, right, left)
+            vertices[side].edges.Add(neighbours[side].vertices[Opposite(side)]); //this tile to neigh
+            neighbours[side].vertices[Opposite(side)].edges(vertices[side]); //neigh to this
+
+            //connect this (new) tile to existing graphs
+            //if a vertice already has a graph - skip
+            if (vertices[side].graph == null)
             {
-                case Side.top:
-                    vertices[Side.top_right].graph = neighbours[side].vertices[Side.bottom_right].graph;
-                    vertices[Side.top_right].edges.Add(neighbours[side].vertices[Side.bottom_right]);
-                    vertices[Side.top_left].graph = neighbours[side].vertices[Side.bottom_left].graph;
-                    vertices[Side.top_left].edges.Add(neighbours[side].vertices[Side.bottom_left]);
-                    break;
-                case Side.right:
-                    vertices[Side.top_right].graph = neighbours[side].vertices[Side.top_left].graph;
-                    vertices[Side.top_right].edges.Add(neighbours[side].vertices[Side.top_left]);
-                    vertices[Side.bottom_right].graph = neighbours[side].vertices[Side.bottom_left].graph;
-                    vertices[Side.bottom_right].edges.Add(neighbours[side].vertices[Side.bottom_left]);
-                    break;
-                case Side.bottom:
-                    vertices[Side.bottom_right].graph = neighbours[side].vertices[Side.top_right].graph;
-                    vertices[Side.bottom_right].edges.Add(neighbours[side].vertices[Side.top_right]);
-                    vertices[Side.bottom_left].graph = neighbours[side].vertices[Side.top_left].graph;
-                    vertices[Side.bottom_left].edges.Add(neighbours[side].vertices[Side.top_left]);
-                    break;
-                case Side.left:
-                    vertices[Side.top_left].graph = neighbours[side].vertices[Side.top_right].graph;
-                    vertices[Side.top_left].edges.Add(neighbours[side].vertices[Side.top_left]);
-                    vertices[Side.bottom_left].graph = neighbours[side].vertices[Side.bottom_right].graph;
-                    vertices[Side.bottom_left].edges.Add(neighbours[side].vertices[Side.bottom_right]);
-                    break;
+                vertices[side].graph = neighbours[side].vertices[side].graph;
+                vertices[side].graph.AddVertice(vertices[side]);
+            }
+            else
+            {
+                //have to merge graphs
+            }
+            
+        }
+
+        //create new graphs for empty sides
+        foreach(Side side in MainSides())
+        {
+            //if tile has no neighbor on this side
+            if(!neighbours.ContainsKey(side))
+            {
+                //if the vertic on this side has no graph
+                if (vertices[side].graph == null)
+                {
+                    //vertice is "hanging" and needs a graph
+                    vertices[side].graph = new Graph(vertices[side]);
+                    board.graphs.Add(vertices[side].graph);
+                }
             }
         }
+
+        //connect subsides (top_left etc.)
+        //make new graphs for subsides
     }
 }

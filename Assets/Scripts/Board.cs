@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class Board : MonoBehaviour
 {
-    private List<Graph> graphs = new List<Graph>();
+    public List<Graph> graphs = new List<Graph>();
 
     public GameObject[] tileObj;
     private Dictionary<Side, Vertice>[] dicts = new Dictionary<Side, Vertice>[3];
@@ -19,9 +19,10 @@ public class Board : MonoBehaviour
 
     void Start()
     {
+        TileScript.board = this;
         Vertice temp;
 
-        for(int i = 0; i < 3; i++)
+        for(int i = 0; i < 4; i++)
         {
             dicts[i] = new Dictionary<Side, Vertice>();
         }
@@ -34,7 +35,7 @@ public class Board : MonoBehaviour
 
         dicts[0].Add(Side.top_right, new Vertice(TileType.field));
         dicts[0].Add(Side.top_left, new Vertice(TileType.field));
-        temp = new Vertice(TileType.field, 2);
+        temp = new Vertice(TileType.field);
         dicts[0].Add(Side.bottom_right, temp);
         dicts[0].Add(Side.bottom_left, temp);
 
@@ -59,7 +60,7 @@ public class Board : MonoBehaviour
         dicts[2].Add(Side.right, temp);
         dicts[2].Add(Side.left, temp);
 
-        temp = new Vertice(TileType.field, 2);
+        temp = new Vertice(TileType.field);
         dicts[2].Add(Side.top_right, temp);
         dicts[2].Add(Side.top_left, temp);
 
@@ -68,9 +69,12 @@ public class Board : MonoBehaviour
         dicts[2].Add(Side.bottom_left, temp);
         dicts[2].Add(Side.bottom, temp);
 
+        //14 tile
+
+
         currentTileScript = currentTile.GetComponent<TileScript>();
 
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < 4; i++)
         {
             tileObj[i].GetComponent<TileScript>().Initialize(dicts[i]);
         }
@@ -88,6 +92,9 @@ public class Board : MonoBehaviour
         {
             keys[i].
         }*/
+
+        /*Graph t = new Graph();
+        graphs.Add(t);*/
 
         tileObj[2].GetComponent<TileScript>().vertices[Side.top].graph = 
             new Graph(tileObj[2].GetComponent<TileScript>().vertices[Side.top]);
@@ -156,7 +163,7 @@ public class Board : MonoBehaviour
     {
         foreach(Graph graph in graphs)
         {
-            Debug.Log("Graph " + graph + " complete " + graph.isComplete());
+            Debug.Log("Graph " + graph.type.ToString() + " complete " + graph.isComplete());
         }
     }
 
