@@ -8,6 +8,7 @@ public class Tile : ScriptableObject
     public int index;
     public Sprite sprite;
     public bool shield;
+    public bool cloister;
 }
 
 public enum Side

@@ -7,7 +7,9 @@ public class TileScript : MonoBehaviour
 {
     public static Board board;
     double difference = 0.1;
+
     //scriptable object
+    public Tile tile;
 
     public int index;
     public bool NotPlaced
@@ -31,10 +33,13 @@ public class TileScript : MonoBehaviour
         colliderSize = tileCollider.size;
     }
 
-    public void Initialize(Dictionary<Side, Vertice> vertices)
+    public void Initialize(Tile tileScrptableObj, Dictionary<Side, Vertice> vertices)
     {
         NotPlaced = true;
-        this.vertices = vertices;
+        foreach(Side s in vertices.Keys)
+        {
+            this.vertices.Add(s, vertices[s]);
+        }
     }
 
     public bool CheckPlacement()
@@ -111,6 +116,13 @@ public class TileScript : MonoBehaviour
         }
     }
 
+    public static Side[] Sides()
+    {
+        Side[] arr = { Side.top, Side.right, Side.bottom, Side.left,
+        Side.top_right, Side.bottom_right, Side.top_left, Side.bottom_left };
+        return arr;
+    }
+
     private static Side[] MainSides()
     {
         Side[] arr = { Side.top, Side.right, Side.bottom, Side.left };
@@ -157,7 +169,6 @@ public class TileScript : MonoBehaviour
                     neighbours[side].vertices[Opposite(side)].graph.Merge(vertices[side].graph);
                 }
             }
-
         }
 
         //create new graphs for empty sides
