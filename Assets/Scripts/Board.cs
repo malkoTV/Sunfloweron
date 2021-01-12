@@ -7,7 +7,7 @@ public class Board : MonoBehaviour
     public List<Graph> graphs = new List<Graph>();
 
     public GameObject[] tileObj;
-    private Dictionary<Side, Vertice>[] dicts = new Dictionary<Side, Vertice>[3];
+    private Dictionary<Side, Vertice>[] dicts = new Dictionary<Side, Vertice>[4];
   
     private int[] tileIdx = { 18, 21, 19 };
 
@@ -20,6 +20,7 @@ public class Board : MonoBehaviour
     void Start()
     {
         TileScript.board = this;
+        Graph.board = this;
         Vertice temp;
 
         for(int i = 0; i < 4; i++)
@@ -80,30 +81,22 @@ public class Board : MonoBehaviour
         }
 
         //init 19 tile with graphs
-        /*Vertice[] vert = tileObj[2].GetComponent<TileScript>().vertices.Values;
-        for (int i = 0; i < vert.Lenght; i++)
-        {
-            vert[i].graph = new Graph(vert[i]);
-            graphs.Add(vert[i].graph);
-        }*/
-
-        /*Side[] keys = tileObj[2].GetComponent<TileScript>().vertices.keys;
-        for (int i = 0; i < keys.Length; i++)
-        {
-            keys[i].
-        }*/
-
-        /*Graph t = new Graph();
-        graphs.Add(t);*/
-
+        //city graph
         tileObj[2].GetComponent<TileScript>().vertices[Side.top].graph = 
             new Graph(tileObj[2].GetComponent<TileScript>().vertices[Side.top]);
         graphs.Add(tileObj[2].GetComponent<TileScript>().vertices[Side.top].graph);
 
+        //field 1 graph
+        tileObj[2].GetComponent<TileScript>().vertices[Side.top_left].graph =
+            new Graph(tileObj[2].GetComponent<TileScript>().vertices[Side.top_left]);
+        graphs.Add(tileObj[2].GetComponent<TileScript>().vertices[Side.top_left].graph);
+
+        //road graph
         tileObj[2].GetComponent<TileScript>().vertices[Side.left].graph =
             new Graph(tileObj[2].GetComponent<TileScript>().vertices[Side.left]);
         graphs.Add(tileObj[2].GetComponent<TileScript>().vertices[Side.left].graph);
 
+        //field 2 graph
         tileObj[2].GetComponent<TileScript>().vertices[Side.bottom].graph =
             new Graph(tileObj[2].GetComponent<TileScript>().vertices[Side.bottom]);
         graphs.Add(tileObj[2].GetComponent<TileScript>().vertices[Side.bottom].graph);

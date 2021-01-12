@@ -136,8 +136,8 @@ public class TileScript : MonoBehaviour
             neighbours[side].neighbours.Add(Opposite(side), this);
 
             //connect vertices on the main sides (top, bottom, right, left)
-            vertices[side].edges.Add(neighbours[side].vertices[Opposite(side)]); //this tile to neigh
-            neighbours[side].vertices[Opposite(side)].edges(vertices[side]); //neigh to this
+            vertices[side].edges.Add(neighbours[side].vertices[Opposite(side)]); //this tile to neighbour
+            neighbours[side].vertices[Opposite(side)].edges.Add(vertices[side]); //neighbour to this
 
             //connect this (new) tile to existing graphs
             //if a vertice already has a graph - skip
@@ -148,9 +148,16 @@ public class TileScript : MonoBehaviour
             }
             else
             {
-                //have to merge graphs
+                if (vertices[side].graph != neighbours[side].vertices[Opposite(side)].graph)
+                {
+                    vertices[side].graph = neighbours[side].vertices[side].graph;
+                    vertices[side].graph.AddVertice(vertices[side]);
+
+                    //have to merge graphs 
+                    neighbours[side].vertices[Opposite(side)].graph.Merge(vertices[side].graph);
+                }
             }
-            
+
         }
 
         //create new graphs for empty sides
@@ -170,6 +177,227 @@ public class TileScript : MonoBehaviour
         }
 
         //connect subsides (top_left etc.)
+
+        if (neighbours.ContainsKey(Side.top))
+        {
+            //top side - left
+            if (vertices[Side.top_left].type == neighbours[Side.top].vertices[Side.bottom_left].type)
+            {
+                //connect vertices
+                vertices[Side.top_left].edges.Add(neighbours[Side.top].vertices[Side.bottom_left]); //this tile to neighbour
+                neighbours[Side.top].vertices[Side.bottom_left].edges.Add(vertices[Side.top_left]); //neighbour to this
+
+                //connect graphs
+                if (vertices[Side.top_left].graph == null)
+                {
+                    vertices[Side.top_left].graph = neighbours[Side.top].vertices[Side.bottom_left].graph;
+                    vertices[Side.top_left].graph.AddVertice(vertices[Side.top_left]);
+                }
+                else
+                {
+                    if (vertices[Side.top_left].graph != neighbours[Side.top].vertices[Side.bottom_left].graph)
+                    {
+                        vertices[Side.top_left].graph = neighbours[Side.top].vertices[Side.bottom_left].graph;
+                        vertices[Side.top_left].graph.AddVertice(vertices[Side.top_left]);
+
+                        //have to merge graphs 
+                        neighbours[Side.top].vertices[Side.bottom_left].graph.Merge(vertices[Side.top_left].graph);
+                    }
+                }
+            }
+
+            //top side - right
+            if (vertices[Side.top_right].type == neighbours[Side.top].vertices[Side.bottom_right].type)
+            {
+                //connect vertices
+                vertices[Side.top_right].edges.Add(neighbours[Side.top].vertices[Side.bottom_right]); //this tile to neighbour
+                neighbours[Side.top].vertices[Side.bottom_right].edges.Add(vertices[Side.top_right]); //neighbour to this
+
+                //connect graphs
+                if (vertices[Side.top_right].graph == null)
+                {
+                    vertices[Side.top_right].graph = neighbours[Side.top].vertices[Side.bottom_right].graph;
+                    vertices[Side.top_right].graph.AddVertice(vertices[Side.top_right]);
+                }
+                else
+                {
+                    if (vertices[Side.top_right].graph != neighbours[Side.top].vertices[Side.bottom_right].graph)
+                    {
+                        vertices[Side.top_right].graph = neighbours[Side.top].vertices[Side.bottom_right].graph;
+                        vertices[Side.top_right].graph.AddVertice(vertices[Side.top_right]);
+
+                        //have to merge graphs 
+                        neighbours[Side.top].vertices[Side.bottom_right].graph.Merge(vertices[Side.top_right].graph);
+                    }
+                }
+            }
+        }
+
+        if (neighbours.ContainsKey(Side.left))
+        {
+            //left side - top
+            if (vertices[Side.top_left].type == neighbours[Side.left].vertices[Side.top_right].type)
+            {
+                //connect vertices
+                vertices[Side.top_left].edges.Add(neighbours[Side.left].vertices[Side.top_right]); //this tile to neighbour
+                neighbours[Side.left].vertices[Side.top_right].edges.Add(vertices[Side.top_left]); //neighbour to this
+
+                //connect graphs
+                if (vertices[Side.top_left].graph == null)
+                {
+                    vertices[Side.top_left].graph = neighbours[Side.left].vertices[Side.top_right].graph;
+                    vertices[Side.top_left].graph.AddVertice(vertices[Side.top_left]);
+                }
+                else
+                {
+                    if (vertices[Side.top_left].graph != neighbours[Side.left].vertices[Side.top_right].graph)
+                    {
+                        vertices[Side.top_left].graph = neighbours[Side.left].vertices[Side.top_right].graph;
+                        vertices[Side.top_left].graph.AddVertice(vertices[Side.top_left]);
+
+                        //have to merge graphs 
+                        neighbours[Side.left].vertices[Side.top_right].graph.Merge(vertices[Side.top_left].graph);
+                    }
+                }
+            }
+
+            //left side - bottom
+            if (vertices[Side.bottom_left].type == neighbours[Side.left].vertices[Side.bottom_right].type)
+            {
+                //connect vertices
+                vertices[Side.bottom_left].edges.Add(neighbours[Side.left].vertices[Side.bottom_right]); //this tile to neighbour
+                neighbours[Side.left].vertices[Side.bottom_right].edges.Add(vertices[Side.bottom_left]); //neighbour to this
+
+                //connect graphs
+                if (vertices[Side.bottom_left].graph == null)
+                {
+                    vertices[Side.bottom_left].graph = neighbours[Side.left].vertices[Side.bottom_right].graph;
+                    vertices[Side.bottom_left].graph.AddVertice(vertices[Side.bottom_left]);
+                }
+                else
+                {
+                    if (vertices[Side.bottom_left].graph != neighbours[Side.left].vertices[Side.bottom_right].graph)
+                    {
+                        vertices[Side.bottom_left].graph = neighbours[Side.left].vertices[Side.bottom_right].graph;
+                        vertices[Side.bottom_left].graph.AddVertice(vertices[Side.bottom_left]);
+
+                        //have to merge graphs 
+                        neighbours[Side.left].vertices[Side.bottom_right].graph.Merge(vertices[Side.bottom_left].graph);
+                    }
+                }
+            }
+        }
+
+        if (neighbours.ContainsKey(Side.bottom))
+        {
+            //bottom side - left
+            if (vertices[Side.bottom_left].type == neighbours[Side.bottom].vertices[Side.top_left].type)
+            {
+                //connect vertices
+                vertices[Side.bottom_left].edges.Add(neighbours[Side.bottom].vertices[Side.top_left]); //this tile to neighbour
+                neighbours[Side.bottom].vertices[Side.top_left].edges.Add(vertices[Side.bottom_left]); //neighbour to this
+
+                //connect graphs
+                if (vertices[Side.bottom_left].graph == null)
+                {
+                    vertices[Side.bottom_left].graph = neighbours[Side.bottom].vertices[Side.top_left].graph;
+                    vertices[Side.bottom_left].graph.AddVertice(vertices[Side.bottom_left]);
+                }
+                else
+                {
+                    if (vertices[Side.top_left].graph != neighbours[Side.bottom].vertices[Side.bottom_left].graph)
+                    {
+                        vertices[Side.bottom_left].graph = neighbours[Side.bottom].vertices[Side.top_left].graph;
+                        vertices[Side.bottom_left].graph.AddVertice(vertices[Side.bottom_left]);
+
+                        //have to merge graphs 
+                        neighbours[Side.bottom].vertices[Side.top_left].graph.Merge(vertices[Side.bottom_left].graph);
+                    }
+                }
+            }
+
+            //bottom side - right
+            if (vertices[Side.top_right].type == neighbours[Side.top].vertices[Side.bottom_right].type)
+            {
+                //connect vertices
+                vertices[Side.top_right].edges.Add(neighbours[Side.top].vertices[Side.bottom_right]); //this tile to neighbour
+                neighbours[Side.top].vertices[Side.bottom_right].edges.Add(vertices[Side.top_right]); //neighbour to this
+
+                //connect graphs
+                if (vertices[Side.top_right].graph == null)
+                {
+                    vertices[Side.top_right].graph = neighbours[Side.top].vertices[Side.bottom_right].graph;
+                    vertices[Side.top_right].graph.AddVertice(vertices[Side.top_right]);
+                }
+                else
+                {
+                    if (vertices[Side.top_right].graph != neighbours[Side.top].vertices[Side.bottom_right].graph)
+                    {
+                        vertices[Side.top_right].graph = neighbours[Side.top].vertices[Side.bottom_right].graph;
+                        vertices[Side.top_right].graph.AddVertice(vertices[Side.top_right]);
+
+                        //have to merge graphs 
+                        neighbours[Side.top].vertices[Side.bottom_right].graph.Merge(vertices[Side.top_right].graph);
+                    }
+                }
+            }
+        }
+
+        if (neighbours.ContainsKey(Side.right))
+        {
+            //left side - bottom
+            if (vertices[Side.bottom_right].type == neighbours[Side.right].vertices[Side.bottom_left].type)
+            {
+                //connect vertices
+                vertices[Side.bottom_right].edges.Add(neighbours[Side.right].vertices[Side.bottom_left]); //this tile to neighbour
+                neighbours[Side.right].vertices[Side.bottom_left].edges.Add(vertices[Side.bottom_right]); //neighbour to this
+
+                //connect graphs
+                if (vertices[Side.bottom_right].graph == null)
+                {
+                    vertices[Side.bottom_right].graph = neighbours[Side.right].vertices[Side.bottom_left].graph;
+                    vertices[Side.bottom_right].graph.AddVertice(vertices[Side.bottom_right]);
+                }
+                else
+                {
+                    if (vertices[Side.bottom_right].graph != neighbours[Side.right].vertices[Side.bottom_right].graph)
+                    {
+                        vertices[Side.bottom_right].graph = neighbours[Side.right].vertices[Side.bottom_left].graph;
+                        vertices[Side.bottom_right].graph.AddVertice(vertices[Side.bottom_right]);
+
+                        //have to merge graphs 
+                        neighbours[Side.right].vertices[Side.bottom_left].graph.Merge(vertices[Side.bottom_right].graph);
+                    }
+                }
+            }
+
+            //right side - top
+            if (vertices[Side.bottom_left].type == neighbours[Side.right].vertices[Side.bottom_right].type)
+            {
+                //connect vertices
+                vertices[Side.bottom_left].edges.Add(neighbours[Side.right].vertices[Side.bottom_right]); //this tile to neighbour
+                neighbours[Side.right].vertices[Side.bottom_right].edges.Add(vertices[Side.bottom_left]); //neighbour to this
+
+                //connect graphs
+                if (vertices[Side.bottom_left].graph == null)
+                {
+                    vertices[Side.bottom_left].graph = neighbours[Side.right].vertices[Side.bottom_right].graph;
+                    vertices[Side.bottom_left].graph.AddVertice(vertices[Side.bottom_left]);
+                }
+                else
+                {
+                    if (vertices[Side.bottom_left].graph != neighbours[Side.right].vertices[Side.bottom_right].graph)
+                    {
+                        vertices[Side.bottom_left].graph = neighbours[Side.right].vertices[Side.bottom_right].graph;
+                        vertices[Side.bottom_left].graph.AddVertice(vertices[Side.bottom_left]);
+
+                        //have to merge graphs 
+                        neighbours[Side.right].vertices[Side.bottom_right].graph.Merge(vertices[Side.bottom_left].graph);
+                    }
+                }
+            }
+        }
+
         //make new graphs for subsides
     }
 }
