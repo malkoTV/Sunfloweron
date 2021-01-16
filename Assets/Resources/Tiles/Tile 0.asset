@@ -15,3 +15,4 @@ MonoBehaviour:
   index: 0
   sprite: {fileID: 21300000, guid: 14884d741411fc74c8b760bac7fb1972, type: 3}
   shield: 0
+  cloister: 1

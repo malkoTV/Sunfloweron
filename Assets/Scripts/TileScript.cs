@@ -33,8 +33,11 @@ public class TileScript : MonoBehaviour
         colliderSize = tileCollider.size;
     }
 
-    public void Initialize(Tile tileScrptableObj, Dictionary<Side, Vertice> vertices)
+    public void Initialize(int idx)
     {
+        Dictionary<Side, Vertice> vertices = CardDeck.dicts[idx];
+        
+        tile = CardDeck.tileScrObj[idx];
         NotPlaced = true;
         foreach(Side s in vertices.Keys)
         {

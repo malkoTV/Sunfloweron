@@ -6,9 +6,15 @@ public class CardDeck : MonoBehaviour
 {
     static int cardTempCount = 25;
     public static Dictionary<Side, Vertice>[] dicts = new Dictionary<Side, Vertice>[cardTempCount];
+    public static Tile[] tileScrObj = new Tile[cardTempCount];
 
-    void Start()
+    void Awake()
     {
+        for (int i = 0; i < cardTempCount; i++)
+        {
+            tileScrObj[i] = (Tile)Resources.Load(@"Tiles\Tile " + i);
+        }
+
         for (int i = 0; i < cardTempCount; i++)
         {
             dicts[i] = new Dictionary<Side, Vertice>();
@@ -35,7 +41,7 @@ public class CardDeck : MonoBehaviour
         temp = new Vertice(TileType.city, 4);
         foreach (Side s in TileScript.Sides())
         {
-            dicts[3].Add(s, temp);
+            dicts[2].Add(s, temp);
         }
 
         //3 tile (city with bottom field)
@@ -78,10 +84,11 @@ public class CardDeck : MonoBehaviour
         //8 tile (same as 7 but with a shield)
         dicts[8] = dicts[7];
 
+        /*
         //9 tile (half city, half field plus road)
         temp = new Vertice(TileType.city, 2);
-        dicts[7].Add(Side.top, temp);
-        dicts[7].Add(Side.left, temp);
+        dicts[9].Add(Side.top, temp);
+        dicts[9].Add(Side.left, temp);
         dicts[7].Add(Side.top_left, temp);
 
         temp = new Vertice(TileType.field, 2);
@@ -135,8 +142,6 @@ public class CardDeck : MonoBehaviour
         temp = new Vertice(TileType.road, 2);
         dicts[21].Add(Side.bottom, temp);
         dicts[21].Add(Side.left, temp);
-        
-        //14 tile
+        */
     }
-
 }

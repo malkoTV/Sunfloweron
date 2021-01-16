@@ -23,7 +23,7 @@ public class Board : MonoBehaviour
 
         for (int i = 0; i < 4; i++)
         {
-            tileObj[i].GetComponent<TileScript>().Initialize(dicts[i]);
+            tileObj[i].GetComponent<TileScript>().Initialize(i);
         }
 
         //init 19 tile with graphs
@@ -110,7 +110,7 @@ public class Board : MonoBehaviour
     {
         for(int i = 0; i < tileObj.Length; i++)
         {
-            tileObj[i].GetComponent<TileScript>().Initialize(dicts[i]);
+            tileObj[i].GetComponent<TileScript>().Initialize(i);
         }
     }
 }
