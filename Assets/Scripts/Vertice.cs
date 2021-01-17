@@ -26,4 +26,10 @@ public class Vertice : MonoBehaviour
         //if(type == TileType.field) { edgeCount = 2;}
         edgeCount = count;
     }
+
+    public Vertice(Vertice other)
+    {
+        type = other.type;
+        edgeCount = other.edgeCount;
+    }
 }

@@ -41,7 +41,7 @@ public class TileScript : MonoBehaviour
         NotPlaced = true;
         foreach(Side s in vertices.Keys)
         {
-            this.vertices.Add(s, vertices[s]);
+            this.vertices.Add(s, new Vertice(vertices[s]));
         }
     }
 
@@ -126,13 +126,13 @@ public class TileScript : MonoBehaviour
         return arr;
     }
 
-    private static Side[] MainSides()
+    public static Side[] MainSides()
     {
         Side[] arr = { Side.top, Side.right, Side.bottom, Side.left };
         return arr;
     }
 
-    private static Side[] SubSides()
+    public static Side[] SubSides()
     {
         Side[] arr = { Side.top_right, Side.bottom_right, Side.top_left, Side.bottom_left };
         return arr;
