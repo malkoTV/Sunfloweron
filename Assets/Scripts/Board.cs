@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class Board : MonoBehaviour
@@ -8,7 +9,7 @@ public class Board : MonoBehaviour
 
     public GameObject[] tileObj;
 
-    public GameObject currentTile;
+    private GameObject currentTile;
     TileScript currentTileScript;
 
     float speed = 15.0f;
@@ -18,34 +19,34 @@ public class Board : MonoBehaviour
     {
         TileScript.board = this;
         Graph.board = this;
-        
-        currentTileScript = currentTile.GetComponent<TileScript>();
 
-        for (int i = 0; i < 4; i++)
-        {
-            tileObj[i].GetComponent<TileScript>().Initialize(i);
-        }
+        //init 19 tile 
+        tileObj[0].GetComponent<TileScript>().Initialize(19);
 
-        //init 19 tile with graphs
         //city graph
-        tileObj[2].GetComponent<TileScript>().vertices[Side.top].graph = 
-            new Graph(tileObj[2].GetComponent<TileScript>().vertices[Side.top]);
-        graphs.Add(tileObj[2].GetComponent<TileScript>().vertices[Side.top].graph);
+        tileObj[0].GetComponent<TileScript>().vertices[Side.top].graph = 
+            new Graph(tileObj[0].GetComponent<TileScript>().vertices[Side.top]);
+        graphs.Add(tileObj[0].GetComponent<TileScript>().vertices[Side.top].graph);
 
         //field 1 graph
-        tileObj[2].GetComponent<TileScript>().vertices[Side.top_left].graph =
-            new Graph(tileObj[2].GetComponent<TileScript>().vertices[Side.top_left]);
-        graphs.Add(tileObj[2].GetComponent<TileScript>().vertices[Side.top_left].graph);
+        tileObj[0].GetComponent<TileScript>().vertices[Side.top_left].graph =
+            new Graph(tileObj[0].GetComponent<TileScript>().vertices[Side.top_left]);
+        graphs.Add(tileObj[0].GetComponent<TileScript>().vertices[Side.top_left].graph);
 
         //road graph
-        tileObj[2].GetComponent<TileScript>().vertices[Side.left].graph =
-            new Graph(tileObj[2].GetComponent<TileScript>().vertices[Side.left]);
-        graphs.Add(tileObj[2].GetComponent<TileScript>().vertices[Side.left].graph);
+        tileObj[0].GetComponent<TileScript>().vertices[Side.left].graph =
+            new Graph(tileObj[0].GetComponent<TileScript>().vertices[Side.left]);
+        graphs.Add(tileObj[0].GetComponent<TileScript>().vertices[Side.left].graph);
 
         //field 2 graph
-        tileObj[2].GetComponent<TileScript>().vertices[Side.bottom].graph =
-            new Graph(tileObj[2].GetComponent<TileScript>().vertices[Side.bottom]);
-        graphs.Add(tileObj[2].GetComponent<TileScript>().vertices[Side.bottom].graph);
+        tileObj[0].GetComponent<TileScript>().vertices[Side.bottom].graph =
+            new Graph(tileObj[0].GetComponent<TileScript>().vertices[Side.bottom]);
+        graphs.Add(tileObj[0].GetComponent<TileScript>().vertices[Side.bottom].graph);
+
+        foreach(Side s in TileScript.Sides())
+        {
+            Debug.Log(s + " " + tileObj[0].GetComponent<TileScript>().vertices[s].graph.type);
+        }
     }
 
     #region Movement
@@ -79,6 +80,26 @@ public class Board : MonoBehaviour
     }
 
     #endregion
+
+    public void PullTile()
+    {
+        List<int> keyList = new List<int>(CardDeck.deck.Keys);
+        System.Random rand = new System.Random();
+        int idx = keyList[rand.Next(keyList.Count)];
+
+        KeyValuePair<int, int> pair = CardDeck.deck.ElementAt(idx);
+        Debug.Log("key: " + pair.Key + ", value: " + pair.Value);
+
+        CardDeck.deck[pair.Key]--;
+        if(pair.Value == 0)
+        {
+            CardDeck.deck.Remove(pair.Key);
+        }
+
+        currentTile = Instantiate(CardDeck.tilePrefabs[pair.Key]);
+        currentTileScript = currentTile.AddComponent<TileScript>();
+        currentTileScript.Initialize(pair.Key);
+    }
 
     public void PlaceTile()
     {

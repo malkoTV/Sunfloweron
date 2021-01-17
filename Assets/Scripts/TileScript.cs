@@ -22,27 +22,55 @@ public class TileScript : MonoBehaviour
 
     BoxCollider2D tileCollider;
     Vector3 colliderSize;
+    SpriteRenderer sr;
 
     //vertices present on the tiles
     public Dictionary<Side, Vertice> vertices = new Dictionary<Side, Vertice>();
     
+    void Awake()
+    {
+        tileCollider = GetComponent<BoxCollider2D>();
+        colliderSize = tileCollider.size;
+        sr = GetComponent<SpriteRenderer>();
+    }
+
     void Start()
     {
         NotPlaced = true;
-        tileCollider = GetComponent<BoxCollider2D>();
-        colliderSize = tileCollider.size;
     }
 
     public void Initialize(int idx)
     {
-        Dictionary<Side, Vertice> vertices = CardDeck.dicts[idx];
-        
         tile = CardDeck.tileScrObj[idx];
+        Dictionary<Side, Vertice> vertices = CardDeck.dicts[idx];
         NotPlaced = true;
         foreach(Side s in vertices.Keys)
         {
-            this.vertices.Add(s, new Vertice(vertices[s]));
+            //todo - figure out how to copy efficiently
+            if(vertices.ContainsValue(vertices[s]))
+            {
+                //Side key = KeyByValue(vertices, vertices[s]);
+                //this.vertices.Add(s, vertices[key]);
+            }
+            else
+            {
+                this.vertices.Add(s, new Vertice(vertices[s]));
+            }
         }
+    }
+
+    public static T KeyByValue<T, W>(Dictionary<T, W> dict, W val)
+    {
+        T key = default;
+        foreach (KeyValuePair<T, W> pair in dict)
+        {
+            if (EqualityComparer<W>.Default.Equals(pair.Value, val))
+            {
+                key = pair.Key;
+                break;
+            }
+        }
+        return key;
     }
 
     public bool CheckPlacement()
@@ -57,6 +85,7 @@ public class TileScript : MonoBehaviour
             {
                 flag = false;
                 return flag;
+                Debug.Log("Sides types are not matching");
             }
         }
         return flag;

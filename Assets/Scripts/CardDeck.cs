@@ -4,20 +4,48 @@ using UnityEngine;
 
 public class CardDeck : MonoBehaviour
 {
-    static int cardTempCount = 24;
+    public static int cardTempCount = 24;
     public static Dictionary<Side, Vertice>[] dicts = new Dictionary<Side, Vertice>[cardTempCount];
     public static Tile[] tileScrObj = new Tile[cardTempCount];
+    public static GameObject[] tilePrefabs = new GameObject[cardTempCount];
+
+    public static Dictionary<int, int> deck = new Dictionary<int, int>();
 
     void Awake()
     {
-        for (int i = 0; i < cardTempCount; i++)
-        {
-            tileScrObj[i] = (Tile)Resources.Load(@"Tiles\Tile " + i);
-        }
+        //fill the deck
+        deck.Add(0, 4);
+        deck.Add(1, 2);
+        deck.Add(2, 1);
+        deck.Add(3, 3);
+        deck.Add(4, 1);
+        deck.Add(5, 1);
+        deck.Add(6, 2);
+        deck.Add(7, 3);
+
+        deck.Add(8, 2);
+        deck.Add(9, 3);
+        deck.Add(10, 2);
+        deck.Add(11, 1);
+        deck.Add(12, 2);
+        deck.Add(13, 2);
+        deck.Add(14, 3);
+        deck.Add(15, 5);
+
+        deck.Add(16, 3);
+        deck.Add(17, 3);
+        deck.Add(18, 3);
+        deck.Add(19, 3); //start tile is already taken
+        deck.Add(20, 8);
+        deck.Add(21, 9);
+        deck.Add(22, 4);
+        deck.Add(23, 1);
 
         for (int i = 0; i < cardTempCount; i++)
         {
             dicts[i] = new Dictionary<Side, Vertice>();
+            tileScrObj[i] = (Tile)Resources.Load(@"Tiles\Tile " + i);
+            tilePrefabs[i] = (GameObject)Resources.Load(@"Prefabs\" + i);
         }
 
         Vertice temp;
