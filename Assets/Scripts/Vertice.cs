@@ -1,11 +1,14 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using System;
 
-public class Vertice : MonoBehaviour
+public class Vertice : IComparable
 {
+    private static int idGen = 100000;
     public TileType type;
     public Graph graph;
+    public int ID;
 
     public int edgeCount
     {
@@ -20,16 +23,30 @@ public class Vertice : MonoBehaviour
         get { return (edgeCount == edges.Count); }
     }
 
+    public int CompareTo(object obj)
+    {
+        if (obj == null) return 1;
+
+        Vertice other = obj as Vertice;
+        if (other != null)
+            return this.ID.CompareTo(other.ID);
+        else
+            throw new ArgumentException("Object is not a Vertice");
+    }
+
     public Vertice(TileType verticeType, int count = 1)
     {
         type = verticeType;
-        //if(type == TileType.field) { edgeCount = 2;}
         edgeCount = count;
+        ID = idGen;
+        idGen++;
     }
 
     public Vertice(Vertice other)
     {
         type = other.type;
         edgeCount = other.edgeCount;
+        ID = idGen;
+        idGen++;
     }
 }

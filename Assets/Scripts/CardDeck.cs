@@ -10,6 +10,7 @@ public class CardDeck : MonoBehaviour
     public static GameObject[] tilePrefabs = new GameObject[cardTempCount];
 
     public static Dictionary<int, int> deck = new Dictionary<int, int>();
+    public static string[] JSONdicts = new string[cardTempCount];
 
     void Awake()
     {
@@ -44,6 +45,7 @@ public class CardDeck : MonoBehaviour
         for (int i = 0; i < cardTempCount; i++)
         {
             dicts[i] = new Dictionary<Side, Vertice>();
+
             tileScrObj[i] = (Tile)Resources.Load(@"Tiles\Tile " + i);
             tilePrefabs[i] = (GameObject)Resources.Load(@"Prefabs\" + i);
         }

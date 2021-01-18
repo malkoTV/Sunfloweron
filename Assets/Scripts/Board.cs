@@ -42,11 +42,6 @@ public class Board : MonoBehaviour
         tileObj[0].GetComponent<TileScript>().vertices[Side.bottom].graph =
             new Graph(tileObj[0].GetComponent<TileScript>().vertices[Side.bottom]);
         graphs.Add(tileObj[0].GetComponent<TileScript>().vertices[Side.bottom].graph);
-
-        foreach(Side s in TileScript.Sides())
-        {
-            Debug.Log(s + " " + tileObj[0].GetComponent<TileScript>().vertices[s].graph.type);
-        }
     }
 
     #region Movement

@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using System;
 
@@ -42,35 +43,23 @@ public class TileScript : MonoBehaviour
     public void Initialize(int idx)
     {
         tile = CardDeck.tileScrObj[idx];
-        Dictionary<Side, Vertice> vertices = CardDeck.dicts[idx];
         NotPlaced = true;
-        foreach(Side s in vertices.Keys)
-        {
-            //todo - figure out how to copy efficiently
-            if(vertices.ContainsValue(vertices[s]))
-            {
-                //Side key = KeyByValue(vertices, vertices[s]);
-                //this.vertices.Add(s, vertices[key]);
-            }
-            else
-            {
-                this.vertices.Add(s, new Vertice(vertices[s]));
-            }
-        }
-    }
 
-    public static T KeyByValue<T, W>(Dictionary<T, W> dict, W val)
-    {
-        T key = default;
-        foreach (KeyValuePair<T, W> pair in dict)
+        Dictionary<Side, Vertice> vertices = CardDeck.dicts[idx];
+        List<Vertice> vl = vertices.Values.ToList().GroupBy(el => el.ID).Select(gr => gr.First()).ToList();
+        List<Vertice> verList = new List<Vertice>();
+
+        foreach (Vertice v in vl)
         {
-            if (EqualityComparer<W>.Default.Equals(pair.Value, val))
-            {
-                key = pair.Key;
-                break;
-            }
+            verList.Add(new Vertice(v));
         }
-        return key;
+
+        foreach (Side s in vertices.Keys)
+        {
+            int index = vl.IndexOf(vertices[s]);
+            this.vertices.Add(s, verList.ElementAt(index));
+            //Debug.Log(String.Format("Side {0} type {1}", s, this.vertices[s].ID));
+        }
     }
 
     public bool CheckPlacement()
@@ -99,8 +88,6 @@ public class TileScript : MonoBehaviour
         ContactFilter2D contactFilter = new ContactFilter2D();
         Collider2D[] surroundings = new Collider2D[colliderMax];
         int colliderCount = tileCollider.OverlapCollider(contactFilter, surroundings);
-        
-        //Debug.Log("Count " + colliderCount);
 
         neighbours.Clear();
 
