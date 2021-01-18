@@ -1,9 +1,12 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using System;
 
-public class Graph : MonoBehaviour
+public class Graph : IComparable
 {
+    private static int idGen = 2000000;
+    public int ID;
     public static Board board;
     private List<Vertice> vertices = new List<Vertice>();
     public TileType type;
@@ -13,6 +16,19 @@ public class Graph : MonoBehaviour
     {
         vertices.Add(first);
         type = first.type;
+        ID = idGen;
+        idGen++;
+    }
+
+    public int CompareTo(object obj)
+    {
+        if (obj == null) return 1;
+
+        Graph other = obj as Graph;
+        if (other != null)
+            return this.ID.CompareTo(other.ID);
+        else
+            throw new ArgumentException("Object is not a Graph");
     }
 
     public bool isComplete()

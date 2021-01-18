@@ -7,7 +7,7 @@ using System;
 public class TileScript : MonoBehaviour
 {
     public static Board board;
-    double difference = 0.1;
+    double difference = 0.05;
 
     //scriptable object
     public Tile tile;
@@ -27,7 +27,9 @@ public class TileScript : MonoBehaviour
 
     //vertices present on the tiles
     public Dictionary<Side, Vertice> vertices = new Dictionary<Side, Vertice>();
-    
+    List<Vertice> vl = new List<Vertice>();
+
+
     void Awake()
     {
         tileCollider = GetComponent<BoxCollider2D>();
@@ -46,14 +48,14 @@ public class TileScript : MonoBehaviour
         NotPlaced = true;
 
         Dictionary<Side, Vertice> vertices = CardDeck.dicts[idx];
-        List<Vertice> vl = vertices.Values.ToList().GroupBy(el => el.ID).Select(gr => gr.First()).ToList();
+        vl = vertices.Values.ToList().GroupBy(el => el.ID).Select(gr => gr.First()).ToList();
         List<Vertice> verList = new List<Vertice>();
 
         foreach (Vertice v in vl)
         {
             verList.Add(new Vertice(v));
         }
-
+        Debug.Log(String.Format("Side count {0}", vertices.Keys.Count));
         foreach (Side s in vertices.Keys)
         {
             int index = vl.IndexOf(vertices[s]);
@@ -164,7 +166,14 @@ public class TileScript : MonoBehaviour
         foreach (Side side in neighbours.Keys)
         {
             //connect each neigbour to the current tile 
-            neighbours[side].neighbours.Add(Opposite(side), this);
+            try
+            {
+                neighbours[side].neighbours.Add(Opposite(side), this);
+            }
+            catch(ArgumentException)
+            {
+                neighbours[side].neighbours[Opposite(side)] = this;
+            }
 
             //connect vertices on the main sides (top, bottom, right, left)
             vertices[side].edges.Add(neighbours[side].vertices[Opposite(side)]); //this tile to neighbour
@@ -179,7 +188,7 @@ public class TileScript : MonoBehaviour
             }
             else
             {
-                if (vertices[side].graph != neighbours[side].vertices[Opposite(side)].graph)
+                if (vertices[side].graph.CompareTo(neighbours[side].vertices[Opposite(side)].graph) != 0)
                 {
                     vertices[side].graph = neighbours[side].vertices[side].graph;
                     vertices[side].graph.AddVertice(vertices[side]);
@@ -225,7 +234,8 @@ public class TileScript : MonoBehaviour
                 }
                 else
                 {
-                    if (vertices[Side.top_left].graph != neighbours[Side.top].vertices[Side.bottom_left].graph)
+                    if (vertices[Side.top_left].graph.CompareTo
+                        (neighbours[Side.top].vertices[Side.bottom_left].graph) != 0)
                     {
                         vertices[Side.top_left].graph = neighbours[Side.top].vertices[Side.bottom_left].graph;
                         vertices[Side.top_left].graph.AddVertice(vertices[Side.top_left]);
@@ -251,7 +261,8 @@ public class TileScript : MonoBehaviour
                 }
                 else
                 {
-                    if (vertices[Side.top_right].graph != neighbours[Side.top].vertices[Side.bottom_right].graph)
+                    if (vertices[Side.top_right].graph.CompareTo
+                        (neighbours[Side.top].vertices[Side.bottom_right].graph) != 0)
                     {
                         vertices[Side.top_right].graph = neighbours[Side.top].vertices[Side.bottom_right].graph;
                         vertices[Side.top_right].graph.AddVertice(vertices[Side.top_right]);
@@ -280,7 +291,8 @@ public class TileScript : MonoBehaviour
                 }
                 else
                 {
-                    if (vertices[Side.top_left].graph != neighbours[Side.left].vertices[Side.top_right].graph)
+                    if (vertices[Side.top_left].graph.CompareTo
+                        (neighbours[Side.left].vertices[Side.top_right].graph) != 0)
                     {
                         vertices[Side.top_left].graph = neighbours[Side.left].vertices[Side.top_right].graph;
                         vertices[Side.top_left].graph.AddVertice(vertices[Side.top_left]);
@@ -306,7 +318,8 @@ public class TileScript : MonoBehaviour
                 }
                 else
                 {
-                    if (vertices[Side.bottom_left].graph != neighbours[Side.left].vertices[Side.bottom_right].graph)
+                    if (vertices[Side.bottom_left].graph.CompareTo
+                        (neighbours[Side.left].vertices[Side.bottom_right].graph) != 0)
                     {
                         vertices[Side.bottom_left].graph = neighbours[Side.left].vertices[Side.bottom_right].graph;
                         vertices[Side.bottom_left].graph.AddVertice(vertices[Side.bottom_left]);
@@ -335,7 +348,8 @@ public class TileScript : MonoBehaviour
                 }
                 else
                 {
-                    if (vertices[Side.top_left].graph != neighbours[Side.bottom].vertices[Side.bottom_left].graph)
+                    if (vertices[Side.top_left].graph.CompareTo
+                        (neighbours[Side.bottom].vertices[Side.bottom_left].graph) != 0)
                     {
                         vertices[Side.bottom_left].graph = neighbours[Side.bottom].vertices[Side.top_left].graph;
                         vertices[Side.bottom_left].graph.AddVertice(vertices[Side.bottom_left]);
@@ -361,7 +375,8 @@ public class TileScript : MonoBehaviour
                 }
                 else
                 {
-                    if (vertices[Side.top_right].graph != neighbours[Side.top].vertices[Side.bottom_right].graph)
+                    if (vertices[Side.top_right].graph.CompareTo
+                        (neighbours[Side.top].vertices[Side.bottom_right].graph) != 0)
                     {
                         vertices[Side.top_right].graph = neighbours[Side.top].vertices[Side.bottom_right].graph;
                         vertices[Side.top_right].graph.AddVertice(vertices[Side.top_right]);
@@ -390,7 +405,8 @@ public class TileScript : MonoBehaviour
                 }
                 else
                 {
-                    if (vertices[Side.bottom_right].graph != neighbours[Side.right].vertices[Side.bottom_right].graph)
+                    if (vertices[Side.bottom_right].graph.CompareTo
+                        (neighbours[Side.right].vertices[Side.bottom_right].graph) != 0)
                     {
                         vertices[Side.bottom_right].graph = neighbours[Side.right].vertices[Side.bottom_left].graph;
                         vertices[Side.bottom_right].graph.AddVertice(vertices[Side.bottom_right]);
@@ -416,7 +432,8 @@ public class TileScript : MonoBehaviour
                 }
                 else
                 {
-                    if (vertices[Side.bottom_left].graph != neighbours[Side.right].vertices[Side.bottom_right].graph)
+                    if (vertices[Side.bottom_left].graph.CompareTo
+                        (neighbours[Side.right].vertices[Side.bottom_right].graph) != 0)
                     {
                         vertices[Side.bottom_left].graph = neighbours[Side.right].vertices[Side.bottom_right].graph;
                         vertices[Side.bottom_left].graph.AddVertice(vertices[Side.bottom_left]);
@@ -429,5 +446,12 @@ public class TileScript : MonoBehaviour
         }
 
         //make new graphs for subsides
+        for(int i = 0; i < vl.Count; i++)
+        {
+            if(vl.ElementAt(i).graph == null)
+            {
+                vl.ElementAt(i).graph = new Graph(vl.ElementAt(i));
+            }
+        }
     }
 }

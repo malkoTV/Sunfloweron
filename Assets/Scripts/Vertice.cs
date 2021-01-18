@@ -5,10 +5,10 @@ using System;
 
 public class Vertice : IComparable
 {
-    private static int idGen = 100000;
+    private static int idGen = 1000000;
+    public int ID;
     public TileType type;
     public Graph graph;
-    public int ID;
 
     public int edgeCount
     {

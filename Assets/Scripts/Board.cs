@@ -118,7 +118,8 @@ public class Board : MonoBehaviour
     {
         foreach(Graph graph in graphs)
         {
-            Debug.Log("Graph " + graph.type.ToString() + " complete " + graph.isComplete());
+            Debug.Log("Graph " + graph.ID + " of type " + 
+                graph.type.ToString() + " complete " + graph.isComplete());
         }
     }
 
