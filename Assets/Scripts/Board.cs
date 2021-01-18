@@ -51,7 +51,18 @@ public class Board : MonoBehaviour
         {
             if (currentTileScript.NotPlaced)
             {
-                Move(currentTile);
+                //Move(currentTile);
+            }
+        }
+    }
+
+    void Update()
+    {
+        if (currentTile != null)
+        {
+            if (currentTileScript.NotPlaced)
+            {
+                StepMove(currentTile);
             }
         }
     }
@@ -71,6 +82,28 @@ public class Board : MonoBehaviour
             position.y += verticalInput * speed * Time.deltaTime;
         }
 
+        obj.transform.position = position;
+    }
+    
+    public void StepMove(GameObject obj)
+    {
+        Vector3 position = obj.transform.position;
+        if (Input.GetKeyDown(KeyCode.UpArrow))
+        {
+            position.y += TileScript.colliderSize.x;
+        }
+        if (Input.GetKeyDown(KeyCode.DownArrow))
+        {
+            position.y -= TileScript.colliderSize.x;
+        }
+        if (Input.GetKeyDown(KeyCode.RightArrow))
+        {
+            position.x += TileScript.colliderSize.x;
+        }
+        if (Input.GetKeyDown(KeyCode.LeftArrow))
+        {
+            position.x -= TileScript.colliderSize.x;
+        }
         obj.transform.position = position;
     }
 
@@ -104,6 +137,8 @@ public class Board : MonoBehaviour
             {
                 Debug.Log("Can be placed");
                 currentTileScript.Place();
+                currentTile = null;
+                currentTileScript = null;
             }
             else
             {
@@ -111,6 +146,14 @@ public class Board : MonoBehaviour
                 //Print the reasons
                 Debug.Log("Cannot be placed");
             }
+        }
+    }
+
+    public void RotateTile()
+    {
+        if (currentTile != null)
+        {
+            currentTileScript.Rotate();
         }
     }
 

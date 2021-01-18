@@ -22,7 +22,7 @@ public class TileScript : MonoBehaviour
     public Dictionary<Side, TileScript> neighbours = new Dictionary<Side, TileScript>();
 
     BoxCollider2D tileCollider;
-    Vector3 colliderSize;
+    public static Vector3 colliderSize;
     SpriteRenderer sr;
 
     //vertices present on the tiles
@@ -67,6 +67,10 @@ public class TileScript : MonoBehaviour
     public bool CheckPlacement()
     {
         FindNext(this, tileCollider);
+        if(neighbours.Keys.Count == 0)
+        {
+            return false;
+        }
 
         bool flag = true;
 
@@ -158,7 +162,21 @@ public class TileScript : MonoBehaviour
 
     public void Rotate()
     {
+        Dictionary<Side, Vertice> temp = new Dictionary<Side, Vertice>();
 
+        temp.Add(Side.top, vertices[Side.right]);
+        temp.Add(Side.right, vertices[Side.bottom]);
+        temp.Add(Side.bottom, vertices[Side.left]);
+        temp.Add(Side.left, vertices[Side.top]);
+
+        temp.Add(Side.top_left, vertices[Side.top_right]);
+        temp.Add(Side.top_right, vertices[Side.bottom_right]);
+        temp.Add(Side.bottom_right, vertices[Side.bottom_left]);
+        temp.Add(Side.bottom_left, vertices[Side.top_left]);
+
+        vertices = temp;
+
+        transform.Rotate(Vector3.back * 90);
     }
 
     public void Place()

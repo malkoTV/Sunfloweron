@@ -155,13 +155,13 @@ public class CardDeck : MonoBehaviour
         dicts[13][Side.left] = new Vertice(TileType.city, 1);
 
         //14 Tile
-        temp = new Vertice(TileType.city, 2);
+        temp = new Vertice(TileType.field, 2);
         foreach (Side s in TileScript.Sides())
         {
             dicts[14].Add(s, temp);
         }
-        dicts[14][Side.top] = new Vertice(TileType.field, 1);
-        dicts[14][Side.bottom] = new Vertice(TileType.field, 1);
+        dicts[14][Side.top] = new Vertice(TileType.city, 1);
+        dicts[14][Side.bottom] = new Vertice(TileType.city, 1);
 
         //15 Tile
         temp = new Vertice(TileType.field, 2);
@@ -248,7 +248,7 @@ public class CardDeck : MonoBehaviour
         dicts[20].Add(Side.bottom_left, temp);
 
         //21 tile
-        temp = new Vertice(TileType.field, 5);
+        temp = new Vertice(TileType.field, 3);
         dicts[21].Add(Side.top, temp);
         dicts[21].Add(Side.right, temp);
 
