@@ -8,7 +8,7 @@ public class Graph : IComparable
     private static int idGen = 2000000;
     public int ID;
     public static Board board;
-    private List<Vertice> vertices = new List<Vertice>();
+    public List<Vertice> vertices = new List<Vertice>();
     public TileType type;
     bool complete;
 
@@ -37,11 +37,12 @@ public class Graph : IComparable
         {
             if (!vert.isComplete)
             {
-                complete = false;
-                break;
+                //Debug.Log("graph is not complete. ID " + ID);
+                //Debug.Log(String.Format("Vertice count {0} maxcount {1}", vert.edges.Count, vert.edgeCount));
+                return false;
             }
         }
-        return complete;
+        return true;
     }
 
     public void AddVertice(Vertice toAdd)

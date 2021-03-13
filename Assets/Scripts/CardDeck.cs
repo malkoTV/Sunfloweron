@@ -10,7 +10,6 @@ public class CardDeck : MonoBehaviour
     public static GameObject[] tilePrefabs = new GameObject[cardTempCount];
 
     public static Dictionary<int, int> deck = new Dictionary<int, int>();
-    public static string[] JSONdicts = new string[cardTempCount];
 
     void Awake()
     {
@@ -60,7 +59,7 @@ public class CardDeck : MonoBehaviour
         }
 
         //1 tile (cloister surrounded by fields + road to it)
-        temp = new Vertice(TileType.field, 4);
+        temp = new Vertice(TileType.field, 5);
         foreach (Side s in TileScript.Sides())
         {
             dicts[1].Add(s, temp);
@@ -151,7 +150,9 @@ public class CardDeck : MonoBehaviour
         {
             dicts[13].Add(s, temp);
         }
-        dicts[13][Side.top] = new Vertice(TileType.city, 1);
+        temp = new Vertice(TileType.city, 1);
+        dicts[13][Side.top] = temp;
+        dicts[13][Side.top_left] = temp;
         dicts[13][Side.left] = new Vertice(TileType.city, 1);
 
         //14 Tile
@@ -200,6 +201,8 @@ public class CardDeck : MonoBehaviour
         dicts[17].Add(Side.left, temp);
         dicts[17].Add(Side.bottom_left, temp);
 
+        dicts[17].Add(Side.bottom_right, new Vertice(TileType.field, 2));
+
         temp = new Vertice(TileType.road, 2);
         dicts[17].Add(Side.right, temp);
         dicts[17].Add(Side.bottom, temp);
@@ -210,11 +213,11 @@ public class CardDeck : MonoBehaviour
         dicts[18].Add(Side.bottom, new Vertice(TileType.road));
         dicts[18].Add(Side.left, new Vertice(TileType.road));
 
-        dicts[18].Add(Side.top_right, new Vertice(TileType.field));
-        dicts[18].Add(Side.top_left, new Vertice(TileType.field));
-        temp = new Vertice(TileType.field);
-        dicts[18].Add(Side.bottom_right, temp);
-        dicts[18].Add(Side.bottom_left, temp);
+        temp = new Vertice(TileType.field, 2);
+        dicts[18].Add(Side.top_right, temp);
+        dicts[18].Add(Side.top_left, temp);
+        dicts[18].Add(Side.bottom_right, new Vertice(TileType.field, 2));
+        dicts[18].Add(Side.bottom_left, new Vertice(TileType.field, 2));
 
         //19 tile
         dicts[19].Add(Side.top, new Vertice(TileType.city));
@@ -223,7 +226,7 @@ public class CardDeck : MonoBehaviour
         dicts[19].Add(Side.right, temp);
         dicts[19].Add(Side.left, temp);
 
-        temp = new Vertice(TileType.field);
+        temp = new Vertice(TileType.field, 2);
         dicts[19].Add(Side.top_right, temp);
         dicts[19].Add(Side.top_left, temp);
 
@@ -248,7 +251,7 @@ public class CardDeck : MonoBehaviour
         dicts[20].Add(Side.bottom_left, temp);
 
         //21 tile
-        temp = new Vertice(TileType.field, 3);
+        temp = new Vertice(TileType.field, 4);
         dicts[21].Add(Side.top, temp);
         dicts[21].Add(Side.right, temp);
 
@@ -267,8 +270,8 @@ public class CardDeck : MonoBehaviour
         dicts[22].Add(Side.top_left, temp);
         dicts[22].Add(Side.top_right, temp);
 
-        dicts[22].Add(Side.bottom_right, new Vertice(TileType.field));
-        dicts[22].Add(Side.bottom_left, new Vertice(TileType.field));
+        dicts[22].Add(Side.bottom_right, new Vertice(TileType.field, 2));
+        dicts[22].Add(Side.bottom_left, new Vertice(TileType.field, 2));
 
         dicts[22].Add(Side.right, new Vertice(TileType.road));
         dicts[22].Add(Side.left, new Vertice(TileType.road));

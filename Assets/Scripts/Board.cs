@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -14,6 +15,19 @@ public class Board : MonoBehaviour
 
     float speed = 15.0f;
     private float gridSize = 1.3f;
+
+    public static LineRenderer LineRenderer;
+
+    private void Awake()
+    {
+        LineRenderer = GetComponent<LineRenderer>();
+        // set width of the renderer
+        LineRenderer.startWidth = 0.1f;
+        LineRenderer.endWidth = 0.1f;
+        
+        Vertice.Initialize();
+        TileScript.Init();
+    }
 
     void Start()
     {
@@ -116,7 +130,7 @@ public class Board : MonoBehaviour
         int idx = keyList[rand.Next(keyList.Count)];
 
         KeyValuePair<int, int> pair = CardDeck.deck.ElementAt(idx);
-        Debug.Log("key: " + pair.Key + ", value: " + pair.Value);
+        //Debug.Log("key: " + pair.Key + ", value: " + pair.Value);
 
         CardDeck.deck[pair.Key]--;
         if(pair.Value == 0)
@@ -162,7 +176,8 @@ public class Board : MonoBehaviour
         foreach(Graph graph in graphs)
         {
             Debug.Log("Graph " + graph.ID + " of type " + 
-                graph.type.ToString() + " complete " + graph.isComplete());
+                graph.type.ToString() + " complete " + graph.isComplete() 
+                + " vertice count " + graph.vertices.Count);
         }
     }
 

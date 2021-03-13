@@ -29,7 +29,28 @@ public class TileScript : MonoBehaviour
     public Dictionary<Side, Vertice> vertices = new Dictionary<Side, Vertice>();
     List<Vertice> vl = new List<Vertice>();
 
+    private static Dictionary<Side, Vector2> positions = new Dictionary<Side, Vector2>();
 
+    public static void Init()
+    {
+        float magnitude = 0.6f;
+        
+        positions.Add(Side.top, Vector2.up * magnitude);
+        positions.Add(Side.bottom, Vector2.down * magnitude);
+        positions.Add(Side.right, Vector2.right * magnitude);
+        positions.Add(Side.left, Vector2.left * magnitude);
+        
+        positions.Add(Side.top_left, (Vector2.up + Vector2.left) * magnitude);
+        positions.Add(Side.top_right, (Vector2.up + Vector2.right) * magnitude);
+        positions.Add(Side.bottom_left, (Vector2.down + Vector2.left) * magnitude);
+        positions.Add(Side.bottom_right, (Vector2.down + Vector2.right) * magnitude);
+        
+        /*foreach (var key in positions.Keys)
+        {
+            Debug.Log(key + " " + positions[key]);
+        }*/
+    }
+    
     void Awake()
     {
         tileCollider = GetComponent<BoxCollider2D>();
@@ -55,12 +76,27 @@ public class TileScript : MonoBehaviour
         {
             verList.Add(new Vertice(v));
         }
-        Debug.Log(String.Format("Side count {0}", vertices.Keys.Count));
+        //Debug.Log(String.Format("Side count {0}", vertices.Keys.Count));
         foreach (Side s in vertices.Keys)
         {
             int index = vl.IndexOf(vertices[s]);
             this.vertices.Add(s, verList.ElementAt(index));
             //Debug.Log(String.Format("Side {0} type {1}", s, this.vertices[s].ID));
+        }
+        
+        Visualize();
+    }
+
+    private void Visualize()
+    {
+        foreach (var key in vertices.Keys)
+        {
+            if (!vertices[key].initialized)
+            {
+                var temp = Instantiate(Vertice.dotPrefab, 
+                    positions[key], Quaternion.identity, transform);
+                vertices[key].InitInstance(this, temp);
+            }
         }
     }
 
@@ -69,21 +105,33 @@ public class TileScript : MonoBehaviour
         FindNext(this, tileCollider);
         if(neighbours.Keys.Count == 0)
         {
+            Debug.Log("No neighbours");
             return false;
         }
-
-        bool flag = true;
 
         foreach(Side side in neighbours.Keys)
         {
             if(vertices[side].type != neighbours[side].vertices[Opposite(side)].type)
             {
-                flag = false;
-                return flag;
+                Debug.Log(String.Format("THIS side: {0} type: {1} ID: {2}", side, vertices[side].type, vertices[side].ID));
+                Debug.Log(String.Format("NEIB side: {0} type: {1} ID: {2}", side, 
+                    neighbours[side].vertices[Opposite(side)].type, neighbours[side].vertices[Opposite(side)].ID));
                 Debug.Log("Sides types are not matching");
+                //Print();
+                //neighbours[side].Print();
+                return false;
             }
         }
-        return flag;
+
+        return true;
+    }
+
+    public void Print()
+    {
+        foreach(Side s in vertices.Keys)
+        {
+            Debug.Log(String.Format("side: {0} type: {1} ID: {2}", s, vertices[s].type, vertices[s].ID));
+        }
     }
 
     public void FindNext(TileScript tileScript, BoxCollider2D tileCollider)
@@ -217,82 +265,69 @@ public class TileScript : MonoBehaviour
             }
         }
 
-        //create new graphs for empty sides
-        foreach(Side side in MainSides())
-        {
-            //if tile has no neighbor on this side
-            if(!neighbours.ContainsKey(side))
-            {
-                //if the vertic on this side has no graph
-                if (vertices[side].graph == null)
-                {
-                    //vertice is "hanging" and needs a graph
-                    vertices[side].graph = new Graph(vertices[side]);
-                    board.graphs.Add(vertices[side].graph);
-                }
-            }
-        }
-
         //connect subsides (top_left etc.)
 
         if (neighbours.ContainsKey(Side.top))
         {
-            //top side - left
-            if (vertices[Side.top_left].type == neighbours[Side.top].vertices[Side.bottom_left].type)
+            if(vertices[Side.top].type != TileType.city)
             {
-                //connect vertices
-                vertices[Side.top_left].edges.Add(neighbours[Side.top].vertices[Side.bottom_left]); //this tile to neighbour
-                neighbours[Side.top].vertices[Side.bottom_left].edges.Add(vertices[Side.top_left]); //neighbour to this
+                //top side - left
+                if (vertices[Side.top_left].type == neighbours[Side.top].vertices[Side.bottom_left].type)
+                {
+                    //connect vertices
+                    vertices[Side.top_left].edges.Add(neighbours[Side.top].vertices[Side.bottom_left]); //this tile to neighbour
+                    neighbours[Side.top].vertices[Side.bottom_left].edges.Add(vertices[Side.top_left]); //neighbour to this
 
-                //connect graphs
-                if (vertices[Side.top_left].graph == null)
-                {
-                    vertices[Side.top_left].graph = neighbours[Side.top].vertices[Side.bottom_left].graph;
-                    vertices[Side.top_left].graph.AddVertice(vertices[Side.top_left]);
-                }
-                else
-                {
-                    if (vertices[Side.top_left].graph.CompareTo
-                        (neighbours[Side.top].vertices[Side.bottom_left].graph) != 0)
+                    //connect graphs
+                    if (vertices[Side.top_left].graph == null)
                     {
                         vertices[Side.top_left].graph = neighbours[Side.top].vertices[Side.bottom_left].graph;
                         vertices[Side.top_left].graph.AddVertice(vertices[Side.top_left]);
+                    }
+                    else
+                    {
+                        if (vertices[Side.top_left].graph.CompareTo
+                            (neighbours[Side.top].vertices[Side.bottom_left].graph) != 0)
+                        {
+                            vertices[Side.top_left].graph = neighbours[Side.top].vertices[Side.bottom_left].graph;
+                            vertices[Side.top_left].graph.AddVertice(vertices[Side.top_left]);
 
-                        //have to merge graphs 
-                        neighbours[Side.top].vertices[Side.bottom_left].graph.Merge(vertices[Side.top_left].graph);
+                            //have to merge graphs 
+                            neighbours[Side.top].vertices[Side.bottom_left].graph.Merge(vertices[Side.top_left].graph);
+                        }
                     }
                 }
-            }
 
-            //top side - right
-            if (vertices[Side.top_right].type == neighbours[Side.top].vertices[Side.bottom_right].type)
-            {
-                //connect vertices
-                vertices[Side.top_right].edges.Add(neighbours[Side.top].vertices[Side.bottom_right]); //this tile to neighbour
-                neighbours[Side.top].vertices[Side.bottom_right].edges.Add(vertices[Side.top_right]); //neighbour to this
+                //top side - right
+                if (vertices[Side.top_right].type == neighbours[Side.top].vertices[Side.bottom_right].type)
+                {
+                    //connect vertices
+                    vertices[Side.top_right].edges.Add(neighbours[Side.top].vertices[Side.bottom_right]); //this tile to neighbour
+                    neighbours[Side.top].vertices[Side.bottom_right].edges.Add(vertices[Side.top_right]); //neighbour to this
 
-                //connect graphs
-                if (vertices[Side.top_right].graph == null)
-                {
-                    vertices[Side.top_right].graph = neighbours[Side.top].vertices[Side.bottom_right].graph;
-                    vertices[Side.top_right].graph.AddVertice(vertices[Side.top_right]);
-                }
-                else
-                {
-                    if (vertices[Side.top_right].graph.CompareTo
-                        (neighbours[Side.top].vertices[Side.bottom_right].graph) != 0)
+                    //connect graphs
+                    if (vertices[Side.top_right].graph == null)
                     {
                         vertices[Side.top_right].graph = neighbours[Side.top].vertices[Side.bottom_right].graph;
                         vertices[Side.top_right].graph.AddVertice(vertices[Side.top_right]);
+                    }
+                    else
+                    {
+                        if (vertices[Side.top_right].graph.CompareTo
+                            (neighbours[Side.top].vertices[Side.bottom_right].graph) != 0)
+                        {
+                            vertices[Side.top_right].graph = neighbours[Side.top].vertices[Side.bottom_right].graph;
+                            vertices[Side.top_right].graph.AddVertice(vertices[Side.top_right]);
 
-                        //have to merge graphs 
-                        neighbours[Side.top].vertices[Side.bottom_right].graph.Merge(vertices[Side.top_right].graph);
+                            //have to merge graphs 
+                            neighbours[Side.top].vertices[Side.bottom_right].graph.Merge(vertices[Side.top_right].graph);
+                        }
                     }
                 }
             }
         }
 
-        if (neighbours.ContainsKey(Side.left))
+        if (neighbours.ContainsKey(Side.left) && vertices[Side.left].type != TileType.city)
         {
             //left side - top
             if (vertices[Side.top_left].type == neighbours[Side.left].vertices[Side.top_right].type)
@@ -349,7 +384,7 @@ public class TileScript : MonoBehaviour
             }
         }
 
-        if (neighbours.ContainsKey(Side.bottom))
+        if (neighbours.ContainsKey(Side.bottom) && vertices[Side.bottom].type != TileType.city)
         {
             //bottom side - left
             if (vertices[Side.bottom_left].type == neighbours[Side.bottom].vertices[Side.top_left].type)
@@ -366,8 +401,8 @@ public class TileScript : MonoBehaviour
                 }
                 else
                 {
-                    if (vertices[Side.top_left].graph.CompareTo
-                        (neighbours[Side.bottom].vertices[Side.bottom_left].graph) != 0)
+                    if (vertices[Side.bottom_left].graph.CompareTo
+                        (neighbours[Side.bottom].vertices[Side.top_left].graph) != 0)
                     {
                         vertices[Side.bottom_left].graph = neighbours[Side.bottom].vertices[Side.top_left].graph;
                         vertices[Side.bottom_left].graph.AddVertice(vertices[Side.bottom_left]);
@@ -379,34 +414,34 @@ public class TileScript : MonoBehaviour
             }
 
             //bottom side - right
-            if (vertices[Side.top_right].type == neighbours[Side.top].vertices[Side.bottom_right].type)
+            if (vertices[Side.top_right].type == neighbours[Side.bottom].vertices[Side.bottom_right].type)
             {
                 //connect vertices
-                vertices[Side.top_right].edges.Add(neighbours[Side.top].vertices[Side.bottom_right]); //this tile to neighbour
-                neighbours[Side.top].vertices[Side.bottom_right].edges.Add(vertices[Side.top_right]); //neighbour to this
+                vertices[Side.top_right].edges.Add(neighbours[Side.bottom].vertices[Side.bottom_right]); //this tile to neighbour
+                neighbours[Side.bottom].vertices[Side.bottom_right].edges.Add(vertices[Side.top_right]); //neighbour to this
 
                 //connect graphs
                 if (vertices[Side.top_right].graph == null)
                 {
-                    vertices[Side.top_right].graph = neighbours[Side.top].vertices[Side.bottom_right].graph;
+                    vertices[Side.top_right].graph = neighbours[Side.bottom].vertices[Side.bottom_right].graph;
                     vertices[Side.top_right].graph.AddVertice(vertices[Side.top_right]);
                 }
                 else
                 {
                     if (vertices[Side.top_right].graph.CompareTo
-                        (neighbours[Side.top].vertices[Side.bottom_right].graph) != 0)
+                        (neighbours[Side.bottom].vertices[Side.bottom_right].graph) != 0)
                     {
-                        vertices[Side.top_right].graph = neighbours[Side.top].vertices[Side.bottom_right].graph;
+                        vertices[Side.top_right].graph = neighbours[Side.bottom].vertices[Side.bottom_right].graph;
                         vertices[Side.top_right].graph.AddVertice(vertices[Side.top_right]);
 
                         //have to merge graphs 
-                        neighbours[Side.top].vertices[Side.bottom_right].graph.Merge(vertices[Side.top_right].graph);
+                        neighbours[Side.bottom].vertices[Side.bottom_right].graph.Merge(vertices[Side.top_right].graph);
                     }
                 }
             }
         }
 
-        if (neighbours.ContainsKey(Side.right))
+        if (neighbours.ContainsKey(Side.right) && vertices[Side.left].type != TileType.city)
         {
             //left side - bottom
             if (vertices[Side.bottom_right].type == neighbours[Side.right].vertices[Side.bottom_left].type)
@@ -463,13 +498,19 @@ public class TileScript : MonoBehaviour
             }
         }
 
-        //make new graphs for subsides
-        for(int i = 0; i < vl.Count; i++)
+        foreach(Side side in Sides())
         {
-            if(vl.ElementAt(i).graph == null)
+            if (vertices[side].graph == null)
             {
-                vl.ElementAt(i).graph = new Graph(vl.ElementAt(i));
+                //vertice is "hanging" and needs a graph
+                vertices[side].graph = new Graph(vertices[side]);
+                board.graphs.Add(vertices[side].graph);
             }
+        }
+
+        foreach (var ver in vertices.Values)
+        {
+              ver.DrawLines();
         }
     }
 }
