@@ -47,6 +47,8 @@ SpriteRenderer:
   m_MotionVectors: 1
   m_LightProbeUsage: 1
   m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -120,5 +122,75 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5960fc4cd6056014da85bf5eaad2a420, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  tile: {fileID: 0}
-  index: 0
+  serializationData:
+    SerializedFormat: 2
+    SerializedBytes: 
+    ReferencedUnityObjects: []
+    SerializedBytesString: 
+    Prefab: {fileID: 0}
+    PrefabModificationsReferencedUnityObjects: []
+    PrefabModifications: []
+    SerializationNodes:
+    - Name: neighbours
+      Entry: 7
+      Data: 0|System.Collections.Generic.Dictionary`2[[Side, Assembly-CSharp],[Tile,
+        Assembly-CSharp]], mscorlib
+    - Name: comparer
+      Entry: 7
+      Data: 1|System.Collections.Generic.EnumEqualityComparer`1[[Side, Assembly-CSharp]],
+        mscorlib
+    - Name: 
+      Entry: 12
+      Data: 0
+    - Name: 
+      Entry: 13
+      Data: 
+    - Name: 
+      Entry: 8
+      Data: 
+    - Name: 
+      Entry: 12
+      Data: 0
+    - Name: 
+      Entry: 13
+      Data: 
+    - Name: 
+      Entry: 8
+      Data: 
+  shield: 0
+  cloister: 0
+  vertices:
+    keys: 0000000003000000010000000200000005000000070000000400000006000000
+    values:
+    - tempId: 0
+      type: 0
+      initialized: 0
+      edgeCount: 1
+    - tempId: 0
+      type: 0
+      initialized: 0
+      edgeCount: 1
+    - tempId: 0
+      type: 0
+      initialized: 0
+      edgeCount: 1
+    - tempId: 0
+      type: 0
+      initialized: 0
+      edgeCount: 1
+    - tempId: 0
+      type: 0
+      initialized: 0
+      edgeCount: 1
+    - tempId: 0
+      type: 0
+      initialized: 0
+      edgeCount: 1
+    - tempId: 0
+      type: 0
+      initialized: 0
+      edgeCount: 1
+    - tempId: 0
+      type: 0
+      initialized: 0
+      edgeCount: 1

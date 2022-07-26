@@ -1,0 +1,107 @@
+﻿using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using System;
+using System.Linq;
+using Sirenix.OdinInspector;
+using UnityEditor;
+
+[Serializable]
+public class Vertex : IComparable
+{
+    public static GameObject dotPrefab;
+    private static int idGen = 1000;
+
+    public int tempId;
+    public int ID { get; private set; }
+    
+    // Member function that returns an object of type IList.
+    private IList<ValueDropdownItem<TileType>> ValuesFunction()
+    {
+        return new ValueDropdownList<TileType>
+        {
+            { TileType.field.ToString(), TileType.field },
+            { TileType.city.ToString(), TileType.city },
+            { TileType.road.ToString(), TileType.road }
+        };
+    }
+
+    [ValueDropdown("ValuesFunction")]
+    public TileType type;
+    
+    [HideInInspector]
+    public Graph graph;
+    private Tile _tile;
+    
+    public static Dictionary<TileType, Color> colors = new Dictionary<TileType, Color>();
+    [HideInInspector] public GameObject _dot;
+    [HideInInspector]
+    public bool initialized;
+    
+    [Range(1, 5)]
+    public int edgeCount;
+    [HideInInspector]
+    public HashSet<Vertex> edges = new HashSet<Vertex>();
+
+    public bool isComplete { get { return (edgeCount == edges.Count); }}
+
+    public static void Initialize()
+    {
+        dotPrefab = Resources.Load<GameObject>(@"Prefabs\Dot prefab");
+        colors.Add(TileType.city, Color.yellow);
+        colors.Add(TileType.road, Color.gray);
+        colors.Add(TileType.field, Color.green);
+    }
+
+    public Vertex() { }
+
+    public Vertex(Vertex other)
+    {
+        ID = idGen++;
+        type = other.type;
+        edgeCount = other.edgeCount;
+    }
+    
+    public void AssignId(int id)
+    {
+        ID = id;
+    }
+
+    public int CompareTo(object obj)
+    {
+        if (obj == null) return 1;
+
+        Vertex other = obj as Vertex;
+        if (other != null)
+            return this.ID.CompareTo(other.ID);
+        else
+            throw new ArgumentException("Object is not a Vertice");
+    }
+    
+    public void InitInstance(Tile tile, GameObject dot)
+    {
+        dot.transform.GetChild(0).GetComponent<SpriteRenderer>().color = colors[type];
+        dot.GetComponent<Dot>().Initialize(ID);
+        //dot.GetComponent<Dot>().Initialize(edgeCount);
+        _dot = dot;
+        _tile = tile;
+        
+        initialized = true;
+    }
+
+    public void DrawLines()
+    {
+        List<Vertex> list = edges.ToList();
+        
+        for(int i = 0; i < edgeCount && i < edges.Count; i++)
+        {
+            Vector3 delta = new Vector3(0, 0, 0);
+            for (int j = 0; j < 10; j++)
+            {
+                delta += new Vector3(j/1000f, j/1000f, 0);
+                Debug.DrawLine(_dot.transform.position + delta, list[i]._dot.transform.position + delta,
+                    colors[type], 1000f);
+            }
+        }
+    }
+}

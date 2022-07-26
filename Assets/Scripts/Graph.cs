@@ -5,14 +5,12 @@ using System;
 
 public class Graph : IComparable
 {
-    private static int idGen = 2000000;
+    private static int idGen = 2000;
     public int ID;
-    public static Board board;
-    public List<Vertice> vertices = new List<Vertice>();
+    public List<Vertex> vertices = new List<Vertex>();
     public TileType type;
-    bool complete;
 
-    public Graph(Vertice first)
+    public Graph(Vertex first)
     {
         vertices.Add(first);
         type = first.type;
@@ -31,9 +29,9 @@ public class Graph : IComparable
             throw new ArgumentException("Object is not a Graph");
     }
 
-    public bool isComplete()
+    public bool IsComplete()
     {
-        foreach (Vertice vert in vertices)
+        foreach (Vertex vert in vertices)
         {
             if (!vert.isComplete)
             {
@@ -45,7 +43,7 @@ public class Graph : IComparable
         return true;
     }
 
-    public void AddVertice(Vertice toAdd)
+    public void AddVertice(Vertex toAdd)
     {
         if(!vertices.Contains(toAdd) && toAdd.type == type)
         {
@@ -61,6 +59,6 @@ public class Graph : IComparable
         }
 
         other.vertices.AddRange(this.vertices);
-        board.graphs.Remove(this);
+        Board.current.graphs.Remove(this);
     }
 }

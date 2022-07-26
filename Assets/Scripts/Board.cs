@@ -3,67 +3,74 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class Board : MonoBehaviour
 {
+    public static Board current;
+    public Canvas canvas;
+    public GameObject textPrefab;
+    [Range(0, 23)] public int tileNum;
+    
     public List<Graph> graphs = new List<Graph>();
 
     public GameObject[] tileObj;
 
-    private GameObject currentTile;
-    TileScript currentTileScript;
+    [SerializeField] private Button completenessButton;
+    [SerializeField] private Button pullTileButton;
+    [SerializeField] private Button rotateButton;
+    [SerializeField] private Button placeButton;
+
+    private GameObject currentTileObject;
+    Tile _currentTile;
 
     float speed = 15.0f;
     private float gridSize = 1.3f;
 
-    public static LineRenderer LineRenderer;
-
     private void Awake()
     {
-        LineRenderer = GetComponent<LineRenderer>();
-        // set width of the renderer
-        LineRenderer.startWidth = 0.1f;
-        LineRenderer.endWidth = 0.1f;
-        
-        Vertice.Initialize();
-        TileScript.Init();
+        current = this;
+        Vertex.Initialize();
+        Tile.Initialize();
     }
 
     void Start()
     {
-        TileScript.board = this;
-        Graph.board = this;
-
         //init 19 tile 
-        tileObj[0].GetComponent<TileScript>().Initialize(19);
-
+        
         //city graph
-        tileObj[0].GetComponent<TileScript>().vertices[Side.top].graph = 
-            new Graph(tileObj[0].GetComponent<TileScript>().vertices[Side.top]);
-        graphs.Add(tileObj[0].GetComponent<TileScript>().vertices[Side.top].graph);
+        tileObj[0].GetComponent<Tile>().vertices[Side.top].graph = 
+            new Graph(tileObj[0].GetComponent<Tile>().vertices[Side.top]);
+        graphs.Add(tileObj[0].GetComponent<Tile>().vertices[Side.top].graph);
 
         //field 1 graph
-        tileObj[0].GetComponent<TileScript>().vertices[Side.top_left].graph =
-            new Graph(tileObj[0].GetComponent<TileScript>().vertices[Side.top_left]);
-        graphs.Add(tileObj[0].GetComponent<TileScript>().vertices[Side.top_left].graph);
+        tileObj[0].GetComponent<Tile>().vertices[Side.top_left].graph =
+            new Graph(tileObj[0].GetComponent<Tile>().vertices[Side.top_left]);
+        graphs.Add(tileObj[0].GetComponent<Tile>().vertices[Side.top_left].graph);
 
         //road graph
-        tileObj[0].GetComponent<TileScript>().vertices[Side.left].graph =
-            new Graph(tileObj[0].GetComponent<TileScript>().vertices[Side.left]);
-        graphs.Add(tileObj[0].GetComponent<TileScript>().vertices[Side.left].graph);
+        tileObj[0].GetComponent<Tile>().vertices[Side.left].graph =
+            new Graph(tileObj[0].GetComponent<Tile>().vertices[Side.left]);
+        graphs.Add(tileObj[0].GetComponent<Tile>().vertices[Side.left].graph);
 
         //field 2 graph
-        tileObj[0].GetComponent<TileScript>().vertices[Side.bottom].graph =
-            new Graph(tileObj[0].GetComponent<TileScript>().vertices[Side.bottom]);
-        graphs.Add(tileObj[0].GetComponent<TileScript>().vertices[Side.bottom].graph);
+        tileObj[0].GetComponent<Tile>().vertices[Side.bottom].graph =
+            new Graph(tileObj[0].GetComponent<Tile>().vertices[Side.bottom]);
+        graphs.Add(tileObj[0].GetComponent<Tile>().vertices[Side.bottom].graph);
+        
+        completenessButton.interactable = true;
+        pullTileButton.interactable = true;
+
+        rotateButton.interactable = false;
+        placeButton.interactable = false;
     }
 
     #region Movement
     void FixedUpdate()
     {
-        if (currentTile != null)
+        if (currentTileObject != null)
         {
-            if (currentTileScript.NotPlaced)
+            if (_currentTile.NotPlaced)
             {
                 //Move(currentTile);
             }
@@ -72,11 +79,11 @@ public class Board : MonoBehaviour
 
     void Update()
     {
-        if (currentTile != null)
+        if (currentTileObject != null)
         {
-            if (currentTileScript.NotPlaced)
+            if (_currentTile.NotPlaced)
             {
-                StepMove(currentTile);
+                StepMove(currentTileObject);
             }
         }
     }
@@ -104,19 +111,19 @@ public class Board : MonoBehaviour
         Vector3 position = obj.transform.position;
         if (Input.GetKeyDown(KeyCode.UpArrow))
         {
-            position.y += TileScript.colliderSize.x;
+            position.y += Tile.colliderSize.x;
         }
         if (Input.GetKeyDown(KeyCode.DownArrow))
         {
-            position.y -= TileScript.colliderSize.x;
+            position.y -= Tile.colliderSize.x;
         }
         if (Input.GetKeyDown(KeyCode.RightArrow))
         {
-            position.x += TileScript.colliderSize.x;
+            position.x += Tile.colliderSize.x;
         }
         if (Input.GetKeyDown(KeyCode.LeftArrow))
         {
-            position.x -= TileScript.colliderSize.x;
+            position.x -= Tile.colliderSize.x;
         }
         obj.transform.position = position;
     }
@@ -125,34 +132,45 @@ public class Board : MonoBehaviour
 
     public void PullTile()
     {
-        List<int> keyList = new List<int>(CardDeck.deck.Keys);
+        List<int> keyList = new List<int>(CardDeck.Deck.Keys);
         System.Random rand = new System.Random();
         int idx = keyList[rand.Next(keyList.Count)];
 
-        KeyValuePair<int, int> pair = CardDeck.deck.ElementAt(idx);
-        //Debug.Log("key: " + pair.Key + ", value: " + pair.Value);
+        KeyValuePair<int, int> pair = CardDeck.Deck.ElementAt(idx);
 
-        CardDeck.deck[pair.Key]--;
+        CardDeck.Deck[pair.Key]--;
         if(pair.Value == 0)
         {
-            CardDeck.deck.Remove(pair.Key);
+            CardDeck.Deck.Remove(pair.Key);
         }
 
-        currentTile = Instantiate(CardDeck.tilePrefabs[pair.Key]);
-        currentTileScript = currentTile.AddComponent<TileScript>();
-        currentTileScript.Initialize(pair.Key);
+        currentTileObject = Instantiate(CardDeck.TilePrefabs[pair.Key]);
+        //currentTileObject = Instantiate(CardDeck.TilePrefabs[tileNum]);
+        _currentTile = currentTileObject.GetComponent<Tile>();
+
+        completenessButton.interactable = false;
+        pullTileButton.interactable = false;
+        
+        rotateButton.interactable = true;
+        placeButton.interactable = true;
     }
 
     public void PlaceTile()
     {
-        if (currentTile != null)
+        if (currentTileObject != null)
         {
-            if (currentTileScript.CheckPlacement())
+            if (_currentTile.CheckPlacement())
             {
                 Debug.Log("Can be placed");
-                currentTileScript.Place();
-                currentTile = null;
-                currentTileScript = null;
+                _currentTile.Place();
+                currentTileObject = null;
+                _currentTile = null;
+                
+                completenessButton.interactable = true;
+                pullTileButton.interactable = true;
+
+                rotateButton.interactable = false;
+                placeButton.interactable = false;
             }
             else
             {
@@ -165,9 +183,9 @@ public class Board : MonoBehaviour
 
     public void RotateTile()
     {
-        if (currentTile != null)
+        if (currentTileObject != null)
         {
-            currentTileScript.Rotate();
+            _currentTile.Rotate();
         }
     }
 
@@ -176,16 +194,8 @@ public class Board : MonoBehaviour
         foreach(Graph graph in graphs)
         {
             Debug.Log("Graph " + graph.ID + " of type " + 
-                graph.type.ToString() + " complete " + graph.isComplete() 
+                graph.type.ToString() + " complete " + graph.IsComplete() 
                 + " vertice count " + graph.vertices.Count);
-        }
-    }
-
-    public void Initialize()
-    {
-        for(int i = 0; i < tileObj.Length; i++)
-        {
-            tileObj[i].GetComponent<TileScript>().Initialize(i);
         }
     }
 }
