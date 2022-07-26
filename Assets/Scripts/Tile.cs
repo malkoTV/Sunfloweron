@@ -12,7 +12,6 @@ public class Tile : SerializedMonoBehaviour
     double difference = 0.05;
 
     public bool shield;
-    public bool cloister;
     
     public bool NotPlaced { get; private set; }
 
@@ -41,6 +40,8 @@ public class Tile : SerializedMonoBehaviour
         positions.Add(Side.top_right, (Vector2.up + Vector2.right) * magnitude);
         positions.Add(Side.bottom_left, (Vector2.down + Vector2.left) * magnitude);
         positions.Add(Side.bottom_right, (Vector2.down + Vector2.right) * magnitude);
+        
+        positions.Add(Side.center, Vector2.zero);
     }
 
     [OnInspectorGUI]
@@ -48,7 +49,7 @@ public class Tile : SerializedMonoBehaviour
     {
         foreach (var side in Sides())
         {
-            if (!vertices.ContainsKey(side))
+            if (!vertices.ContainsKey(side) && side != Side.center)
             {
                 vertices.Add(side, new Vertex());
             }
@@ -100,6 +101,11 @@ public class Tile : SerializedMonoBehaviour
                 vertices.Add(reversed[key][i], vertex);
             }
         }
+
+        if (vertices.ContainsKey(Side.center))
+        {
+            vertices[Side.center] = new Monastery();
+        }
     }
 
     private void Visualize()
@@ -118,13 +124,18 @@ public class Tile : SerializedMonoBehaviour
 
     public bool CheckPlacement()
     {
-        FindNext(this, tileCollider);
+        FindNext();
         if(neighbours.Keys.Count == 0)
         {
             Debug.Log("No neighbours");
             return false;
         }
 
+        if (neighbours.Keys.Count == 0)
+        {
+            return false;
+        }
+        
         foreach(Side side in neighbours.Keys)
         {
             if(vertices[side].type != neighbours[side].vertices[Opposite(side)].type)
@@ -150,21 +161,29 @@ public class Tile : SerializedMonoBehaviour
         }
     }
 
-    private void FindNext(Tile tile, BoxCollider2D boxTileCollider)
+    public List<Collider2D> GetSurroundings()
     {
-        boxTileCollider.size = new Vector3(3, 3, 0);
+        tileCollider.size = new Vector3(3, 3, 0);
 
-        int colliderMax = 9;
         ContactFilter2D contactFilter = new ContactFilter2D();
-        Collider2D[] surroundings = new Collider2D[colliderMax];
-        int colliderCount = boxTileCollider.OverlapCollider(contactFilter, surroundings);
+        List<Collider2D> surroundings = new List<Collider2D>(9);
+        tileCollider.OverlapCollider(contactFilter, surroundings);
 
+        tileCollider.size = colliderSize;
+
+        return surroundings;
+    }
+    
+    private void FindNext()
+    {
         neighbours.Clear();
 
-        for (int j = 0; j < colliderCount; j++)
+        var surroundings = GetSurroundings();
+
+        for (int j = 0; j < surroundings.Count; j++)
         {
             GameObject tempObj = surroundings[j].gameObject;
-            Vector3 direction = tempObj.transform.position - tile.gameObject.transform.position;
+            Vector3 direction = tempObj.transform.position - gameObject.transform.position;
 
             if (Math.Abs(direction.sqrMagnitude - new Vector3(colliderSize.x, 0, 0).sqrMagnitude) <= difference)
             {
@@ -188,8 +207,6 @@ public class Tile : SerializedMonoBehaviour
                 }
             }
         }
-
-        boxTileCollider.size = colliderSize;
     }
 
     private static Side Opposite(Side side)
@@ -400,12 +417,14 @@ public enum Side
     top_left,
     top_right,
     bottom_left,
-    bottom_right
+    bottom_right,
+    center
 }
 
 public enum TileType
 {
     city,
     road,
-    field
+    field,
+    monastery
 }

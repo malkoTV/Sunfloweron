@@ -22,7 +22,8 @@ public class Vertex : IComparable
         {
             { TileType.field.ToString(), TileType.field },
             { TileType.city.ToString(), TileType.city },
-            { TileType.road.ToString(), TileType.road }
+            { TileType.road.ToString(), TileType.road },
+            { TileType.monastery.ToString(), TileType.monastery }
         };
     }
 
@@ -31,19 +32,18 @@ public class Vertex : IComparable
     
     [HideInInspector]
     public Graph graph;
-    private Tile _tile;
+    protected Tile _tile;
     
     public static Dictionary<TileType, Color> colors = new Dictionary<TileType, Color>();
     [HideInInspector] public GameObject _dot;
-    [HideInInspector]
-    public bool initialized;
+    [HideInInspector] public bool initialized;
     
     [Range(1, 5)]
     public int edgeCount;
     [HideInInspector]
     public HashSet<Vertex> edges = new HashSet<Vertex>();
 
-    public bool isComplete { get { return (edgeCount == edges.Count); }}
+    public virtual bool isComplete { get { return (edges.Count == edgeCount); }}
 
     public static void Initialize()
     {
@@ -51,6 +51,7 @@ public class Vertex : IComparable
         colors.Add(TileType.city, Color.yellow);
         colors.Add(TileType.road, Color.gray);
         colors.Add(TileType.field, Color.green);
+        colors.Add(TileType.monastery, Color.red);
     }
 
     public Vertex() { }
@@ -75,10 +76,10 @@ public class Vertex : IComparable
         if (other != null)
             return this.ID.CompareTo(other.ID);
         else
-            throw new ArgumentException("Object is not a Vertice");
+            throw new ArgumentException("Object is not a Vertex");
     }
     
-    public void InitInstance(Tile tile, GameObject dot)
+    public virtual void InitInstance(Tile tile, GameObject dot)
     {
         dot.transform.GetChild(0).GetComponent<SpriteRenderer>().color = colors[type];
         dot.GetComponent<Dot>().Initialize(ID);

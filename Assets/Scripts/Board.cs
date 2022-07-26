@@ -144,8 +144,8 @@ public class Board : MonoBehaviour
             CardDeck.Deck.Remove(pair.Key);
         }
 
-        currentTileObject = Instantiate(CardDeck.TilePrefabs[pair.Key]);
-        //currentTileObject = Instantiate(CardDeck.TilePrefabs[tileNum]);
+        //currentTileObject = Instantiate(CardDeck.TilePrefabs[pair.Key]);
+        currentTileObject = Instantiate(CardDeck.TilePrefabs[tileNum]);
         _currentTile = currentTileObject.GetComponent<Tile>();
 
         completenessButton.interactable = false;
