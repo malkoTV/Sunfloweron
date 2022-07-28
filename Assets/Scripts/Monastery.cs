@@ -5,22 +5,24 @@ using UnityEngine;
 
 public class Monastery : Vertex
 {
-    public override bool isComplete { get { return (GetNeighbours() == 8); }}
+    public override bool IsComplete { get { return (GetNeighbours() == 8); }}
 
+    public Monastery()
+    {
+        type = TileType.monastery;
+    }
+    
     public override void InitInstance(Tile tile, GameObject dot)
     {
         base.InitInstance(tile, dot);
 
-        type = TileType.monastery;
-
         graph = new Graph(this);
-        Board.current.graphs.Add(graph);
+        GameManager.current.board.graphs.Add(graph);
     }
 
     private int GetNeighbours()
     {
         var surroundings = _tile.GetSurroundings();
-        
         return surroundings.Count;
     }
 }

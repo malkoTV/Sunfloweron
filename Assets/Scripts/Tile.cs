@@ -9,16 +9,18 @@ using UnityEditor;
 
 public class Tile : SerializedMonoBehaviour
 {
+    public int Index { get; private set; }
+    
     double difference = 0.05;
 
     public bool shield;
     
-    public bool NotPlaced { get; private set; }
+    public bool Placed { get; private set; }
 
     [HideInInspector]
     public Dictionary<Side, Tile> neighbours = new Dictionary<Side, Tile>();
 
-    BoxCollider2D tileCollider;
+    public BoxCollider2D tileCollider;
     public static Vector3 colliderSize;
 
     //vertices present on the tiles
@@ -29,7 +31,7 @@ public class Tile : SerializedMonoBehaviour
 
     public static void Initialize()
     {
-        float magnitude = 0.5f;
+        float magnitude = GameManager.current.board.gridSize.x / 2f;
         
         positions.Add(Side.top, Vector2.up * magnitude);
         positions.Add(Side.bottom, Vector2.down * magnitude);
@@ -58,17 +60,24 @@ public class Tile : SerializedMonoBehaviour
     
     void Awake()
     {
+
+        GetComponent<SpriteRenderer>().maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+        
         tileCollider = GetComponent<BoxCollider2D>();
         colliderSize = tileCollider.size;
     }
 
     void Start()
     {
-        NotPlaced = true;
         GenerateIds();
         Visualize();
     }
 
+    public void InitInstance(int i)
+    {
+        Index = i;
+    }
+    
     private void GenerateIds()
     {
         Dictionary<int, Vertex> unique = new Dictionary<int, Vertex>();
@@ -104,7 +113,10 @@ public class Tile : SerializedMonoBehaviour
 
         if (vertices.ContainsKey(Side.center))
         {
-            vertices[Side.center] = new Monastery();
+            if (vertices[Side.center].type == TileType.monastery)
+            {
+                vertices[Side.center] = new Monastery();
+            }
         }
     }
 
@@ -114,8 +126,7 @@ public class Tile : SerializedMonoBehaviour
         {
             if (!vertices[key].initialized)
             {
-                var temp = Instantiate(Vertex.dotPrefab, 
-                    transform.position + (Vector3)positions[key], 
+                var temp = Instantiate(Vertex.dotPrefab, positions[key], 
                     Quaternion.identity, transform);
                 vertices[key].InitInstance(this, temp);
             }
@@ -125,14 +136,16 @@ public class Tile : SerializedMonoBehaviour
     public bool CheckPlacement()
     {
         FindNext();
+        
         if(neighbours.Keys.Count == 0)
         {
             Debug.Log("No neighbours");
             return false;
         }
-
-        if (neighbours.Keys.Count == 0)
+        
+        if (neighbours.ContainsKey(Side.center))
         {
+            Debug.Log("Overlapping another tile");
             return false;
         }
         
@@ -183,6 +196,12 @@ public class Tile : SerializedMonoBehaviour
         for (int j = 0; j < surroundings.Count; j++)
         {
             GameObject tempObj = surroundings[j].gameObject;
+            
+            if (tempObj.tag != "Tile")
+            {
+                continue;
+            }
+                
             Vector3 direction = tempObj.transform.position - gameObject.transform.position;
 
             if (Math.Abs(direction.sqrMagnitude - new Vector3(colliderSize.x, 0, 0).sqrMagnitude) <= difference)
@@ -204,6 +223,15 @@ public class Tile : SerializedMonoBehaviour
                 else if (Math.Abs(direction.x - (-1.0)) <= difference)
                 {
                     neighbours.Add(Side.left, tempObj.GetComponent<Tile>());
+                }
+            }
+           
+            if(Math.Abs(direction.x) <= difference && 
+               Math.Abs(direction.y) <= difference)
+            {
+                if (!neighbours.ContainsKey(Side.center))
+                {
+                    neighbours.Add(Side.center, tempObj.GetComponent<Tile>());
                 }
             }
         }
@@ -315,6 +343,8 @@ public class Tile : SerializedMonoBehaviour
         temp.Add(Side.top_right, vertices[Side.bottom_right]);
         temp.Add(Side.bottom_right, vertices[Side.bottom_left]);
         temp.Add(Side.bottom_left, vertices[Side.top_left]);
+        
+        temp.Add(Side.center, vertices[Side.center]);
 
         vertices = temp;
 
@@ -332,6 +362,11 @@ public class Tile : SerializedMonoBehaviour
         temp.Add(Side.top_right, vertices[Side.top_left]);
         temp.Add(Side.bottom_right, vertices[Side.top_right]);
         temp.Add(Side.bottom_left, vertices[Side.bottom_right]);
+
+        if (temp.ContainsKey(Side.center))
+        {
+            temp.Add(Side.center, vertices[Side.center]);
+        }
 
         vertices = temp;
 
@@ -374,7 +409,7 @@ public class Tile : SerializedMonoBehaviour
             {
                 //vertice is "hanging" and needs a graph
                 vertices[side].graph = new Graph(vertices[side]);
-                Board.current.graphs.Add(vertices[side].graph);
+                GameManager.current.board.graphs.Add(vertices[side].graph);
             }
         }
 
@@ -383,6 +418,8 @@ public class Tile : SerializedMonoBehaviour
               ver.DrawLines();
               ver._dot.GetComponent<Dot>().Initialize(ver.ID);
         }
+
+        Placed = true;
     }
 
     private void ConnectVertices(Vertex v1, Vertex v2)

@@ -1,17 +1,12 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1001 &2343937668431167945
+--- !u!1001 &3187215888534488440
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
-        type: 3}
-      propertyPath: shield
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
       propertyPath: serializationData.Prefab
@@ -21,12 +16,12 @@ PrefabInstance:
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
       propertyPath: vertices.keys.Array.size
-      value: 8
+      value: 9
       objectReference: {fileID: 0}
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
       propertyPath: vertices.values.Array.size
-      value: 8
+      value: 9
       objectReference: {fileID: 0}
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
@@ -70,7 +65,12 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
-      propertyPath: vertices.values.Array.data[0].type
+      propertyPath: vertices.keys.Array.data[8]
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
+        type: 3}
+      propertyPath: vertices.values.Array.data[2].type
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
@@ -80,7 +80,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
-      propertyPath: vertices.values.Array.data[6].type
+      propertyPath: vertices.values.Array.data[8].type
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
@@ -90,7 +90,17 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
+      propertyPath: vertices.values.Array.data[2].tempId
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
+        type: 3}
       propertyPath: vertices.values.Array.data[3].tempId
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
+        type: 3}
+      propertyPath: vertices.values.Array.data[4].tempId
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
@@ -100,13 +110,18 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
-      propertyPath: vertices.values.Array.data[0].edgeCount
+      propertyPath: vertices.values.Array.data[8].tempId
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
+      propertyPath: vertices.values.Array.data[0].edgeCount
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
+        type: 3}
       propertyPath: vertices.values.Array.data[1].edgeCount
-      value: 2
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
@@ -121,33 +136,33 @@ PrefabInstance:
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
       propertyPath: vertices.values.Array.data[4].edgeCount
-      value: 2
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
       propertyPath: vertices.values.Array.data[5].edgeCount
-      value: 2
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
       propertyPath: vertices.values.Array.data[6].edgeCount
-      value: 2
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
       propertyPath: vertices.values.Array.data[7].edgeCount
-      value: 2
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
       propertyPath: vertices.values.Array.data[8].edgeCount
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 4367372986267586183, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: fbcb6a11b06554e4fb4fb36f335dff67,
+      objectReference: {fileID: 3732849922961277775, guid: e7de023df8157c942b4d83c8f16556b6,
         type: 3}
     - target: {fileID: 4367372986267586183, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
@@ -157,7 +172,7 @@ PrefabInstance:
     - target: {fileID: 4679683667639226905, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
       propertyPath: m_Name
-      value: 8 Variant
+      value: 14
       objectReference: {fileID: 0}
     - target: {fileID: 7921665619248670355, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
@@ -213,6 +228,11 @@ PrefabInstance:
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7936258732725742445, guid: b752d0669b8ea3d40a62642d38f156ee,
+        type: 3}
+      propertyPath: m_SpriteTilingProperty.oldSize.y
+      value: 2.4672015
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: b752d0669b8ea3d40a62642d38f156ee, type: 3}

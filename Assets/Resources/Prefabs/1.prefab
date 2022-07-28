@@ -182,7 +182,7 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: f35e502f59be0bd469ae6081c34d09c4,
+      objectReference: {fileID: -6233824660889271847, guid: e7de023df8157c942b4d83c8f16556b6,
         type: 3}
     - target: {fileID: 4367372986267586183, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
@@ -192,7 +192,7 @@ PrefabInstance:
     - target: {fileID: 4679683667639226905, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
       propertyPath: m_Name
-      value: 1 Variant
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7921665619248670355, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
@@ -248,6 +248,16 @@ PrefabInstance:
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7936258732725742445, guid: b752d0669b8ea3d40a62642d38f156ee,
+        type: 3}
+      propertyPath: m_SpriteTilingProperty.oldSize.x
+      value: 1.8850001
+      objectReference: {fileID: 0}
+    - target: {fileID: 7936258732725742445, guid: b752d0669b8ea3d40a62642d38f156ee,
+        type: 3}
+      propertyPath: m_SpriteTilingProperty.oldSize.y
+      value: 1.8153934
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: b752d0669b8ea3d40a62642d38f156ee, type: 3}

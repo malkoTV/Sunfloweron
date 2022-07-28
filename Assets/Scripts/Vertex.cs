@@ -32,7 +32,8 @@ public class Vertex : IComparable
     
     [HideInInspector]
     public Graph graph;
-    protected Tile _tile;
+    [HideInInspector]
+    public Tile _tile;
     
     public static Dictionary<TileType, Color> colors = new Dictionary<TileType, Color>();
     [HideInInspector] public GameObject _dot;
@@ -43,7 +44,7 @@ public class Vertex : IComparable
     [HideInInspector]
     public HashSet<Vertex> edges = new HashSet<Vertex>();
 
-    public virtual bool isComplete { get { return (edges.Count == edgeCount); }}
+    public virtual bool IsComplete { get { return (edges.Count == edgeCount); }}
 
     public static void Initialize()
     {
@@ -99,7 +100,7 @@ public class Vertex : IComparable
             Vector3 delta = new Vector3(0, 0, 0);
             for (int j = 0; j < 10; j++)
             {
-                delta += new Vector3(j/1000f, j/1000f, 0);
+                delta += new Vector3(j / 1000f, j / 1000f, 0);
                 Debug.DrawLine(_dot.transform.position + delta, list[i]._dot.transform.position + delta,
                     colors[type], 1000f);
             }

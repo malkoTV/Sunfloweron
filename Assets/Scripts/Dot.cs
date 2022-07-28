@@ -12,9 +12,9 @@ public class Dot : MonoBehaviour
     {
         if (!initialized)
         {
-            var prefab = Board.current.textPrefab;
+            var prefab = GameManager.current.board.textPrefab;
             var position = Camera.main.WorldToScreenPoint(transform.position);
-            var parent = Board.current.canvas.transform;
+            var parent = GameManager.current.canvas.transform;
             var textObj = Instantiate(prefab, position, Quaternion.identity, parent);
             text = textObj.GetComponent<Text>();
             text.text = id.ToString();

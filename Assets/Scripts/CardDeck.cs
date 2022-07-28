@@ -1,16 +1,25 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
-public class CardDeck : MonoBehaviour
+public class CardDeck
 {
-    private static int cardTempCount = 24;
-    public static readonly GameObject[] TilePrefabs = new GameObject[cardTempCount];
+    private static int cardsTypeCount = 24;
+    private static int cardsTotal = 70;
+    
+    private static readonly GameObject[] TilePrefabs = new GameObject[cardsTypeCount];
 
-    public static readonly Dictionary<int, int> Deck = new Dictionary<int, int>();
+    private static readonly Dictionary<int, int> Deck = new Dictionary<int, int>();
+    
+    private readonly List<int> fullDeck = new List<int>(cardsTotal);
+    
+    public bool IsEmpty { get { return (fullDeck.Count == 0); }}
 
-    void Awake()
+    public static void Initialize()
     {
+        Deck.Clear();
+        
         //fill the deck
         Deck.Add(0, 4);
         Deck.Add(1, 2);
@@ -39,9 +48,56 @@ public class CardDeck : MonoBehaviour
         Deck.Add(22, 4);
         Deck.Add(23, 1);
 
-        for (int i = 0; i < cardTempCount; i++)
+        for (int i = 0; i < cardsTypeCount; i++)
         {
-            TilePrefabs[i] = (GameObject)Resources.Load(@"Prefabs\" + i + " Variant");
+            TilePrefabs[i] = (GameObject)Resources.Load(@"Prefabs\" + i);
         }
+    }
+
+    public CardDeck()
+    {
+        fullDeck.Clear();
+        
+        foreach (var card in Deck)
+        {
+            for (int i = 0; i < card.Value; i++)
+            {
+                fullDeck.Add(card.Key);
+            }
+        }
+    }
+    
+    public void Shuffle()
+    {
+        System.Random rng = new System.Random(); 
+        
+        int n = fullDeck.Count;  
+        while (n > 1) {  
+            n--;  
+            int k = rng.Next(n + 1);  
+            int value = fullDeck[k];  
+            fullDeck[k] = fullDeck[n];  
+            fullDeck[n] = value;  
+        } 
+    }
+
+    public GameObject GetTile()
+    {
+        int i = Random.Range(0, fullDeck.Count);
+        int tileNum = fullDeck.ElementAt(i);
+        fullDeck.RemoveAt(i);
+
+        return TilePrefabs[tileNum];
+    }
+    
+    public GameObject GetTile(int tileNum)
+    {
+        fullDeck.Remove(tileNum);
+        return TilePrefabs[tileNum];
+    }
+
+    public void ReturnTile(int tileNum)
+    {
+        fullDeck.Add(tileNum);
     }
 }

@@ -7,34 +7,37 @@ using UnityEngine.UI;
 
 public class Board : MonoBehaviour
 {
-    public static Board current;
-    public Canvas canvas;
     public GameObject textPrefab;
     [Range(0, 23)] public int tileNum;
+
+    public CardDeck cardDeck;
     
     public List<Graph> graphs = new List<Graph>();
 
+    public GameObject meeplePrefab;
     public GameObject[] tileObj;
 
-    [SerializeField] private Button completenessButton;
-    [SerializeField] private Button pullTileButton;
-    [SerializeField] private Button rotateButton;
-    [SerializeField] private Button placeButton;
-
     private GameObject currentTileObject;
-    Tile _currentTile;
-
+    private Tile _currentTile;
+    private GameObject currentMeepleObject;
+    private Meeple _currentMeeple;
+    
     float speed = 15.0f;
-    private float gridSize = 1.3f;
+    public Vector3 gridSize { get; private set; }
+
+    public void Initialize()
+    {
+        var tileCollider = tileObj[0].GetComponent<BoxCollider2D>();
+        gridSize = tileCollider.size;
+    }
 
     private void Awake()
     {
-        current = this;
-        Vertex.Initialize();
-        Tile.Initialize();
+        cardDeck = new CardDeck();
+        cardDeck.Shuffle();
     }
 
-    void Start()
+    private void Start()
     {
         //init 19 tile 
         
@@ -57,33 +60,25 @@ public class Board : MonoBehaviour
         tileObj[0].GetComponent<Tile>().vertices[Side.bottom].graph =
             new Graph(tileObj[0].GetComponent<Tile>().vertices[Side.bottom]);
         graphs.Add(tileObj[0].GetComponent<Tile>().vertices[Side.bottom].graph);
-        
-        completenessButton.interactable = true;
-        pullTileButton.interactable = true;
-
-        rotateButton.interactable = false;
-        placeButton.interactable = false;
     }
 
     #region Movement
-    void FixedUpdate()
-    {
-        if (currentTileObject != null)
-        {
-            if (_currentTile.NotPlaced)
-            {
-                //Move(currentTile);
-            }
-        }
-    }
 
     void Update()
     {
-        if (currentTileObject != null)
+        if (_currentTile != null)
         {
-            if (_currentTile.NotPlaced)
+            if (!_currentTile.Placed)
             {
-                StepMove(currentTileObject);
+                StepMove(currentTileObject, gridSize);
+            }
+        }
+
+        if (_currentMeeple != null)
+        {
+            if (!_currentMeeple.Placed)
+            {
+                StepMove(currentMeepleObject, gridSize / 2f);
             }
         }
     }
@@ -106,89 +101,123 @@ public class Board : MonoBehaviour
         obj.transform.position = position;
     }
     
-    public void StepMove(GameObject obj)
+    private void StepMove(GameObject obj, Vector3 colliderSize)
     {
         Vector3 position = obj.transform.position;
+        
         if (Input.GetKeyDown(KeyCode.UpArrow))
         {
-            position.y += Tile.colliderSize.x;
+            position.y += colliderSize.x;
         }
         if (Input.GetKeyDown(KeyCode.DownArrow))
         {
-            position.y -= Tile.colliderSize.x;
+            position.y -= colliderSize.x;
         }
         if (Input.GetKeyDown(KeyCode.RightArrow))
         {
-            position.x += Tile.colliderSize.x;
+            position.x += colliderSize.x;
         }
         if (Input.GetKeyDown(KeyCode.LeftArrow))
         {
-            position.x -= Tile.colliderSize.x;
+            position.x -= colliderSize.x;
         }
+        
         obj.transform.position = position;
     }
 
     #endregion
 
+    #region Tile Placement
+    
     public void PullTile()
     {
-        List<int> keyList = new List<int>(CardDeck.Deck.Keys);
-        System.Random rand = new System.Random();
-        int idx = keyList[rand.Next(keyList.Count)];
-
-        KeyValuePair<int, int> pair = CardDeck.Deck.ElementAt(idx);
-
-        CardDeck.Deck[pair.Key]--;
-        if(pair.Value == 0)
-        {
-            CardDeck.Deck.Remove(pair.Key);
-        }
-
-        //currentTileObject = Instantiate(CardDeck.TilePrefabs[pair.Key]);
-        currentTileObject = Instantiate(CardDeck.TilePrefabs[tileNum]);
+        //currentTileObject = Instantiate(_cardDeck.GetTile(tileNum)], transform);
+        GameObject tilePrefab = cardDeck.GetTile();
+        currentTileObject = Instantiate(tilePrefab, transform);
         _currentTile = currentTileObject.GetComponent<Tile>();
-
-        completenessButton.interactable = false;
-        pullTileButton.interactable = false;
         
-        rotateButton.interactable = true;
-        placeButton.interactable = true;
-    }
-
-    public void PlaceTile()
-    {
-        if (currentTileObject != null)
-        {
-            if (_currentTile.CheckPlacement())
-            {
-                Debug.Log("Can be placed");
-                _currentTile.Place();
-                currentTileObject = null;
-                _currentTile = null;
-                
-                completenessButton.interactable = true;
-                pullTileButton.interactable = true;
-
-                rotateButton.interactable = false;
-                placeButton.interactable = false;
-            }
-            else
-            {
-                //show text - tile cannot be placed
-                //Print the reasons
-                Debug.Log("Cannot be placed");
-            }
-        }
+        int idx = Int32.Parse(tilePrefab.name);
+        _currentTile.InitInstance(idx);
+        
+        GameManager.current.MoveToNextState();
     }
 
     public void RotateTile()
     {
-        if (currentTileObject != null)
+        _currentTile.Rotate();
+    }
+
+    public void PlaceTile()
+    {
+        if (_currentTile.CheckPlacement())
         {
-            _currentTile.Rotate();
+            Debug.Log("Can be placed");
+            _currentTile.Place();
+                
+            GameManager.current.MoveToNextState();
+        }
+        else
+        {
+            //show text - tile cannot be placed
+            //Print the reasons
+            Debug.Log("Cannot be placed");
         }
     }
 
+    public void RedrawTile()
+    {
+        Destroy(currentTileObject);
+        cardDeck.ReturnTile(_currentTile.Index);
+        
+        currentTileObject = Instantiate(cardDeck.GetTile(), transform);
+        _currentTile = currentTileObject.GetComponent<Tile>();
+    }
+    
+    #endregion
+
+    #region Meeple Placement
+
+    public void PullMeeple()
+    {
+        currentMeepleObject = Instantiate(meeplePrefab, transform);
+        _currentMeeple = currentMeepleObject.GetComponent<Meeple>();
+
+        _currentMeeple.InitInstance(GameManager.current.currentPlayer, _currentTile);
+        
+        GameManager.current.MoveToNextState();
+    }
+    
+    public void PlaceMeeple()
+    {
+        if (_currentMeeple.CheckPlacement())
+        {
+            Debug.Log("Can be placed");
+            _currentMeeple.Place();
+            
+            GameManager.current.MoveToNextState();
+        }
+        else
+        {
+            Debug.Log("Cannot be placed");
+        }
+    }
+
+    public void CancelMeeple()
+    {
+        Destroy(currentMeepleObject);
+        _currentMeeple = null;
+        
+        GameManager.current.MoveToNextState();
+    }
+
+    public void SkipMeeple()
+    {
+        GameManager.current.MoveToNextState();
+        GameManager.current.MoveToNextState();
+    }
+    
+    #endregion
+    
     public void Check()
     {
         foreach(Graph graph in graphs)
@@ -196,6 +225,28 @@ public class Board : MonoBehaviour
             Debug.Log("Graph " + graph.ID + " of type " + 
                 graph.type.ToString() + " complete " + graph.IsComplete() 
                 + " vertice count " + graph.vertices.Count);
+        }
+    }
+
+    public void Score()
+    {
+        foreach(Graph graph in graphs)
+        {
+            if (graph.type == TileType.field) continue;
+            if (graph.IsScored) continue;
+            if (!graph.IsComplete()) continue;
+
+            graph.Score();
+        }
+    }
+
+    public void ScoreEndGame()
+    {
+        foreach(Graph graph in graphs)
+        {
+            if (graph.IsScored) continue;
+
+            graph.ScoreEndGame();
         }
     }
 }
