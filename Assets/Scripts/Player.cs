@@ -9,8 +9,8 @@ public class Player
     public Color Color;
     public string Name;
 
-    [SerializeField, ReadOnly] 
-    private int Score;
+    [SerializeField] 
+    public int Score { get; private set; }
 
     [SerializeField, ReadOnly] 
     private int MeepleCount = 8;

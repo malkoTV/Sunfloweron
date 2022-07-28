@@ -328,6 +328,25 @@ public class Tile : SerializedMonoBehaviour
         return arr;
     }
 
+    public static Side[] NextSides(Side side)
+    {
+        switch (side)
+        {
+            case Side.top: return new []{Side.top_left, Side.top_right};
+            case Side.bottom: return new []{Side.bottom_left, Side.bottom_right};
+            case Side.left: return new []{Side.top_left, Side.bottom_left};
+            case Side.right: return new[]{Side.top_right, Side.bottom_right};
+            
+            case Side.top_left: return new []{Side.top, Side.left};
+            case Side.top_right: return new []{Side.top, Side.right};
+            case Side.bottom_left: return new []{Side.bottom, Side.left};
+            case Side.bottom_right: return new[]{Side.bottom, Side.right};
+            
+            default: return null;
+            //throw an exception
+        }
+    }
+
     public void Rotate()
     {
         //COUNTERCLOCKWISE
@@ -363,7 +382,7 @@ public class Tile : SerializedMonoBehaviour
         temp.Add(Side.bottom_right, vertices[Side.top_right]);
         temp.Add(Side.bottom_left, vertices[Side.bottom_right]);
 
-        if (temp.ContainsKey(Side.center))
+        if (vertices.ContainsKey(Side.center))
         {
             temp.Add(Side.center, vertices[Side.center]);
         }

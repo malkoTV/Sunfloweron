@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,6 +9,8 @@ using UnityEngine.UI;
 public class GameManager : SerializedMonoBehaviour
 {
     public static GameManager current;
+
+    private bool gameOver;
     
     public Board board;
     public Canvas canvas;
@@ -17,6 +20,12 @@ public class GameManager : SerializedMonoBehaviour
     [Range(2, maxPlayers), OnValueChanged("PlayersCountValueChanged")]
     public int playersCount = 2;
     [TableList] public List<Player> Players = new List<Player>();
+
+    [Button("Finish game")]
+    private void FinishGame()
+    {
+        EndGame();
+    }
 
     public TurnState turnState { get; private set; }
     
@@ -97,6 +106,12 @@ public class GameManager : SerializedMonoBehaviour
 
     private void Start()
     {
+        StartGameplay();
+    }
+
+    private void StartGameplay()
+    {
+        gameOver = false;
         StartCoroutine(Gameplay());
     }
 
@@ -116,7 +131,7 @@ public class GameManager : SerializedMonoBehaviour
     {
         StartGame();
         
-        while (!board.cardDeck.IsEmpty)
+        while (!board.cardDeck.IsEmpty && !gameOver)
         {
             //1. Start new tun
             StartNewTurn();
@@ -148,6 +163,8 @@ public class GameManager : SerializedMonoBehaviour
             
             MoveToNextState();
         }
+
+        EndGame();
     }
 
     private void StartGame()
@@ -200,6 +217,20 @@ public class GameManager : SerializedMonoBehaviour
     {
         currentPlayerText.text = currentPlayer.Name;
         currentPlayerIcon.color = currentPlayer.Color;
+    }
+    
+    private void EndGame()
+    {
+        board.ScoreEndGame();
+
+        Players = Players.OrderByDescending(x => x.Score).ToList();
+
+        for (int i = 0; i < Players.Count; i++)
+        {
+            Debug.Log((i + 1) + Players[i].Name + " " + Players[i].Score);
+        }
+
+        gameOver = true;
     }
 
     #region Buttons

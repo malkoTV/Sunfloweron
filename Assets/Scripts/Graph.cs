@@ -73,39 +73,40 @@ public class Graph : IComparable
         GameManager.current.board.graphs.Remove(this);
     }
 
-    public void Score()
+    public void Score(bool endGame)
     {
+        if (!endGame && !IsComplete()) return;
+        
         int score = vertices.Count;
 
         switch (type)
         {
             case TileType.city:
-                score *= 2;
-                var withShield = vertices.FindAll(x => x._tile.shield);
-                score += withShield.Count;
+                score = ScoreCity();
                 break;
             case TileType.road:
+                score = ScoreRoad();
                 break;
             case TileType.monastery:
-                score = 9;
+                score = endGame ? ScoreMonastery() : 9;
+                break;
+            case TileType.field:
+                if(endGame) score = ScoreField();
                 break;
         }
 
-        var players = meeples
+        if(meeples.Count == 0) return;
+
+            var players = meeples
             .GroupBy(x => x.player)
             .OrderByDescending(grp => grp.Count());
 
-        int maxMeeples = 0;
+        int maxMeeples = players.Max(x => x.Count());
         List<Player> playersForScoring = new List<Player>(); 
-        playersForScoring.Add(players.First().Key);
-        
+
         foreach (var group in players)
         {
-            if (group.Count() > maxMeeples)
-            {
-                maxMeeples = group.Count();
-            }
-            else if(group.Count() == maxMeeples)
+            if (group.Count() == maxMeeples)
             {
                 playersForScoring.Add(group.Key);
             }
@@ -123,9 +124,70 @@ public class Graph : IComparable
         
         IsScored = true;
     }
-
-    public void ScoreEndGame()
+    
+    private int ScoreCity()
     {
-        //todo score end game
+        int score = vertices.Count;
+        score *= 2;
+        var withShield = vertices.FindAll(x => x._tile.shield);
+        score += withShield.Count;
+        return score;
+    }
+
+    private int ScoreRoad()
+    {
+        return vertices.Count;
+    }
+
+    private int ScoreMonastery()
+    {
+        //just get the surrounding tiles overlapping the collider 
+        //+1 for the current tile
+        //do only when the game is over
+        int score = 0;
+        if (vertices.FirstOrDefault() is Monastery monastery)
+        {
+            score = monastery.GetNeighboursCount();
+        }
+        return score + 1;
+    }
+
+    private int ScoreField()
+    {
+        int score = 0;
+
+        List<Graph> scoredGraphs = new List<Graph>();
+        
+        foreach (var vertex in vertices)
+        {
+            Tile tile = vertex._tile;
+
+            var tileVertices = tile.vertices
+                .Where(x => x.Value == vertex);
+
+            foreach (var group in tileVertices)
+            {
+                var sides = Tile.NextSides(group.Key);
+
+                foreach (var side in sides)
+                {
+                    var neibhVetex = tile.vertices[side];
+                    if (neibhVetex.type == TileType.city)
+                    {
+                        if (!scoredGraphs.Contains(neibhVetex.graph))
+                        {
+                            if (neibhVetex.graph.IsComplete())
+                            {
+                                score += 3;
+                            }
+                        
+                            scoredGraphs.Add(neibhVetex.graph); 
+                        }
+                    }
+                }
+            }
+        }
+        
+        return score;
     }
 }

@@ -131,8 +131,8 @@ public class Board : MonoBehaviour
     
     public void PullTile()
     {
-        //currentTileObject = Instantiate(_cardDeck.GetTile(tileNum)], transform);
-        GameObject tilePrefab = cardDeck.GetTile();
+        //GameObject tilePrefab = cardDeck.GetTile();   
+        GameObject tilePrefab = cardDeck.GetTile(tileNum);   
         currentTileObject = Instantiate(tilePrefab, transform);
         _currentTile = currentTileObject.GetComponent<Tile>();
         
@@ -179,7 +179,8 @@ public class Board : MonoBehaviour
 
     public void PullMeeple()
     {
-        currentMeepleObject = Instantiate(meeplePrefab, transform);
+        currentMeepleObject = Instantiate(meeplePrefab, 
+            currentTileObject.transform.position, Quaternion.identity, transform);
         _currentMeeple = currentMeepleObject.GetComponent<Meeple>();
 
         _currentMeeple.InitInstance(GameManager.current.currentPlayer, _currentTile);
@@ -236,7 +237,7 @@ public class Board : MonoBehaviour
             if (graph.IsScored) continue;
             if (!graph.IsComplete()) continue;
 
-            graph.Score();
+            graph.Score(false);
         }
     }
 
@@ -246,7 +247,7 @@ public class Board : MonoBehaviour
         {
             if (graph.IsScored) continue;
 
-            graph.ScoreEndGame();
+            graph.Score(true);
         }
     }
 }

@@ -7,7 +7,7 @@ public class Meeple : MonoBehaviour
 {
     public bool Placed { get; private set; }
     public Side side;
-    public Player player { get; private set; }
+    public Player player { get; set; }
     public Graph graph;
     public Vertex vertex;
     protected Tile _tile;

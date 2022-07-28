@@ -5,7 +5,7 @@ using UnityEngine;
 
 public class Monastery : Vertex
 {
-    public override bool IsComplete { get { return (GetNeighbours() == 8); }}
+    public override bool IsComplete { get { return (GetNeighboursCount() == 8); }}
 
     public Monastery()
     {
@@ -20,7 +20,7 @@ public class Monastery : Vertex
         GameManager.current.board.graphs.Add(graph);
     }
 
-    private int GetNeighbours()
+    public int GetNeighboursCount()
     {
         var surroundings = _tile.GetSurroundings();
         return surroundings.Count;
