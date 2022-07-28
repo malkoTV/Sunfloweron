@@ -126,9 +126,13 @@ public class Tile : SerializedMonoBehaviour
         {
             if (!vertices[key].initialized)
             {
+                /*
+                //IF UNITY EDITOR
                 var temp = Instantiate(Vertex.dotPrefab, positions[key], 
                     Quaternion.identity, transform);
                 vertices[key].InitInstance(this, temp);
+                */
+                vertices[key].InitInstance(this);
             }
         }
     }
@@ -434,8 +438,9 @@ public class Tile : SerializedMonoBehaviour
 
         foreach (var ver in vertices.Values)
         {
+            /*
               ver.DrawLines();
-              ver._dot.GetComponent<Dot>().Initialize(ver.ID);
+              ver._dot.GetComponent<Dot>().Initialize(ver.ID);*/
         }
 
         Placed = true;

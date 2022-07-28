@@ -13,28 +13,37 @@ public class Player
     public int Score { get; private set; }
 
     [SerializeField, ReadOnly] 
-    private int MeepleCount = 8;
+    public int MeepleCount { get; private set; }
     
     public bool HasMeeples { get { return (MeepleCount > 0); }}
 
-    public Player(string name, Color color)
+    private PlayerUI playerUI;
+
+    public Player(string name, Color color, PlayerUI plUI)
     {
+        MeepleCount = 8;
         Name = name;
         Color = color;
+
+        playerUI = plUI;
+        playerUI.Initialize(this);
     }
 
     public void TakeMeeple()
     {
         MeepleCount--;
+        playerUI.UpdateUI();
     }
 
     public void ReturnMeeple()
     {
         MeepleCount++;
+        playerUI.UpdateUI();
     }
 
     public void AddPoints(int score)
     {
         Score += score;
+        playerUI.UpdateUI();
     }
 }

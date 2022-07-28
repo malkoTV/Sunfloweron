@@ -19,6 +19,14 @@ public class Monastery : Vertex
         graph = new Graph(this);
         GameManager.current.board.graphs.Add(graph);
     }
+    
+    public override void InitInstance(Tile tile)
+    {
+        base.InitInstance(tile);
+
+        graph = new Graph(this);
+        GameManager.current.board.graphs.Add(graph);
+    }
 
     public int GetNeighboursCount()
     {

@@ -20,6 +20,7 @@ public class GameManager : SerializedMonoBehaviour
     [Range(2, maxPlayers), OnValueChanged("PlayersCountValueChanged")]
     public int playersCount = 2;
     [TableList] public List<Player> Players = new List<Player>();
+    [SerializeField] private List<PlayerUI> playerUIs;
 
     [Button("Finish game")]
     private void FinishGame()
@@ -31,7 +32,6 @@ public class GameManager : SerializedMonoBehaviour
     
     private int playerIndex = 0;
     [ShowInInspector, ReadOnly] public Player currentPlayer { get; private set; }
-    [SerializeField] private GameObject currentPlayerUI;
     private Text currentPlayerText;
     private Image currentPlayerIcon;
     
@@ -42,6 +42,7 @@ public class GameManager : SerializedMonoBehaviour
     [SerializeField] private Button redrawButton;
     [Header("Buttons Meeple")]
     [SerializeField] private Button pullMeepleButton;
+    [SerializeField] private Image pullMeepleImage;
     [SerializeField] private Button placeMeeple;
     [SerializeField] private Button cancelMeeple;
     [SerializeField] private Button skipMeeple;
@@ -60,32 +61,46 @@ public class GameManager : SerializedMonoBehaviour
             DefaultColors.Add(Color.black);
         }
         
-        CreatePlayers();
+        //CreatePlayers();
     }
 
     private void PlayersCountValueChanged()
     {
-        CreatePlayers();
-    }
-
-    #endregion
-    
-    private void CreatePlayers()
-    {
         int currentPlayersCount = Players.Count;
+        
         if (currentPlayersCount < playersCount)
         {
             for (int i = Players.Count; i < playersCount; i++)
             {
-                Players.Add(new Player("Player " + i, DefaultColors[i]));
+                Players.Add(new Player("Player " + i, DefaultColors[i], playerUIs[i]));
+                playerUIs[i].gameObject.SetActive(true);
             }
         }
         else if(currentPlayersCount > playersCount)
         {
             for (int i = playersCount; i < Players.Count; i++)
             {
+                playerUIs[i].gameObject.SetActive(false);
                 Players.RemoveAt(i);
             }
+        }
+    }
+
+    #endregion
+    
+    private void CreatePlayers(int playersCount)
+    {
+        Players.Clear();
+        
+        for (int i = 0; i < playersCount; i++)
+        {
+            Players.Add(new Player("Player " + i, DefaultColors[i], playerUIs[i]));
+            playerUIs[i].gameObject.SetActive(true);
+        }
+
+        for (int i = maxPlayers - 1; i >= playersCount; i--)
+        {
+            playerUIs[i].gameObject.SetActive(false);
         }
     }
     
@@ -99,13 +114,11 @@ public class GameManager : SerializedMonoBehaviour
         Tile.Initialize();
         Meeple.Initialize();
         CardDeck.Initialize();
-
-        currentPlayerText = currentPlayerUI.transform.Find("Text").GetComponent<Text>();
-        currentPlayerIcon = currentPlayerUI.transform.Find("Image").GetComponent<Image>();
     }
 
     private void Start()
     {
+        CreatePlayers(playersCount);
         StartGameplay();
     }
 
@@ -169,15 +182,15 @@ public class GameManager : SerializedMonoBehaviour
 
     private void StartGame()
     {
-        pullTileButton.interactable = false;
-        rotateTileButton.interactable = false;
-        placeTileButton.interactable = false;
-        redrawButton.interactable = false;
+        pullTileButton.gameObject.SetActive(true);
+        rotateTileButton.gameObject.SetActive(false);
+        placeTileButton.gameObject.SetActive(false);
+        redrawButton.gameObject.SetActive(false);
         
-        pullMeepleButton.interactable = false;
-        placeMeeple.interactable = false;
-        cancelMeeple.interactable = false;
-        skipMeeple.interactable = false;
+        pullMeepleButton.gameObject.SetActive(false);
+        placeMeeple.gameObject.SetActive(false);
+        cancelMeeple.gameObject.SetActive(false);
+        skipMeeple.gameObject.SetActive(false);
 
         turnState = TurnState.Over;
     }
@@ -187,9 +200,8 @@ public class GameManager : SerializedMonoBehaviour
         if (turnState != TurnState.Over) return;
         
         currentPlayer = GetNextPlayer();
-        SetPlayerUI();
-        
-        pullTileButton.interactable = true;
+
+        pullTileButton.gameObject.SetActive(true);
 
         /*
         rotateTileButton.interactable = false;
@@ -212,12 +224,6 @@ public class GameManager : SerializedMonoBehaviour
         
         return nextPlayer;
     }
-
-    private void SetPlayerUI()
-    {
-        currentPlayerText.text = currentPlayer.Name;
-        currentPlayerIcon.color = currentPlayer.Color;
-    }
     
     private void EndGame()
     {
@@ -237,11 +243,11 @@ public class GameManager : SerializedMonoBehaviour
     
     private void TilePlacement()
     {
-        pullTileButton.interactable = false;
+        pullTileButton.gameObject.SetActive(false);
 
-        rotateTileButton.interactable = true;
-        placeTileButton.interactable = true;
-        redrawButton.interactable = true;
+        rotateTileButton.gameObject.SetActive(true);
+        placeTileButton.gameObject.SetActive(true);
+        redrawButton.gameObject.SetActive(true);
         
         /*
         pullMeepleButton.interactable = false;
@@ -254,17 +260,18 @@ public class GameManager : SerializedMonoBehaviour
     {
         //pullTileButton.interactable = false;
         
-        rotateTileButton.interactable = false;
-        placeTileButton.interactable = false;
-        redrawButton.interactable = false;
+        rotateTileButton.gameObject.SetActive(false);
+        placeTileButton.gameObject.SetActive(false);
+        redrawButton.gameObject.SetActive(false);
         
-        pullMeepleButton.interactable = true;
+        pullMeepleButton.gameObject.SetActive(true);
+        pullMeepleImage.color = currentPlayer.Color;
         
         /*
         placeTileButton.interactable = false;
         cancelMeeple.interactable = false;*/
         
-        skipMeeple.interactable = true;
+        skipMeeple.gameObject.SetActive(true);
     }
 
     private void MeeplePlacement()
@@ -275,12 +282,12 @@ public class GameManager : SerializedMonoBehaviour
         placeTileButton.interactable = false;
         redrawButton.interactable = false;*/
         
-        pullMeepleButton.interactable = false;
+        pullMeepleButton.gameObject.SetActive(false);
         
-        placeMeeple.interactable = true;
-        cancelMeeple.interactable = true;
+        placeMeeple.gameObject.SetActive(true);
+        cancelMeeple.gameObject.SetActive(true);
         
-        skipMeeple.interactable = false;
+        skipMeeple.gameObject.SetActive(false);
     }
     
     private void MeeplePlaced()
@@ -292,8 +299,8 @@ public class GameManager : SerializedMonoBehaviour
         redrawButton.interactable = false;
         pullMeepleButton.interactable = false;*/
         
-        placeMeeple.interactable = false;
-        cancelMeeple.interactable = false;
+        placeMeeple.gameObject.SetActive(false);
+        cancelMeeple.gameObject.SetActive(false);
         
         //skipMeeple.interactable = false;
     }

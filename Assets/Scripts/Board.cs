@@ -131,8 +131,8 @@ public class Board : MonoBehaviour
     
     public void PullTile()
     {
-        //GameObject tilePrefab = cardDeck.GetTile();   
-        GameObject tilePrefab = cardDeck.GetTile(tileNum);   
+        GameObject tilePrefab = cardDeck.GetTile();   
+        //GameObject tilePrefab = cardDeck.GetTile(tileNum);   
         currentTileObject = Instantiate(tilePrefab, transform);
         _currentTile = currentTileObject.GetComponent<Tile>();
         

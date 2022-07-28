@@ -91,8 +91,16 @@ public class Vertex : IComparable
         initialized = true;
     }
 
+    public virtual void InitInstance(Tile tile)
+    {
+        _tile = tile;
+        initialized = true;
+    }
+
     public void DrawLines()
     {
+        if(_dot == null) return;
+        
         List<Vertex> list = edges.ToList();
         
         for(int i = 0; i < edgeCount && i < edges.Count; i++)
