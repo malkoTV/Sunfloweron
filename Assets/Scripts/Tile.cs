@@ -23,6 +23,8 @@ public class Tile : SerializedMonoBehaviour
     public BoxCollider2D tileCollider;
     public static Vector3 colliderSize;
 
+    private ObjectDrag _objectDrag;
+
     //vertices present on the tiles
     //public Dictionary<Side, Vertex> vertices = new Dictionary<Side, Vertex>();
     private static Dictionary<Side, Vector2> positions = new Dictionary<Side, Vector2>();
@@ -60,11 +62,16 @@ public class Tile : SerializedMonoBehaviour
     
     void Awake()
     {
-
         GetComponent<SpriteRenderer>().maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
         
         tileCollider = GetComponent<BoxCollider2D>();
         colliderSize = tileCollider.size;
+
+        _objectDrag = GetComponent<ObjectDrag>();
+        if (_objectDrag != null)
+        {
+            _objectDrag.Initialize(GameManager.current.board.gridSize);
+        }
     }
 
     void Start()
@@ -241,6 +248,8 @@ public class Tile : SerializedMonoBehaviour
         }
     }
 
+    #region Sides Utils
+    
     private static Side Opposite(Side side)
     {
         switch (side)
@@ -351,6 +360,8 @@ public class Tile : SerializedMonoBehaviour
         }
     }
 
+    #endregion
+    
     public void Rotate()
     {
         //COUNTERCLOCKWISE
@@ -443,6 +454,10 @@ public class Tile : SerializedMonoBehaviour
               ver._dot.GetComponent<Dot>().Initialize(ver.ID);*/
         }
 
+        //todo play placing audio
+        
+        Destroy(_objectDrag);
+        
         Placed = true;
     }
 

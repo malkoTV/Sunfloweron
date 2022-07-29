@@ -14,6 +14,7 @@ public class Meeple : MonoBehaviour
 
     private SpriteRenderer sr;
     private BoxCollider2D collider;
+    private ObjectDrag _objectDrag;
     
     private static Dictionary<Side, Vector2> positions = new Dictionary<Side, Vector2>();
     private static double difference = 0.05;
@@ -39,6 +40,8 @@ public class Meeple : MonoBehaviour
     {
         sr = GetComponent<SpriteRenderer>();
         collider = GetComponent<BoxCollider2D>();
+        _objectDrag = GetComponent<ObjectDrag>();
+        _objectDrag.Initialize(GameManager.current.board.gridSize / 2f);
     }
 
     public void InitInstance(Player player, Tile tile)
@@ -118,7 +121,10 @@ public class Meeple : MonoBehaviour
         player.TakeMeeple();
         graph = vertex.graph;
         graph.meeples.Add(this);
-
+        
+        //todo play placing audio
+        Destroy(_objectDrag);
+        
         Placed = true;
     }
 

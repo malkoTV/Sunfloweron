@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 389657570737054389}
   - component: {fileID: 7936258732725742445}
   - component: {fileID: -253602880193569305}
+  - component: {fileID: 5367467488479197685}
   m_Layer: 0
   m_Name: TilePrefab
   m_TagString: Tile
@@ -261,3 +262,15 @@ MonoBehaviour:
       _dot: {fileID: 0}
       initialized: 0
       edgeCount: 1
+--- !u!114 &5367467488479197685
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4679683667639226905}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8527bab578e35544825bcf2f7326aa2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 

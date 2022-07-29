@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -25,6 +26,8 @@ public class PanZoom : MonoBehaviour
 
     private Camera cam;
 
+    private bool overUI;
+
     // Start is called before the first frame update
     void Awake()
     {
@@ -42,7 +45,17 @@ public class PanZoom : MonoBehaviour
         
         if (Input.GetMouseButtonDown(0))
         {
-            if (EventSystem.current.IsPointerOverGameObject())
+            if (IsPointerOverUIObject())
+            {
+                overUI = true;
+                return;
+            }
+            else
+            {
+                overUI = false;
+            }
+            
+            if (EventSystem.current.IsPointerOverGameObject(0))
             {
                 return;
             }
@@ -50,45 +63,50 @@ public class PanZoom : MonoBehaviour
             touchPos = cam.ScreenToWorldPoint(Input.mousePosition);
             multiTouch = false;
         }
-        if (Input.touchCount == 2)
+
+        if (!overUI)
         {
-            multiTouch = true;
-            Touch touchZero = Input.GetTouch(0);
-            Touch touchOne = Input.GetTouch(1);
-            
-            if (EventSystem.current.IsPointerOverGameObject(touchZero.fingerId))
+
+            if (Input.touchCount == 2)
             {
-                return;
+                multiTouch = true;
+                Touch touchZero = Input.GetTouch(0);
+                Touch touchOne = Input.GetTouch(1);
+
+                if (EventSystem.current.IsPointerOverGameObject(touchZero.fingerId))
+                {
+                    return;
+                }
+
+                if (EventSystem.current.IsPointerOverGameObject(touchOne.fingerId))
+                {
+                    return;
+                }
+
+                Vector2 touchZeroLastPos = touchZero.position - touchZero.deltaPosition;
+                Vector2 touchOneLastPos = touchOne.position - touchOne.deltaPosition;
+
+                float distTouch = (touchZeroLastPos - touchOneLastPos).magnitude;
+                float currentDistTouch = (touchZero.position - touchOne.position).magnitude;
+
+                float difference = currentDistTouch - distTouch;
+
+                Zoom(difference * 0.01f);
+
+
             }
-            
-            if (EventSystem.current.IsPointerOverGameObject(touchOne.fingerId))
+            else if (Input.GetMouseButton(0) && multiTouch == false)
             {
-                return;
+                if (EventSystem.current.IsPointerOverGameObject(0))
+                {
+                    return;
+                }
+                
+                Vector3 direction = touchPos - cam.ScreenToWorldPoint(Input.mousePosition);
+                cam.transform.position += direction;
             }
-
-            Vector2 touchZeroLastPos = touchZero.position - touchZero.deltaPosition;
-            Vector2 touchOneLastPos = touchOne.position - touchOne.deltaPosition;
-
-            float distTouch = (touchZeroLastPos - touchOneLastPos).magnitude;
-            float currentDistTouch = (touchZero.position - touchOne.position).magnitude;
-
-            float difference = currentDistTouch - distTouch;
-
-            Zoom(difference * 0.01f);
-
-          
         }
-        else if (Input.GetMouseButton(0) && multiTouch == false)
-        {
-            if (EventSystem.current.IsPointerOverGameObject())
-            {
-                return;
-            }
-            
-            Vector3 direction = touchPos - cam.ScreenToWorldPoint(Input.mousePosition);
-            cam.transform.position += direction;
-        }
-        
+
         Zoom(Input.GetAxis("Mouse ScrollWheel") * zoomSpeed);
 
         transform.position = new Vector3
@@ -98,6 +116,25 @@ public class PanZoom : MonoBehaviour
             transform.position.z
         );
     }
+    
+    public static bool IsPointerOverUIObject()
+    {
+        PointerEventData eventDataCurrentPosition = new PointerEventData(EventSystem.current);
+        eventDataCurrentPosition.position = new Vector2(Input.mousePosition.x, Input.mousePosition.y);
+        List<RaycastResult> results = new List<RaycastResult>();
+        EventSystem.current.RaycastAll(eventDataCurrentPosition, results);
+
+        for (int i = 0; i < results.Count; i++)
+        {
+            if (results[i].gameObject.layer == 5) //5 = UI layer
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+    
     void Zoom(float increment)
     {
         cam.orthographicSize = Mathf.Clamp(cam.orthographicSize - increment, zoomMin, zoomMax);
