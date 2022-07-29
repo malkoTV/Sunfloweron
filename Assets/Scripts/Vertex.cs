@@ -8,7 +8,7 @@ using UnityEditor;
 using Debug = Carcassonne.Debug;
 
 [Serializable]
-public class Vertex : IComparable
+public class Vertex
 {
     public static GameObject dotPrefab;
     private static int idGen = 1000;
@@ -50,10 +50,14 @@ public class Vertex : IComparable
     public static void Initialize()
     {
         dotPrefab = Resources.Load<GameObject>(@"Prefabs\Dot prefab");
-        colors.Add(TileType.city, Color.yellow);
-        colors.Add(TileType.road, Color.gray);
-        colors.Add(TileType.field, Color.green);
-        colors.Add(TileType.monastery, Color.red);
+        try
+        {
+            colors.Add(TileType.city, Color.yellow);
+            colors.Add(TileType.road, Color.gray);
+            colors.Add(TileType.field, Color.green);
+            colors.Add(TileType.monastery, Color.red);
+        }
+        catch { }
     }
 
     public Vertex() { }
@@ -70,6 +74,7 @@ public class Vertex : IComparable
         ID = id;
     }
 
+    /*
     public int CompareTo(object obj)
     {
         if (obj == null) return 1;
@@ -79,7 +84,7 @@ public class Vertex : IComparable
             return this.ID.CompareTo(other.ID);
         else
             throw new ArgumentException("Object is not a Vertex");
-    }
+    }*/
     
     public virtual void InitInstance(Tile tile, GameObject dot)
     {

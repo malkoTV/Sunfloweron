@@ -123,7 +123,7 @@ TextureImporter:
   lightmap: 0
   compressionQuality: 50
   spriteMode: 2
-  spriteExtrude: 1
+  spriteExtrude: 0
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
@@ -175,12 +175,12 @@ TextureImporter:
       name: carc-tiles-main_0
       rect:
         serializedVersion: 2
-        x: 65
-        y: 2078
-        width: 371
-        height: 360
+        x: 76
+        y: 2083
+        width: 350
+        height: 350
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -196,12 +196,12 @@ TextureImporter:
       name: carc-tiles-main_1
       rect:
         serializedVersion: 2
-        x: 499
-        y: 2078
-        width: 377
-        height: 363
+        x: 515
+        y: 2082
+        width: 350
+        height: 350
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -217,12 +217,12 @@ TextureImporter:
       name: carc-tiles-main_2
       rect:
         serializedVersion: 2
-        x: 942
-        y: 2078
-        width: 372
-        height: 360
+        x: 949
+        y: 2084
+        width: 350
+        height: 350
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -238,12 +238,12 @@ TextureImporter:
       name: carc-tiles-main_3
       rect:
         serializedVersion: 2
-        x: 1380
-        y: 2078
-        width: 373
-        height: 360
+        x: 1391
+        y: 2083
+        width: 350
+        height: 350
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -259,12 +259,12 @@ TextureImporter:
       name: carc-tiles-main_4
       rect:
         serializedVersion: 2
-        x: 1819
-        y: 2078
-        width: 371
-        height: 360
+        x: 1827
+        y: 2084
+        width: 350
+        height: 350
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -280,12 +280,12 @@ TextureImporter:
       name: carc-tiles-main_5
       rect:
         serializedVersion: 2
-        x: 59
-        y: 1583
-        width: 385
-        height: 372
+        x: 75
+        y: 1592
+        width: 350
+        height: 350
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -301,12 +301,12 @@ TextureImporter:
       name: carc-tiles-main_6
       rect:
         serializedVersion: 2
-        x: 498
-        y: 1581
-        width: 383
-        height: 374
+        x: 514
+        y: 1594
+        width: 350
+        height: 350
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -322,12 +322,12 @@ TextureImporter:
       name: carc-tiles-main_7
       rect:
         serializedVersion: 2
-        x: 936
-        y: 1581
-        width: 383
-        height: 374
+        x: 952
+        y: 1595
+        width: 350
+        height: 350
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -343,12 +343,12 @@ TextureImporter:
       name: carc-tiles-main_8
       rect:
         serializedVersion: 2
-        x: 1374
-        y: 1581
-        width: 385
-        height: 374
+        x: 1387
+        y: 1600
+        width: 350
+        height: 350
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -364,12 +364,12 @@ TextureImporter:
       name: carc-tiles-main_9
       rect:
         serializedVersion: 2
-        x: 1813
-        y: 1581
-        width: 384
-        height: 374
+        x: 1828
+        y: 1592
+        width: 350
+        height: 350
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -385,12 +385,12 @@ TextureImporter:
       name: carc-tiles-main_10
       rect:
         serializedVersion: 2
-        x: 59
-        y: 1089
-        width: 385
-        height: 373
+        x: 76
+        y: 1102
+        width: 350
+        height: 350
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -406,12 +406,12 @@ TextureImporter:
       name: carc-tiles-main_11
       rect:
         serializedVersion: 2
-        x: 498
-        y: 1089
-        width: 383
-        height: 373
+        x: 514
+        y: 1100
+        width: 350
+        height: 350
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -427,12 +427,12 @@ TextureImporter:
       name: carc-tiles-main_12
       rect:
         serializedVersion: 2
-        x: 936
-        y: 1089
-        width: 383
-        height: 373
+        x: 951
+        y: 1102
+        width: 350
+        height: 350
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -448,12 +448,12 @@ TextureImporter:
       name: carc-tiles-main_13
       rect:
         serializedVersion: 2
-        x: 1374
-        y: 1089
-        width: 385
-        height: 370
+        x: 1375
+        y: 1100
+        width: 350
+        height: 350
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -469,12 +469,12 @@ TextureImporter:
       name: carc-tiles-main_14
       rect:
         serializedVersion: 2
-        x: 1811
-        y: 1089
-        width: 386
-        height: 370
+        x: 1828
+        y: 1100
+        width: 350
+        height: 350
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -495,7 +495,7 @@ TextureImporter:
         width: 4
         height: 4
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -511,12 +511,12 @@ TextureImporter:
       name: carc-tiles-main_16
       rect:
         serializedVersion: 2
-        x: 59
-        y: 594
-        width: 385
-        height: 371
+        x: 77
+        y: 608
+        width: 350
+        height: 350
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -532,12 +532,12 @@ TextureImporter:
       name: carc-tiles-main_17
       rect:
         serializedVersion: 2
-        x: 498
-        y: 594
-        width: 383
-        height: 371
+        x: 514
+        y: 603
+        width: 350
+        height: 350
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -553,12 +553,12 @@ TextureImporter:
       name: carc-tiles-main_18
       rect:
         serializedVersion: 2
-        x: 936
-        y: 594
-        width: 383
-        height: 372
+        x: 953
+        y: 605
+        width: 350
+        height: 350
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -574,12 +574,12 @@ TextureImporter:
       name: carc-tiles-main_19
       rect:
         serializedVersion: 2
-        x: 1374
-        y: 594
-        width: 385
-        height: 371
+        x: 1389
+        y: 603
+        width: 350
+        height: 350
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -595,12 +595,12 @@ TextureImporter:
       name: carc-tiles-main_20
       rect:
         serializedVersion: 2
-        x: 1811
-        y: 594
-        width: 386
-        height: 371
+        x: 1828
+        y: 605
+        width: 350
+        height: 350
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -616,12 +616,12 @@ TextureImporter:
       name: carc-tiles-main_21
       rect:
         serializedVersion: 2
-        x: 59
-        y: 100
-        width: 385
-        height: 373
+        x: 74
+        y: 111
+        width: 350
+        height: 350
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -642,7 +642,7 @@ TextureImporter:
         width: 5
         height: 6
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -658,12 +658,12 @@ TextureImporter:
       name: carc-tiles-main_23
       rect:
         serializedVersion: 2
-        x: 498
-        y: 100
-        width: 386
-        height: 376
+        x: 511
+        y: 111
+        width: 350
+        height: 350
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -679,12 +679,12 @@ TextureImporter:
       name: carc-tiles-main_24
       rect:
         serializedVersion: 2
-        x: 935
-        y: 100
-        width: 384
-        height: 373
+        x: 950
+        y: 111
+        width: 350
+        height: 350
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -700,12 +700,12 @@ TextureImporter:
       name: carc-tiles-main_25
       rect:
         serializedVersion: 2
-        x: 1371
-        y: 100
-        width: 392
-        height: 376
+        x: 1390
+        y: 113
+        width: 350
+        height: 350
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -726,7 +726,7 @@ TextureImporter:
         width: 5
         height: 5
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []

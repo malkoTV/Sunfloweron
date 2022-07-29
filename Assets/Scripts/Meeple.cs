@@ -24,6 +24,8 @@ public class Meeple : MonoBehaviour
     {
         float magnitude = GameManager.current.board.gridSize.x / 2f;
         
+        positions.Clear();
+        
         positions.Add(Side.top, Vector2.up * magnitude);
         positions.Add(Side.bottom, Vector2.down * magnitude);
         positions.Add(Side.right, Vector2.right * magnitude);

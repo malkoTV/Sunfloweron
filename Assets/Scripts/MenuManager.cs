@@ -26,6 +26,14 @@ public class MenuManager : MonoBehaviour
         LeanTween.moveY(gameLogo.gameObject, startPos.y, 2f);
     }
 
+    private void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            Application.Quit();
+        }
+    }
+
     public void PlayButtonOnClick()
     {
         SceneManager.LoadSceneAsync("GameplayScene");

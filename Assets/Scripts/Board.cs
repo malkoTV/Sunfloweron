@@ -42,25 +42,35 @@ public class Board : MonoBehaviour
     {
         //init 19 tile 
         
+        Tile firstTile = tileObj[0].GetComponent<Tile>();
+
+        foreach (var vertex in firstTile.vertices.Values.ToList())
+        {
+            vertex.graph = new Graph(vertex);
+            graphs.Add(vertex.graph);
+        }
+        
+        /*
         //city graph
-        tileObj[0].GetComponent<Tile>().vertices[Side.top].graph = 
-            new Graph(tileObj[0].GetComponent<Tile>().vertices[Side.top]);
-        graphs.Add(tileObj[0].GetComponent<Tile>().vertices[Side.top].graph);
+        firstTile.vertices[Side.top].graph = 
+            new Graph(firstTile.vertices[Side.top]);
+        graphs.Add(firstTile.vertices[Side.top].graph);
 
         //field 1 graph
-        tileObj[0].GetComponent<Tile>().vertices[Side.top_left].graph =
-            new Graph(tileObj[0].GetComponent<Tile>().vertices[Side.top_left]);
-        graphs.Add(tileObj[0].GetComponent<Tile>().vertices[Side.top_left].graph);
+        firstTile.vertices[Side.top_left].graph =
+            new Graph(firstTile.vertices[Side.top_left]);
+        graphs.Add(firstTile.vertices[Side.top_left].graph);
 
         //road graph
-        tileObj[0].GetComponent<Tile>().vertices[Side.left].graph =
-            new Graph(tileObj[0].GetComponent<Tile>().vertices[Side.left]);
-        graphs.Add(tileObj[0].GetComponent<Tile>().vertices[Side.left].graph);
+        firstTile.vertices[Side.left].graph =
+            new Graph(firstTile.vertices[Side.left]);
+        graphs.Add(firstTile.vertices[Side.left].graph);
 
         //field 2 graph
-        tileObj[0].GetComponent<Tile>().vertices[Side.bottom].graph =
-            new Graph(tileObj[0].GetComponent<Tile>().vertices[Side.bottom]);
-        graphs.Add(tileObj[0].GetComponent<Tile>().vertices[Side.bottom].graph);
+        firstTile.vertices[Side.bottom].graph =
+            new Graph(firstTile.vertices[Side.bottom]);
+        graphs.Add(firstTile.vertices[Side.bottom].graph);
+        */
     }
 
     #region Movement

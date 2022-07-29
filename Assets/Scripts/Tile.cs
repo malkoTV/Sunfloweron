@@ -36,6 +36,8 @@ public class Tile : SerializedMonoBehaviour
     {
         float magnitude = GameManager.current.board.gridSize.x / 2f;
         
+        positions.Clear();
+        
         positions.Add(Side.top, Vector2.up * magnitude);
         positions.Add(Side.bottom, Vector2.down * magnitude);
         positions.Add(Side.right, Vector2.right * magnitude);
@@ -63,7 +65,6 @@ public class Tile : SerializedMonoBehaviour
     
     void Awake()
     {
-        GetComponent<SpriteRenderer>().maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
         
         tileCollider = GetComponent<BoxCollider2D>();
         colliderSize = tileCollider.size;
@@ -183,7 +184,7 @@ public class Tile : SerializedMonoBehaviour
 
     public List<Collider2D> GetSurroundings()
     {
-        tileCollider.size = new Vector3(3, 3, 0);
+        tileCollider.size = new Vector3(4, 4, 0);
 
         ContactFilter2D contactFilter = new ContactFilter2D();
         List<Collider2D> surroundings = new List<Collider2D>(9);
