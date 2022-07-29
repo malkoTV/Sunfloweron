@@ -17,7 +17,7 @@ public class Player
     
     public bool HasMeeples { get { return (MeepleCount > 0); }}
 
-    private PlayerUI playerUI;
+    public PlayerUI playerUI;
 
     public Player(string name, Color color, PlayerUI plUI)
     {

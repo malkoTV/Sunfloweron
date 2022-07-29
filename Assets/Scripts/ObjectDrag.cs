@@ -56,25 +56,6 @@ public class ObjectDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDr
     {
         Vector3 gridSize = _gridSize;
         Vector3 pos = transform.position;
-        
-        /*
-        if (pos.x % gridSize.x < gridSize.x / 2f)
-            pos.x = pos.x - pos.x % gridSize.x;
-        else
-            pos.x = pos.x + (gridSize.x - pos.x % gridSize.x);
-
-        if (pos.y % gridSize.y < gridSize.y / 2)
-            pos.y = pos.y - pos.y % gridSize.y;
-        else
-            pos.y = pos.y + (gridSize.y - pos.y % gridSize.y);
-        */
-        
-        /*
-        Vector3 newPos = new Vector3
-        {
-            x = pos.x - pos.x % gridSize.x,
-            y = pos.y - pos.y % gridSize.y
-        };*/
 
         pos.x += (float)((Math.Round(pos.x / gridSize.x) - pos.x / gridSize.x) * gridSize.x);
         pos.y += (float)((Math.Round(pos.y / gridSize.y) - pos.y / gridSize.y) * gridSize.y);

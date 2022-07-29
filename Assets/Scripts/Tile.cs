@@ -6,6 +6,7 @@ using System;
 using Sirenix.OdinInspector;
 using Sirenix.Utilities;
 using UnityEditor;
+using Debug = Carcassonne.Debug;
 
 public class Tile : SerializedMonoBehaviour
 {
@@ -164,12 +165,7 @@ public class Tile : SerializedMonoBehaviour
         {
             if(vertices[side].type != neighbours[side].vertices[Opposite(side)].type)
             {
-                Debug.Log(String.Format("THIS side: {0} type: {1} ID: {2}", side, vertices[side].type, vertices[side].ID));
-                Debug.Log(String.Format("NEIB side: {0} type: {1} ID: {2}", side, 
-                    neighbours[side].vertices[Opposite(side)].type, neighbours[side].vertices[Opposite(side)].ID));
-                Debug.Log("Sides types are not matching");
-                //Print();
-                //neighbours[side].Print();
+                Debug.Log("Sides types do not match!");
                 return false;
             }
         }
@@ -208,7 +204,7 @@ public class Tile : SerializedMonoBehaviour
         {
             GameObject tempObj = surroundings[j].gameObject;
             
-            if (tempObj.tag != "Tile")
+            if (!tempObj.CompareTag("Tile"))
             {
                 continue;
             }

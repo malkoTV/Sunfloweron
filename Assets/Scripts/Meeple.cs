@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Debug = Carcassonne.Debug;
 
 public class Meeple : MonoBehaviour
 {
@@ -84,13 +85,14 @@ public class Meeple : MonoBehaviour
 
         if (!vertexDetected)
         {
-            Debug.Log("There is not Vertex at that point or the tile doesn't match");
+            Debug.Log("Tile doesn't match");
+            Debug.Log("Place on the current tile");
             return false;
         }
 
         if (!_tile.vertices.ContainsKey(side))
         {
-            Debug.Log("There is not Vertex at that point or the tile doesn't match");
+            Debug.Log("There is not Vertex at that point!");
             return false;
         }
         
@@ -100,7 +102,7 @@ public class Meeple : MonoBehaviour
         //check if the graph on it is not taken
         if (vertex.graph.IsTaken)
         {
-            Debug.Log("This graph is already taken");
+            Debug.Log("This territory is already taken");
             return false;
         }
         

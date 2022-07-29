@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
+using Debug = Carcassonne.Debug;
 
 public class Board : MonoBehaviour
 {
@@ -151,16 +152,15 @@ public class Board : MonoBehaviour
     {
         if (_currentTile.CheckPlacement())
         {
-            Debug.Log("Can be placed");
+            //Debug.Log("Can be placed");
             _currentTile.Place();
-                
             GameManager.current.MoveToNextState();
         }
         else
         {
             //show text - tile cannot be placed
             //Print the reasons
-            Debug.Log("Cannot be placed");
+            Debug.Log("Cannot be placed!");
         }
     }
 
@@ -192,7 +192,7 @@ public class Board : MonoBehaviour
     {
         if (_currentMeeple.CheckPlacement())
         {
-            Debug.Log("Can be placed");
+            //Debug.Log("Can be placed");
             _currentMeeple.Place();
             
             GameManager.current.MoveToNextState();

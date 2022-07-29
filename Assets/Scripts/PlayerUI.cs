@@ -7,6 +7,11 @@ using UnityEngine.UI;
 public class PlayerUI : MonoBehaviour
 {
     private Player player;
+
+    public Sprite highlighted;
+    public Sprite regular;
+
+    public Image background;
     
     public Image icon;
     public TextMeshProUGUI nameText;
@@ -42,5 +47,15 @@ public class PlayerUI : MonoBehaviour
         {
             meeples[i].gameObject.SetActive(true);
         }
+    }
+
+    public void Select()
+    {
+        background.sprite = highlighted;
+    }
+
+    public void Deselect()
+    {
+        background.sprite = regular;
     }
 }

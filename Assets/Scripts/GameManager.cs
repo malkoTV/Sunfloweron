@@ -4,7 +4,9 @@ using System.Collections.Generic;
 using System.Linq;
 using Sirenix.OdinInspector;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using Debug = Carcassonne.Debug;
 
 public class GameManager : SerializedMonoBehaviour
 {
@@ -15,7 +17,7 @@ public class GameManager : SerializedMonoBehaviour
     public Board board;
     public Canvas canvas;
 
-    private const int maxPlayers = 5;
+    public const int maxPlayers = 5;
     public List<Color> DefaultColors = new List<Color>(maxPlayers);
     [Range(2, maxPlayers), OnValueChanged("PlayersCountValueChanged")]
     public int playersCount = 2;
@@ -30,10 +32,8 @@ public class GameManager : SerializedMonoBehaviour
 
     public TurnState turnState { get; private set; }
     
-    private int playerIndex = 0;
+    private int playerIndex = -1;
     [ShowInInspector, ReadOnly] public Player currentPlayer { get; private set; }
-    private Text currentPlayerText;
-    private Image currentPlayerIcon;
     
     [Header("Buttons Tile")]
     [SerializeField] private Button pullTileButton;
@@ -66,6 +66,7 @@ public class GameManager : SerializedMonoBehaviour
 
     private void PlayersCountValueChanged()
     {
+        /*
         int currentPlayersCount = Players.Count;
         
         if (currentPlayersCount < playersCount)
@@ -83,18 +84,18 @@ public class GameManager : SerializedMonoBehaviour
                 playerUIs[i].gameObject.SetActive(false);
                 Players.RemoveAt(i);
             }
-        }
+        }*/
     }
 
     #endregion
     
-    private void CreatePlayers(int playersCount)
+    private void CreatePlayers(int playersCount, List<String> names)
     {
         Players.Clear();
         
         for (int i = 0; i < playersCount; i++)
         {
-            Players.Add(new Player("Player " + i, DefaultColors[i], playerUIs[i]));
+            Players.Add(new Player(names[i], DefaultColors[i], playerUIs[i]));
             playerUIs[i].gameObject.SetActive(true);
         }
 
@@ -118,10 +119,16 @@ public class GameManager : SerializedMonoBehaviour
 
     private void Start()
     {
-        CreatePlayers(playersCount);
-        StartGameplay();
+        
     }
 
+    public void StartGame(int playerCount, List<string> names)
+    {
+        playersCount = playerCount;
+        CreatePlayers(playersCount, names);
+        StartGameplay();
+    }
+    
     private void StartGameplay()
     {
         gameOver = false;
@@ -142,7 +149,7 @@ public class GameManager : SerializedMonoBehaviour
 
     private IEnumerator Gameplay()
     {
-        StartGame();
+        OnGameStart();
         
         while (!board.cardDeck.IsEmpty && !gameOver)
         {
@@ -174,13 +181,15 @@ public class GameManager : SerializedMonoBehaviour
             //4. Score
             board.Score();
             
+            currentPlayer.playerUI.Deselect();
+            
             MoveToNextState();
         }
 
         EndGame();
     }
 
-    private void StartGame()
+    private void OnGameStart()
     {
         pullTileButton.gameObject.SetActive(true);
         rotateTileButton.gameObject.SetActive(false);
@@ -193,6 +202,7 @@ public class GameManager : SerializedMonoBehaviour
         skipMeeple.gameObject.SetActive(false);
 
         turnState = TurnState.Over;
+        currentPlayer = Players.First();
     }
     
     private void StartNewTurn()
@@ -200,6 +210,7 @@ public class GameManager : SerializedMonoBehaviour
         if (turnState != TurnState.Over) return;
         
         currentPlayer = GetNextPlayer();
+        currentPlayer.playerUI.Select();
 
         pullTileButton.gameObject.SetActive(true);
 
@@ -217,11 +228,11 @@ public class GameManager : SerializedMonoBehaviour
     
     private Player GetNextPlayer()
     {
-        var nextPlayer = Players[playerIndex];
-        
         playerIndex++;
         playerIndex %= playersCount;
         
+        var nextPlayer = Players[playerIndex];
+
         return nextPlayer;
     }
     
@@ -230,10 +241,12 @@ public class GameManager : SerializedMonoBehaviour
         board.ScoreEndGame();
 
         Players = Players.OrderByDescending(x => x.Score).ToList();
+        
+        Debug.Log("Game over!", false);
 
         for (int i = 0; i < Players.Count; i++)
         {
-            Debug.Log((i + 1) + Players[i].Name + " " + Players[i].Score);
+            Debug.Log(Players[i].Name + " - " + Players[i].Score, false);
         }
 
         gameOver = true;
@@ -303,6 +316,11 @@ public class GameManager : SerializedMonoBehaviour
         cancelMeeple.gameObject.SetActive(false);
         
         //skipMeeple.interactable = false;
+    }
+
+    public void Menu()
+    {
+        SceneManager.LoadSceneAsync("MenuScene");
     }
 
     #endregion

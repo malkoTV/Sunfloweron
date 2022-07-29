@@ -175,6 +175,16 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4367372986267586183, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
+      propertyPath: m_Size.x
+      value: 2.4074075
+      objectReference: {fileID: 0}
+    - target: {fileID: 4367372986267586183, guid: b752d0669b8ea3d40a62642d38f156ee,
+        type: 3}
+      propertyPath: m_Size.y
+      value: 2.4074075
+      objectReference: {fileID: 0}
+    - target: {fileID: 4367372986267586183, guid: b752d0669b8ea3d40a62642d38f156ee,
+        type: 3}
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: -1070982784068186880, guid: e7de023df8157c942b4d83c8f16556b6,
@@ -246,13 +256,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7936258732725742445, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
+      propertyPath: m_SpriteTilingProperty.newSize.x
+      value: 2.4074075
+      objectReference: {fileID: 0}
+    - target: {fileID: 7936258732725742445, guid: b752d0669b8ea3d40a62642d38f156ee,
+        type: 3}
+      propertyPath: m_SpriteTilingProperty.newSize.y
+      value: 2.4074075
+      objectReference: {fileID: 0}
+    - target: {fileID: 7936258732725742445, guid: b752d0669b8ea3d40a62642d38f156ee,
+        type: 3}
       propertyPath: m_SpriteTilingProperty.oldSize.x
-      value: 3.71
+      value: 2.4733334
       objectReference: {fileID: 0}
     - target: {fileID: 7936258732725742445, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
       propertyPath: m_SpriteTilingProperty.oldSize.y
-      value: 3.6007802
+      value: 2.40052
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: b752d0669b8ea3d40a62642d38f156ee, type: 3}

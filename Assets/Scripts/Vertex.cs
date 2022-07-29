@@ -5,6 +5,7 @@ using System;
 using System.Linq;
 using Sirenix.OdinInspector;
 using UnityEditor;
+using Debug = Carcassonne.Debug;
 
 [Serializable]
 public class Vertex : IComparable
