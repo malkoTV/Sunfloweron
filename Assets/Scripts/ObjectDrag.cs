@@ -18,6 +18,11 @@ public class ObjectDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDr
         _gridSize = gridSize;
     }
 
+    private void Start()
+    {
+        SnapToGrid();
+    }
+
     public void OnPointerDown(PointerEventData eventData)
     {
         PanZoom.current.disabled = true;
@@ -62,6 +67,6 @@ public class ObjectDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDr
         
         transform.position = pos;
         
-        //todo play snap audio
+        AudioManager.PlaySound("Snap");
     }
 }

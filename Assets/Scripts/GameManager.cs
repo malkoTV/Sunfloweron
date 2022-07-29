@@ -119,7 +119,7 @@ public class GameManager : SerializedMonoBehaviour
 
     private void Start()
     {
-        
+        AudioManager.PlayMusic("Main theme");
     }
 
     public void StartGame(int playerCount, List<string> names)
@@ -238,6 +238,8 @@ public class GameManager : SerializedMonoBehaviour
     
     private void EndGame()
     {
+        AudioManager.PlaySound("Winning");
+        
         board.ScoreEndGame();
 
         Players = Players.OrderByDescending(x => x.Score).ToList();

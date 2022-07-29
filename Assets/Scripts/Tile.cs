@@ -449,8 +449,6 @@ public class Tile : SerializedMonoBehaviour
               ver.DrawLines();
               ver._dot.GetComponent<Dot>().Initialize(ver.ID);*/
         }
-
-        //todo play placing audio
         
         Destroy(_objectDrag);
         

@@ -22,6 +22,7 @@ public class MenuManager : MonoBehaviour
 
     private void Start()
     {
+        AudioManager.PlayMusic("Menu theme");
         LeanTween.moveY(gameLogo.gameObject, startPos.y, 2f);
     }
 

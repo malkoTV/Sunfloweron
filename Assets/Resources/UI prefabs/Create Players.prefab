@@ -1887,7 +1887,6 @@ MonoBehaviour:
   - {fileID: 5263616483283975207}
   - {fileID: 7968950371181665599}
   - {fileID: 1763191618500180903}
-  startGameButton: {fileID: 0}
 --- !u!1 &5326156839350084382
 GameObject:
   m_ObjectHideFlags: 0
@@ -2918,6 +2917,7 @@ GameObject:
   - component: {fileID: 6307365038340589689}
   - component: {fileID: 6307365038340589670}
   - component: {fileID: 6307365038340589671}
+  - component: {fileID: 1080327623974712225}
   m_Layer: 5
   m_Name: Less button
   m_TagString: Untagged
@@ -3038,6 +3038,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &1080327623974712225
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6307365038340589669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2f1e9b3265c02449a2dc50ad84269c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &6307365038507917774
 GameObject:
   m_ObjectHideFlags: 0
@@ -3050,6 +3062,7 @@ GameObject:
   - component: {fileID: 6307365038507917762}
   - component: {fileID: 6307365038507917763}
   - component: {fileID: 6307365038507917760}
+  - component: {fileID: 2301037597466905835}
   m_Layer: 5
   m_Name: More button
   m_TagString: Untagged
@@ -3170,6 +3183,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &2301037597466905835
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6307365038507917774}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2f1e9b3265c02449a2dc50ad84269c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &6307365038527939440
 GameObject:
   m_ObjectHideFlags: 0
@@ -3525,6 +3550,7 @@ GameObject:
   - component: {fileID: 6307365039586642867}
   - component: {fileID: 6307365039586642864}
   - component: {fileID: 6894203034253829264}
+  - component: {fileID: 7750709241887239906}
   m_Layer: 5
   m_Name: Next button
   m_TagString: Untagged
@@ -3705,6 +3731,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &7750709241887239906
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6307365039586642878}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2f1e9b3265c02449a2dc50ad84269c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &6537352210519458980
 GameObject:
   m_ObjectHideFlags: 0

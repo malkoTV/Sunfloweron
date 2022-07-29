@@ -133,8 +133,9 @@ public class Board : MonoBehaviour
     public void PullTile()
     {
         GameObject tilePrefab = cardDeck.GetTile();   
-        //GameObject tilePrefab = cardDeck.GetTile(tileNum);   
-        currentTileObject = Instantiate(tilePrefab, transform);
+        //GameObject tilePrefab = cardDeck.GetTile(tileNum);
+        Vector3 pos = (Vector2) Camera.main.transform.position;
+        currentTileObject = Instantiate(tilePrefab, pos, Quaternion.identity, transform);
         _currentTile = currentTileObject.GetComponent<Tile>();
         
         int idx = Int32.Parse(tilePrefab.name);
@@ -154,12 +155,16 @@ public class Board : MonoBehaviour
         {
             //Debug.Log("Can be placed");
             _currentTile.Place();
+            
+            AudioManager.PlaySound("Placed");
+            
             GameManager.current.MoveToNextState();
         }
         else
         {
             //show text - tile cannot be placed
             //Print the reasons
+            AudioManager.PlaySound("Failed");
             Debug.Log("Cannot be placed!");
         }
     }
@@ -195,10 +200,13 @@ public class Board : MonoBehaviour
             //Debug.Log("Can be placed");
             _currentMeeple.Place();
             
+            AudioManager.PlaySound("Placed");
+            
             GameManager.current.MoveToNextState();
         }
         else
         {
+            AudioManager.PlaySound("Failed");
             Debug.Log("Cannot be placed");
         }
     }
@@ -238,6 +246,7 @@ public class Board : MonoBehaviour
             if (!graph.IsComplete()) continue;
 
             graph.Score(false);
+            AudioManager.PlaySound("Score added");
         }
     }
 

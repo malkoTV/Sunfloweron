@@ -124,7 +124,6 @@ public class Meeple : MonoBehaviour
         graph = vertex.graph;
         graph.meeples.Add(this);
         
-        //todo play placing audio
         Destroy(_objectDrag);
         
         Placed = true;

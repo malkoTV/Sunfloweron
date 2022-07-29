@@ -33,8 +33,8 @@ namespace Carcassonne
             if (fadeOut)
             {
                 LeanTween.value(myText.gameObject, a => myText.color = a,
-                        new Color(1, 1, 1, 1), new Color(1, 1, 1, 0), 2f)
-                    .setDelay(1f)
+                        new Color(1, 1, 1, 1), new Color(1, 1, 1, 0), 3f)
+                    .setDelay(2f)
                     .setOnComplete((() => { Destroy(textObj); }));
             }
         }
