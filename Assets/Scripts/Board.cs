@@ -30,7 +30,7 @@ public class Board : MonoBehaviour
         var tileCollider = tileObj[0].GetComponent<BoxCollider2D>();
         gridSize = tileCollider.size;
     }
-
+    
     private void Awake()
     {
         cardDeck = new CardDeck();
