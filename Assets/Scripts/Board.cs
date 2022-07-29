@@ -49,28 +49,6 @@ public class Board : MonoBehaviour
             vertex.graph = new Graph(vertex);
             graphs.Add(vertex.graph);
         }
-        
-        /*
-        //city graph
-        firstTile.vertices[Side.top].graph = 
-            new Graph(firstTile.vertices[Side.top]);
-        graphs.Add(firstTile.vertices[Side.top].graph);
-
-        //field 1 graph
-        firstTile.vertices[Side.top_left].graph =
-            new Graph(firstTile.vertices[Side.top_left]);
-        graphs.Add(firstTile.vertices[Side.top_left].graph);
-
-        //road graph
-        firstTile.vertices[Side.left].graph =
-            new Graph(firstTile.vertices[Side.left]);
-        graphs.Add(firstTile.vertices[Side.left].graph);
-
-        //field 2 graph
-        firstTile.vertices[Side.bottom].graph =
-            new Graph(firstTile.vertices[Side.bottom]);
-        graphs.Add(firstTile.vertices[Side.bottom].graph);
-        */
     }
 
     #region Movement

@@ -65,6 +65,7 @@ public class Tile : SerializedMonoBehaviour
     
     void Awake()
     {
+        GenerateIds();
         
         tileCollider = GetComponent<BoxCollider2D>();
         colliderSize = tileCollider.size;
@@ -78,7 +79,6 @@ public class Tile : SerializedMonoBehaviour
 
     void Start()
     {
-        GenerateIds();
         Visualize();
     }
 
