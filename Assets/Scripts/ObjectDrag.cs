@@ -13,6 +13,8 @@ public class ObjectDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDr
     //offset from center mouse position
     private float deltaX, deltaY;
 
+    public Collider2D collider2D;
+
     public void Initialize(Vector3 gridSize)
     {
         _gridSize = gridSize;
@@ -68,5 +70,10 @@ public class ObjectDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDr
         transform.position = pos;
         
         AudioManager.PlaySound("Snap");
+    }
+
+    private void OnDisable()
+    {
+        if(collider2D != null) Destroy(collider2D);
     }
 }

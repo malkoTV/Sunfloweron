@@ -55,11 +55,6 @@ public class PanZoom : MonoBehaviour
                 overUI = false;
             }
             
-            if (EventSystem.current.IsPointerOverGameObject(0))
-            {
-                return;
-            }
-            
             touchPos = cam.ScreenToWorldPoint(Input.mousePosition);
             multiTouch = false;
         }
@@ -97,11 +92,6 @@ public class PanZoom : MonoBehaviour
             }
             else if (Input.GetMouseButton(0) && multiTouch == false)
             {
-                if (EventSystem.current.IsPointerOverGameObject(0))
-                {
-                    return;
-                }
-                
                 Vector3 direction = touchPos - cam.ScreenToWorldPoint(Input.mousePosition);
                 cam.transform.position += direction;
             }

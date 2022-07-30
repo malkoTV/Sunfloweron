@@ -24,10 +24,10 @@
     <explicitExcludes>
       <Path>.git</Path>
       <Path>.idea</Path>
-      <Path>Builds</Path>
-      <Path>Carcassonne</Path>
+      <Path>AndroidBuild</Path>
       <Path>Library</Path>
       <Path>Logs</Path>
+      <Path>StandaloneBuild</Path>
       <Path>Temp</Path>
       <Path>UserSettings</Path>
       <Path>obj</Path>

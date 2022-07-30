@@ -94,7 +94,7 @@ public class Meeple : MonoBehaviour
 
         if (!_tile.vertices.ContainsKey(side))
         {
-            Debug.Log("There is not Vertex at that point!");
+            Debug.Log("There is no Vertex at that point!");
             return false;
         }
         

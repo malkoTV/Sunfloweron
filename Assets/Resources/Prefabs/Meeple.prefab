@@ -160,3 +160,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8527bab578e35544825bcf2f7326aa2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  collider2D: {fileID: 7625609135201897708}
