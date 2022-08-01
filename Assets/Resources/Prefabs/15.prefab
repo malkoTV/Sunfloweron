@@ -75,6 +75,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
+      propertyPath: vertices.values.Array.data[1].type
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
+        type: 3}
       propertyPath: vertices.values.Array.data[2].type
       value: 2
       objectReference: {fileID: 0}
@@ -86,6 +91,11 @@ PrefabInstance:
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
       propertyPath: vertices.values.Array.data[4].type
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
+        type: 3}
+      propertyPath: vertices.values.Array.data[5].type
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
@@ -105,6 +115,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
+      propertyPath: vertices.values.Array.data[1].tempId
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
+        type: 3}
       propertyPath: vertices.values.Array.data[2].tempId
       value: 1
       objectReference: {fileID: 0}
@@ -120,7 +135,17 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
+      propertyPath: vertices.values.Array.data[5].tempId
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
+        type: 3}
       propertyPath: vertices.values.Array.data[6].tempId
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
+        type: 3}
+      propertyPath: vertices.values.Array.data[8].tempId
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
@@ -131,7 +156,7 @@ PrefabInstance:
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
       propertyPath: vertices.values.Array.data[1].edgeCount
-      value: 1
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
@@ -151,7 +176,7 @@ PrefabInstance:
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
       propertyPath: vertices.values.Array.data[5].edgeCount
-      value: 1
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
@@ -190,6 +215,11 @@ PrefabInstance:
       value: 
       objectReference: {fileID: -6671960878748797457, guid: e7de023df8157c942b4d83c8f16556b6,
         type: 3}
+    - target: {fileID: 6100646830717321661, guid: b752d0669b8ea3d40a62642d38f156ee,
+        type: 3}
+      propertyPath: m_WasSpriteAssigned
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7921665619248670355, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
       propertyPath: m_RootOrder

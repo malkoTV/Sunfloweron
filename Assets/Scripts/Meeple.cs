@@ -16,6 +16,7 @@ public class Meeple : MonoBehaviour
     private SpriteRenderer sr;
     private BoxCollider2D collider;
     private ObjectDrag _objectDrag;
+    public GameObject outline;
     
     private static Dictionary<Side, Vector2> positions = new Dictionary<Side, Vector2>();
     private static double difference = 0.05;
@@ -44,7 +45,7 @@ public class Meeple : MonoBehaviour
         sr = GetComponent<SpriteRenderer>();
         collider = GetComponent<BoxCollider2D>();
         _objectDrag = GetComponent<ObjectDrag>();
-        _objectDrag.Initialize(GameManager.current.board.gridSize / 2f);
+        _objectDrag.Initialize(GameManager.current.board.gridSize / 2f, OnMoved);
     }
 
     public void InitInstance(Player player, Tile tile)
@@ -54,19 +55,44 @@ public class Meeple : MonoBehaviour
 
         _tile = tile;
     }
+
+    public void OnMoved()
+    {
+        vertex = DetectVertex();
+
+        if (vertex != null)
+        {
+            GameManager.current.board.UpdateVertexText(vertex.type.ToString());
+        }
+        else
+        {
+            GameManager.current.board.UpdateVertexText("");
+        }
+    }
     
     public bool CheckPlacement()
     {
-        /*
-        //check if the tile is the same
-        var surroundings = GetSurroundings();
-        
-        if (!surroundings.Contains(_tile.tileCollider))
-        {
-            Debug.Log("Meeple is not on the placed tile");
-            return false;
-        }*/
+        //get the vertex
+        vertex = DetectVertex();
 
+        if (vertex == null)
+        {
+            Debug.Log("Placement point is not valid");
+            return false;
+        }
+        
+        //check if the graph on it is not taken
+        if (vertex.graph.IsTaken)
+        {
+            Debug.Log("This territory is already taken");
+            return false;
+        }
+        
+        return true;
+    }
+
+    private Vertex DetectVertex()
+    {
         Vector3 localPos = transform.position - _tile.transform.position;
 
         bool vertexDetected = false;
@@ -74,7 +100,6 @@ public class Meeple : MonoBehaviour
         //get the position on the tile
         foreach (var pair in positions)
         {
-            
             Vector3 direction = (Vector3)pair.Value - localPos;
             
             if (direction.sqrMagnitude <= difference)
@@ -87,28 +112,15 @@ public class Meeple : MonoBehaviour
 
         if (!vertexDetected)
         {
-            Debug.Log("Tile doesn't match");
-            Debug.Log("Place on the current tile");
-            return false;
+            return null;
         }
 
         if (!_tile.vertices.ContainsKey(side))
         {
-            Debug.Log("There is no Vertex at that point!");
-            return false;
+            return null;
         }
         
-        //get the vertex
-        vertex = _tile.vertices[side];
-        
-        //check if the graph on it is not taken
-        if (vertex.graph.IsTaken)
-        {
-            Debug.Log("This territory is already taken");
-            return false;
-        }
-        
-        return true;
+        return _tile.vertices[side];
     }
     
     private List<Collider2D> GetSurroundings()
@@ -129,6 +141,14 @@ public class Meeple : MonoBehaviour
         Destroy(_objectDrag);
         
         Placed = true;
+    }
+    
+    public void Deselect()
+    {
+        if (outline != null)
+        {
+            Destroy(outline);
+        }
     }
 
     public void ReturnMeeple()

@@ -2,12 +2,17 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using Sirenix.Utilities;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Debug = Carcassonne.Debug;
 
 public class Board : MonoBehaviour
 {
+    public GameObject vertexIndicator;
+    private TextMeshProUGUI vertextIndicatorText;
+    
     public GameObject textPrefab;
     [Range(0, 23)] public int tileNum;
 
@@ -18,7 +23,7 @@ public class Board : MonoBehaviour
     public GameObject meeplePrefab;
     public GameObject[] tileObj;
 
-    private GameObject currentTileObject;
+    public GameObject currentTileObject;
     private Tile _currentTile;
     private GameObject currentMeepleObject;
     private Meeple _currentMeeple;
@@ -43,19 +48,26 @@ public class Board : MonoBehaviour
         //init 19 tile 
         
         Tile firstTile = tileObj[0].GetComponent<Tile>();
+        firstTile.InitInstance(19);
 
-        foreach (var vertex in firstTile.vertices.Values.ToList())
+        foreach (var vertex in firstTile.vertices.Values.Distinct().ToList())
         {
             vertex.graph = new Graph(vertex);
             graphs.Add(vertex.graph);
         }
+        
+        Destroy(firstTile.outline);
+
+        vertextIndicatorText = vertexIndicator.transform.GetComponentInChildren<TextMeshProUGUI>();
+        vertexIndicator.gameObject.SetActive(false);
     }
 
     #region Movement
 
     void Update()
     {
-        if (_currentTile != null)
+        /*
+        if (currentTileObject != null)
         {
             if (!_currentTile.Placed)
             {
@@ -63,13 +75,13 @@ public class Board : MonoBehaviour
             }
         }
 
-        if (_currentMeeple != null)
+        if (currentMeepleObject != null)
         {
             if (!_currentMeeple.Placed)
             {
                 StepMove(currentMeepleObject, gridSize / 2f);
             }
-        }
+        }*/
     }
 
     public void Move(GameObject obj)
@@ -146,6 +158,8 @@ public class Board : MonoBehaviour
             
             AudioManager.PlaySound("Placed");
             
+            Debug.Log($"{GameManager.current.currentPlayer.Name} placed the tile");
+            
             GameManager.current.MoveToNextState();
         }
         else
@@ -157,6 +171,14 @@ public class Board : MonoBehaviour
         }
     }
 
+    public void TossTile()
+    {
+        Destroy(currentTileObject);
+        currentTileObject = null;
+        Debug.Log($"{GameManager.current.currentPlayer.Name} tossed the tile");
+        GameManager.current.MoveToNextState();
+    }
+    
     public void RedrawTile()
     {
         Destroy(currentTileObject);
@@ -170,6 +192,23 @@ public class Board : MonoBehaviour
 
     #region Meeple Placement
 
+    public void UpdateVertexText(string text)
+    {
+        if (text.IsNullOrWhitespace())
+        {
+            vertexIndicator.SetActive(false);
+        }
+        else
+        {
+            if (!vertexIndicator.activeSelf)
+            {
+                vertexIndicator.SetActive(true);
+            }
+            
+            vertextIndicatorText.text = text;
+        }
+    }
+
     public void PullMeeple()
     {
         currentMeepleObject = Instantiate(meeplePrefab, 
@@ -177,6 +216,8 @@ public class Board : MonoBehaviour
         _currentMeeple = currentMeepleObject.GetComponent<Meeple>();
 
         _currentMeeple.InitInstance(GameManager.current.currentPlayer, _currentTile);
+        
+        _currentMeeple.OnMoved();
         
         GameManager.current.MoveToNextState();
     }
@@ -188,7 +229,9 @@ public class Board : MonoBehaviour
             //Debug.Log("Can be placed");
             _currentMeeple.Place();
             
+            vertexIndicator.SetActive(false);
             AudioManager.PlaySound("Placed");
+            Debug.Log($"{GameManager.current.currentPlayer.Name} placed a meeple on {_currentMeeple.vertex.type}");
             
             GameManager.current.MoveToNextState();
         }
@@ -203,6 +246,8 @@ public class Board : MonoBehaviour
     {
         Destroy(currentMeepleObject);
         _currentMeeple = null;
+        
+        vertexIndicator.SetActive(false);
         
         GameManager.current.MoveToNextState();
     }
@@ -227,13 +272,28 @@ public class Board : MonoBehaviour
 
     public void Score()
     {
-        foreach(Graph graph in graphs)
+        _currentTile.Deselect();
+        if (_currentMeeple != null)
         {
+            _currentMeeple.Deselect();
+        }
+
+        for (var i = 0; i < graphs.Count; i++)
+        {
+            Graph graph = graphs[i];
             if (graph.type == TileType.field) continue;
             if (graph.IsScored) continue;
             if (!graph.IsComplete()) continue;
 
             graph.Score(false);
+            UnityEngine.Debug.Log("Graph " + graph.ID + " of type " + 
+                                  graph.type.ToString() + " complete " + graph.IsComplete() 
+                                  + " vertice count " + graph.vertices.Count);
+            
+            Debug.Log($"{graph.type} completed!");
+
+            graphs.RemoveAt(i);
+
             AudioManager.PlaySound("Score added");
         }
     }

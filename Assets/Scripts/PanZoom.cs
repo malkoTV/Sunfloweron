@@ -68,16 +68,6 @@ public class PanZoom : MonoBehaviour
                 Touch touchZero = Input.GetTouch(0);
                 Touch touchOne = Input.GetTouch(1);
 
-                if (EventSystem.current.IsPointerOverGameObject(touchZero.fingerId))
-                {
-                    return;
-                }
-
-                if (EventSystem.current.IsPointerOverGameObject(touchOne.fingerId))
-                {
-                    return;
-                }
-
                 Vector2 touchZeroLastPos = touchZero.position - touchZero.deltaPosition;
                 Vector2 touchOneLastPos = touchOne.position - touchOne.deltaPosition;
 

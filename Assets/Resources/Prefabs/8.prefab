@@ -14,6 +14,12 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
+      propertyPath: outline
+      value: 
+      objectReference: {fileID: 8809517974528592103, guid: 4fe3bfa9565d4944ca1151c9aad2e1ba,
+        type: 3}
+    - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
+        type: 3}
       propertyPath: serializationData.Prefab
       value: 
       objectReference: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
@@ -85,6 +91,16 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
+      propertyPath: vertices.values.Array.data[4].type
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
+        type: 3}
+      propertyPath: vertices.values.Array.data[5].type
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
+        type: 3}
       propertyPath: vertices.values.Array.data[6].type
       value: 2
       objectReference: {fileID: 0}
@@ -101,6 +117,16 @@ PrefabInstance:
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
       propertyPath: vertices.values.Array.data[3].tempId
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
+        type: 3}
+      propertyPath: vertices.values.Array.data[4].tempId
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
+        type: 3}
+      propertyPath: vertices.values.Array.data[5].tempId
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,

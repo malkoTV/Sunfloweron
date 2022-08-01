@@ -25,6 +25,7 @@ public class Tile : SerializedMonoBehaviour
     public static Vector3 colliderSize;
 
     private ObjectDrag _objectDrag;
+    public GameObject outline;
 
     //vertices present on the tiles
     //public Dictionary<Side, Vertex> vertices = new Dictionary<Side, Vertex>();
@@ -65,7 +66,6 @@ public class Tile : SerializedMonoBehaviour
     
     void Awake()
     {
-        GenerateIds();
         
         tileCollider = GetComponent<BoxCollider2D>();
         colliderSize = tileCollider.size;
@@ -75,16 +75,28 @@ public class Tile : SerializedMonoBehaviour
         {
             _objectDrag.Initialize(GameManager.current.board.gridSize);
         }
+
+        outline.GetComponent<SpriteRenderer>().sortingOrder = 3;
     }
 
     void Start()
     {
-        Visualize();
+        //Visualize();
     }
 
     public void InitInstance(int i)
     {
         Index = i;
+        
+        GenerateIds();
+        
+        foreach (var key in vertices.Keys)
+        {
+            if (!vertices[key].initialized)
+            {
+                vertices[key].InitInstance(this);
+            }
+        }
     }
     
     private void GenerateIds()
@@ -187,6 +199,8 @@ public class Tile : SerializedMonoBehaviour
         tileCollider.size = new Vector3(4, 4, 0);
 
         ContactFilter2D contactFilter = new ContactFilter2D();
+        contactFilter.SetLayerMask(LayerMask.GetMask("Tiles"));
+        contactFilter.useLayerMask = true;
         List<Collider2D> surroundings = new List<Collider2D>(9);
         tileCollider.OverlapCollider(contactFilter, surroundings);
 
@@ -260,7 +274,7 @@ public class Tile : SerializedMonoBehaviour
         }
     }
 
-    private static Side[] OppositeSubSidesInDir(Side side)
+    public static Side[] OppositeSubSidesInDir(Side side)
     {
         switch (side)
         {
@@ -454,6 +468,14 @@ public class Tile : SerializedMonoBehaviour
         Destroy(_objectDrag);
         
         Placed = true;
+    }
+
+    public void Deselect()
+    {
+        if (outline != null)
+        {
+            Destroy(outline);
+        }
     }
 
     private void ConnectVertices(Vertex v1, Vertex v2)

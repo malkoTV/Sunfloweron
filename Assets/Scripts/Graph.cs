@@ -39,7 +39,7 @@ public class Graph : IComparable
     {
         foreach (Vertex vert in vertices)
         {
-            if (!vert.IsComplete)
+            if (!vert.IsComplete())
             {
                 //Debug.Log("graph is not complete. ID " + ID);
                 //Debug.Log(String.Format("Vertice count {0} maxcount {1}", vert.edges.Count, vert.edgeCount));

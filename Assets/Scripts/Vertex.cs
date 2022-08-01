@@ -45,7 +45,10 @@ public class Vertex
     [HideInInspector]
     public HashSet<Vertex> edges = new HashSet<Vertex>();
 
-    public virtual bool IsComplete { get { return (edges.Count == edgeCount); }}
+    public virtual bool IsComplete()
+    {
+        return (edges.Count == edgeCount);
+    }
 
     public static void Initialize()
     {

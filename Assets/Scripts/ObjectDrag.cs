@@ -7,6 +7,7 @@ using UnityEngine.EventSystems;
 public class ObjectDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerDownHandler
 {
     private Vector3 _gridSize;
+    private Action endDrag;
     
     //start position
     private Vector3 startPos;
@@ -18,6 +19,12 @@ public class ObjectDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDr
     public void Initialize(Vector3 gridSize)
     {
         _gridSize = gridSize;
+    }
+
+    public void Initialize(Vector3 gridSize, Action onEndDrag)
+    {
+        _gridSize = gridSize;
+        endDrag = onEndDrag;
     }
 
     private void Start()
@@ -55,7 +62,9 @@ public class ObjectDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDr
     public void OnEndDrag(PointerEventData eventData)
     {
         SnapToGrid();
-        
+
+        endDrag?.Invoke();
+
         PanZoom.current.disabled = false;
     }
 

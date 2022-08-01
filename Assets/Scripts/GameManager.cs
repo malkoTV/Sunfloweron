@@ -13,6 +13,7 @@ public class GameManager : SerializedMonoBehaviour
     public static GameManager current;
 
     private bool gameOver;
+    public GameObject gameOverObj;
     
     public Board board;
     public Canvas canvas;
@@ -153,30 +154,47 @@ public class GameManager : SerializedMonoBehaviour
         
         while (!board.cardDeck.IsEmpty && !gameOver)
         {
-            //1. Start new tun
+            //1. Start new turn
             StartNewTurn();
             
             //2.1 Wait for a tile
+            yield return new WaitForSeconds(0.01f);
             yield return new WaitUntil((() => turnState.Equals(TurnState.WaitingForTile)));
             TilePlacement();
             
             //2.2 Wait for the tile placement
+            yield return new WaitForSeconds(0.01f);
             yield return new WaitUntil((() => turnState.Equals(TurnState.TilePlaced)));
-            TilePlaced();
 
-            if (!currentPlayer.HasMeeples)
+            if (!currentPlayer.HasMeeples || board.currentTileObject == null)
             {
                 turnState = TurnState.MeeplePlaced;
             }
+            else
+            {
+                
+                TilePlaced();
+            }
             
             //3.1 Wait for a meeple
+            yield return new WaitForSeconds(0.01f);
             yield return new WaitUntil((() => turnState.Equals(TurnState.WaitingForMeeple) ||
                                               turnState.Equals(TurnState.MeeplePlaced) ));
-            MeeplePlacement();
             
-            //3.2 Wait for the meeple placement
-            yield return new WaitUntil((() => turnState.Equals(TurnState.MeeplePlaced)));
-            MeeplePlaced();
+            if (turnState == TurnState.WaitingForMeeple)
+            {
+                MeeplePlacement();
+                
+                //3.2 Wait for the meeple placement
+                yield return new WaitForSeconds(0.01f);
+                yield return new WaitUntil((() => turnState.Equals(TurnState.MeeplePlaced)));
+                
+                MeeplePlaced();
+            }
+            else
+            {
+                MeepleSkipped();
+            }
 
             //4. Score
             board.Score();
@@ -238,7 +256,11 @@ public class GameManager : SerializedMonoBehaviour
     
     private void EndGame()
     {
-        AudioManager.PlaySound("Winning");
+        gameOver = true;
+
+        PanZoom.current.disabled = true;
+        
+        gameOverObj.SetActive(true);
         
         board.ScoreEndGame();
 
@@ -251,7 +273,7 @@ public class GameManager : SerializedMonoBehaviour
             Debug.Log(Players[i].Name + " - " + Players[i].Score, false);
         }
 
-        gameOver = true;
+        AudioManager.PlaySound("Winning");
     }
 
     #region Buttons
@@ -289,6 +311,17 @@ public class GameManager : SerializedMonoBehaviour
         skipMeeple.gameObject.SetActive(true);
     }
 
+    private void MeepleSkipped()
+    {
+        rotateTileButton.gameObject.SetActive(false);
+        placeTileButton.gameObject.SetActive(false);
+        redrawButton.gameObject.SetActive(false);
+        
+        pullMeepleButton.gameObject.SetActive(false);
+        cancelMeeple.gameObject.SetActive(false);
+        skipMeeple.gameObject.SetActive(false);
+    }
+    
     private void MeeplePlacement()
     {
         /*
