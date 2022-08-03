@@ -31,8 +31,11 @@ public class Player
 
     public void TakeMeeple()
     {
-        MeepleCount--;
-        playerUI.UpdateUI();
+        if (MeepleCount > 0)
+        {
+            MeepleCount--;
+            playerUI.UpdateUI();
+        }
     }
 
     public void ReturnMeeple()

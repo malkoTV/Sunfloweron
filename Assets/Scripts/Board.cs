@@ -24,7 +24,7 @@ public class Board : MonoBehaviour
     public GameObject[] tileObj;
 
     public GameObject currentTileObject;
-    private Tile _currentTile;
+    public Tile _currentTile;
     private GameObject currentMeepleObject;
     private Meeple _currentMeeple;
     
@@ -272,12 +272,6 @@ public class Board : MonoBehaviour
 
     public void Score()
     {
-        _currentTile.Deselect();
-        if (_currentMeeple != null)
-        {
-            _currentMeeple.Deselect();
-        }
-
         for (var i = 0; i < graphs.Count; i++)
         {
             Graph graph = graphs[i];
@@ -302,8 +296,6 @@ public class Board : MonoBehaviour
     {
         foreach(Graph graph in graphs)
         {
-            if (graph.IsScored) continue;
-
             graph.Score(true);
         }
     }

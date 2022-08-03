@@ -158,12 +158,10 @@ public class GameManager : SerializedMonoBehaviour
             StartNewTurn();
             
             //2.1 Wait for a tile
-            yield return new WaitForSeconds(0.01f);
             yield return new WaitUntil((() => turnState.Equals(TurnState.WaitingForTile)));
             TilePlacement();
             
             //2.2 Wait for the tile placement
-            yield return new WaitForSeconds(0.01f);
             yield return new WaitUntil((() => turnState.Equals(TurnState.TilePlaced)));
 
             if (!currentPlayer.HasMeeples || board.currentTileObject == null)
@@ -172,12 +170,10 @@ public class GameManager : SerializedMonoBehaviour
             }
             else
             {
-                
                 TilePlaced();
             }
             
             //3.1 Wait for a meeple
-            yield return new WaitForSeconds(0.01f);
             yield return new WaitUntil((() => turnState.Equals(TurnState.WaitingForMeeple) ||
                                               turnState.Equals(TurnState.MeeplePlaced) ));
             
@@ -186,7 +182,6 @@ public class GameManager : SerializedMonoBehaviour
                 MeeplePlacement();
                 
                 //3.2 Wait for the meeple placement
-                yield return new WaitForSeconds(0.01f);
                 yield return new WaitUntil((() => turnState.Equals(TurnState.MeeplePlaced)));
                 
                 MeeplePlaced();
@@ -195,12 +190,13 @@ public class GameManager : SerializedMonoBehaviour
             {
                 MeepleSkipped();
             }
-
-            //4. Score
-            board.Score();
             
+            board._currentTile.Deselect();
             currentPlayer.playerUI.Deselect();
             
+            //4. Score
+            board.Score();
+
             MoveToNextState();
         }
 

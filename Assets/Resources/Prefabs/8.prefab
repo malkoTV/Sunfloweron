@@ -16,8 +16,7 @@ PrefabInstance:
         type: 3}
       propertyPath: outline
       value: 
-      objectReference: {fileID: 8809517974528592103, guid: 4fe3bfa9565d4944ca1151c9aad2e1ba,
-        type: 3}
+      objectReference: {fileID: 2768823243818558340}
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
       propertyPath: serializationData.Prefab
@@ -273,3 +272,9 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: b752d0669b8ea3d40a62642d38f156ee, type: 3}
+--- !u!1 &2768823243818558340 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 498633977869443661, guid: b752d0669b8ea3d40a62642d38f156ee,
+    type: 3}
+  m_PrefabInstance: {fileID: 2343937668431167945}
+  m_PrefabAsset: {fileID: 0}

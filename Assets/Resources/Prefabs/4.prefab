@@ -16,8 +16,7 @@ PrefabInstance:
         type: 3}
       propertyPath: outline
       value: 
-      objectReference: {fileID: 2516487690241551150, guid: e07b43e11cef6ab4dabc357374567e83,
-        type: 3}
+      objectReference: {fileID: 7377376218442935906}
     - target: {fileID: -253602880193569305, guid: b752d0669b8ea3d40a62642d38f156ee,
         type: 3}
       propertyPath: cloister
@@ -248,3 +247,9 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: b752d0669b8ea3d40a62642d38f156ee, type: 3}
+--- !u!1 &7377376218442935906 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 498633977869443661, guid: b752d0669b8ea3d40a62642d38f156ee,
+    type: 3}
+  m_PrefabInstance: {fileID: 6956430176002346031}
+  m_PrefabAsset: {fileID: 0}

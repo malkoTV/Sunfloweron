@@ -83,7 +83,7 @@ public class Graph : IComparable
         switch (type)
         {
             case TileType.city:
-                score = ScoreCity();
+                score = endGame ? ScoreCity() : ScoreCity() * 2;
                 break;
             case TileType.road:
                 score = ScoreRoad();
@@ -129,7 +129,6 @@ public class Graph : IComparable
     private int ScoreCity()
     {
         int score = vertices.Count;
-        score *= 2;
         var withShield = vertices.FindAll(x => x._tile.shield);
         score += withShield.Count;
         return score;
@@ -169,6 +168,8 @@ public class Graph : IComparable
             foreach (var group in tileVertices)
             {
                 var sides = Tile.NextSides(group.Key);
+                
+                if(sides == null) continue;
 
                 foreach (var side in sides)
                 {

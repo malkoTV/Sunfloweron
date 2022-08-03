@@ -27,6 +27,7 @@ namespace Carcassonne
         private void LogNotStatic(object toLog, bool fadeOut = true)
         {
             GameObject textObj = Instantiate(current.textObjectPrefab, current.transform);
+            textObj.transform.SetAsFirstSibling();
             var myText = textObj.GetComponent<TextMeshProUGUI>();
             myText.text = toLog.ToString();
 

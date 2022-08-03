@@ -76,7 +76,7 @@ public class Tile : SerializedMonoBehaviour
             _objectDrag.Initialize(GameManager.current.board.gridSize);
         }
 
-        outline.GetComponent<SpriteRenderer>().sortingOrder = 3;
+        //outline.GetComponent<SpriteRenderer>().sortingOrder = 3;
     }
 
     void Start()
@@ -472,9 +472,13 @@ public class Tile : SerializedMonoBehaviour
 
     public void Deselect()
     {
-        if (outline != null)
+        try
         {
             Destroy(outline);
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
         }
     }
 
