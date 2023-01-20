@@ -1,0 +1,13 @@
+﻿# Default ignored files
+/shelf/
+/workspace.xml
+# Rider ignored files
+/contentModel.xml
+/modules.xml
+/projectSettingsUpdater.xml
+/.idea.Sunfloweron.iml
+# Datasource local storage ignored files
+/../../../../../../../../:\zFiles\University\Capstone\Sunfloweron\.idea\.idea.Sunfloweron\.idea/dataSources/
+/dataSources.local.xml
+# Editor-based HTTP Client requests
+/httpRequests/
