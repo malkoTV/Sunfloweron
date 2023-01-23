@@ -1,9 +1,14 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Threading.Tasks;
+using Unity.Services.Authentication;
+using UnityEngine.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
+#if UNITY_EDITOR
+using ParrelSync;
+#endif
 
 public class MenuManager : MonoBehaviour
 {
@@ -45,6 +50,16 @@ public class MenuManager : MonoBehaviour
     }
 
     #endregion
+    
+    private async Task Login()
+    {
+        string serviceProfileName = "player";
+#if UNITY_EDITOR
+        serviceProfileName = $"{serviceProfileName}_{ClonesManager.GetCurrentProject().name}";
+#endif
+        await Authentication.Authenticate(serviceProfileName);
+        Debug.Log("Player ID " + Authentication.PlayerId);
+    }
 
     private void LogoAnimation()
     {
@@ -62,11 +77,7 @@ public class MenuManager : MonoBehaviour
     public async void PlayButton_OnClick()
     {
         //Login
-        if (!Authentication.IsSignedIn)
-        {
-            //todo add a loading slider
-            await Authentication.Login();
-        }
+        await Login();
         
         logoScreen.SetActive(false);
         optionsScreen.SetActive(true);
