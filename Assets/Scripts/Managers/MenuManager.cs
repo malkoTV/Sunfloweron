@@ -1,8 +1,10 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Text;
 using System.Threading.Tasks;
 using Unity.Services.Authentication;
+using Unity.Tutorials.Core.Editor;
 using UnityEngine.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -13,17 +15,13 @@ using ParrelSync;
 public class MenuManager : MonoBehaviour
 {
     public Canvas canvas;
-
     public GameObject rulesPrefab;
-
     public GameObject logoScreen;
     public GameObject optionsScreen;
-
     public GameObject onlineOptionsPanel;
-
     public Image gameLogo;
     private Vector3 startPos;
-
+    
     #region Unity Methods
 
     private void Awake()
@@ -31,7 +29,7 @@ public class MenuManager : MonoBehaviour
         startPos = gameLogo.transform.localPosition;
     }
 
-    private async void Start()
+    private void Start()
     {
         AudioManager.PlayMusic("Menu theme");
 
@@ -50,16 +48,6 @@ public class MenuManager : MonoBehaviour
     }
 
     #endregion
-    
-    private async Task Login()
-    {
-        string serviceProfileName = "player";
-#if UNITY_EDITOR
-        serviceProfileName = $"{serviceProfileName}_{ClonesManager.GetCurrentProject().name}";
-#endif
-        await Authentication.Authenticate(serviceProfileName);
-        Debug.Log("Player ID " + Authentication.PlayerId);
-    }
 
     private void LogoAnimation()
     {
@@ -76,20 +64,12 @@ public class MenuManager : MonoBehaviour
 
     public async void PlayButton_OnClick()
     {
-        //Login
-        await Login();
+        await LobbyHelper.Instance.Login();
         
         logoScreen.SetActive(false);
         optionsScreen.SetActive(true);
 
-        if (Authentication.IsSignedIn)
-        {
-            onlineOptionsPanel.SetActive(true);
-        }
-        else
-        {
-            onlineOptionsPanel.SetActive(false);
-        }
+        onlineOptionsPanel.SetActive(Authentication.IsSignedIn);
     }
 
     public void BackButton_OnClick()
@@ -129,21 +109,6 @@ public class MenuManager : MonoBehaviour
     public void SaveSlotThree()
     {
         LoadGame("");
-    }
-
-    public void LobbyButton_OnClick()
-    {
-        
-    }
-
-    public void LinkButton_OnClick()
-    {
-        
-    }
-
-    public void CreateButton_OnClick()
-    {
-        
     }
 
     #endregion

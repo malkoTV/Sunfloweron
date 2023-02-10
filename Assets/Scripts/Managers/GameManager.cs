@@ -32,6 +32,9 @@ namespace Managers
     
         [SerializeField]
         private GameObject gameOverObj;
+
+        [SerializeField] 
+        private CreatePlayersUI playersUI;
     
         [Header("Buttons Tile")]
         [SerializeField] private Button pullTileButton;
@@ -121,6 +124,21 @@ namespace Managers
         private void Start()
         {
             AudioManager.PlayMusic("Main theme");
+
+            if (LobbyManager.InLobby)
+            {
+                try
+                {
+                    Destroy(playersUI.gameObject);
+                    StartGame(LobbyManager.CurrentLobby.Players.Count,
+                        LobbyManager.CurrentLobby.Players.Select(
+                            l => l.Data["DisplayName"].Value).ToList());
+                }
+                catch (Exception exception)
+                {
+                    Debug.Log($"Error joining lobby : {exception} ");
+                }
+            }
         }
 
         #endregion

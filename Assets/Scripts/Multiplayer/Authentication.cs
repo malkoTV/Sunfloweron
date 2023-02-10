@@ -10,7 +10,6 @@ public static class Authentication
 {
     public static string PlayerId => AuthenticationService.Instance.PlayerId;
     public static bool IsSignedIn => AuthenticationState == AuthState.Authenticated;
-    
     public static AuthState AuthenticationState { get; private set; } = AuthState.Initialized;
     
     public enum AuthState
@@ -41,7 +40,7 @@ public static class Authentication
 
 #if UNITY_EDITOR
         // Remove this if you don't have ParrelSync installed. 
-        // It's used to differentiate the clients, otherwise lobby will count them as the same
+        // It's used to differentiate the clients, otherwise Lobby will count them as the same
         if (ClonesManager.IsClone()) profileOptions.SetProfile(ClonesManager.GetArgument());
         else profileOptions.SetProfile("Primary");
 #endif

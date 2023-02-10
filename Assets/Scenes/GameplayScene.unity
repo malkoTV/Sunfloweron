@@ -3660,6 +3660,7 @@ MonoBehaviour:
   - {fileID: 1563647070}
   - {fileID: 1080534361}
   gameOverObj: {fileID: 1766976737}
+  playersUI: {fileID: 6307365037767919978}
   pullTileButton: {fileID: 58879473}
   rotateTileButton: {fileID: 1829687555}
   placeTileButton: {fileID: 515685650}
@@ -11721,6 +11722,18 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 4507846ccde2b2744a4fb6344b1df37b, type: 3}
+--- !u!114 &6307365037767919978 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6633039260097609241, guid: 4507846ccde2b2744a4fb6344b1df37b,
+    type: 3}
+  m_PrefabInstance: {fileID: 6307365037767919977}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53fa0526a6a75154eb82e528e8fd0673, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1001 &7690296027847559319
 PrefabInstance:
   m_ObjectHideFlags: 0

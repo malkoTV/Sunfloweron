@@ -38,7 +38,14 @@ namespace Carcassonne
         {
             UnityEngine.Debug.Log(toLog);
 
-            current.LogNotStatic(toLog, fadeOut);
+            current?.LogNotStatic(toLog, fadeOut);
+        }
+
+        public static void ShowError(object toLog)
+        {
+            UnityEngine.Debug.Log(toLog);
+            
+            //todo show error popup
         }
 
         private void LogNotStatic(object toLog, bool fadeOut = true)
@@ -92,6 +99,21 @@ namespace Carcassonne
         
             initialized = true;
         }*/
+    }
+    
+    public class Load : IDisposable 
+    {
+        //todo loading indicator
+        
+        public Load(string text) 
+        {
+            //CanvasUtilities.Instance.Toggle(true, text);
+        }
+
+        public void Dispose() 
+        {
+            //CanvasUtilities.Instance.Toggle(false);
+        }
     }
 }
 
