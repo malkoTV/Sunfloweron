@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
+using Unity.Netcode;
 using Unity.Services.Lobbies.Models;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -16,6 +17,8 @@ public class WaitingRoomUI : MonoBehaviour
     public List<TMP_InputField> playerNameInputs = new List<TMP_InputField>();
 
     private Lobby currentLobby;
+
+    public event Action NextClicked;
 
     public void OnEnable()
     {
@@ -38,6 +41,13 @@ public class WaitingRoomUI : MonoBehaviour
         //_waitingText.text = $"Waiting on players... {lobby.Players.Count}/{lobby.MaxPlayers}";
         
         UpdatePlayers(lobby.Players);
+
+        if (lobby.Players.Count == lobby.MaxPlayers)
+        {
+            //SceneManager.LoadSceneAsync("GameplayScene");
+            NextClicked?.Invoke();
+            //nextButton.gameObject.SetActive(true);
+        }
     }
     
     private void UpdatePlayers(List<Player> players)
@@ -58,6 +68,7 @@ public class WaitingRoomUI : MonoBehaviour
 
     public void Next_OnClick()
     {
-        SceneManager.LoadSceneAsync("GameplayScene");
+        NextClicked?.Invoke();
+        //SceneManager.LoadSceneAsync("GameplayScene");
     }
 }

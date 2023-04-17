@@ -3,11 +3,14 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
+using Unity.Networking.Transport;
 using Unity.Services.Authentication;
 using Unity.Services.Lobbies;
 using Unity.Services.Lobbies.Models;
 using Unity.Services.Relay;
+using Unity.Services.Relay.Models;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -56,8 +59,8 @@ public static class LobbyManager
         try
         {
             // Create a relay allocation and generate a join code to share with the Lobby
-            var a = await RelayService.Instance.CreateAllocationAsync(data.MaxPlayers);
-            var joinCode = await RelayService.Instance.GetJoinCodeAsync(a.AllocationId);
+            var allocation = await RelayService.Instance.CreateAllocationAsync(data.MaxPlayers);
+            var joinCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
 
             string uasId = AuthenticationService.Instance.PlayerId;
 
@@ -74,16 +77,16 @@ public static class LobbyManager
                     },
                     {
                         Constants.GameTypeKey,
-                        new DataObject(DataObject.VisibilityOptions.Public, data.Type.ToString(),
+                        new DataObject(DataObject.VisibilityOptions.Public, ((int) data.Type).ToString(),
                             DataObject.IndexOptions.N1)
                     }
                 }
             };
 
             CurrentLobby = await Lobbies.Instance.CreateLobbyAsync(data.Name, data.MaxPlayers, options);
-
-            Transport.SetHostRelayData(a.RelayServer.IpV4, (ushort) a.RelayServer.Port, a.AllocationIdBytes, a.Key,
-                a.ConnectionData);
+            
+            Transport.SetHostRelayData(allocation.RelayServer.IpV4, (ushort) allocation.RelayServer.Port, allocation.AllocationIdBytes, allocation.Key,
+                allocation.ConnectionData);
 
             Heartbeat();
             PeriodicallyRefreshLobby();
@@ -190,6 +193,34 @@ public static class LobbyManager
         return CurrentLobby;
     }
 
+    public static async Task<Lobby> JoinLobbyWithAllocation(string lobbyId, string lobbyCode, LocalPlayer localUser)
+    {
+        string uasId = AuthenticationService.Instance.PlayerId;
+        var playerData = CreateInitialPlayerData(localUser);
+
+        if (!string.IsNullOrEmpty(lobbyId))
+        {
+            JoinLobbyByIdOptions joinOptions = new JoinLobbyByIdOptions
+                {Player = new Player(id: uasId, data: playerData)};
+            CurrentLobby = await LobbyService.Instance.JoinLobbyByIdAsync(lobbyId, joinOptions);
+        }
+        else
+        {
+            JoinLobbyByCodeOptions joinOptions = new JoinLobbyByCodeOptions
+                {Player = new Player(id: uasId, data: playerData)};
+            CurrentLobby = await LobbyService.Instance.JoinLobbyByCodeAsync(lobbyCode, joinOptions);
+        }
+
+        var a = await RelayService.Instance.JoinAllocationAsync(CurrentLobby.Data[Constants.JoinKey].Value);
+
+        Transport.SetClientRelayData(a.RelayServer.IpV4, (ushort) a.RelayServer.Port, a.AllocationIdBytes, a.Key,
+            a.ConnectionData, a.HostConnectionData);
+
+        PeriodicallyRefreshLobby();
+
+        return CurrentLobby;
+    }
+
     /*
      //todo add quick join -> filter by game type
     public async Task<Lobby> QuickJoinLobbyAsync(LocalPlayer localUser, GameType limitToColor = LobbyColor.None)
@@ -214,7 +245,26 @@ public static class LobbyManager
         return m_CurrentLobby = await LobbyService.Instance.QuickJoinLobbyAsync(joinRequest);
     }*/
 
+    
+    public static async Task LeaveLobby()
+    {
+        heartbeatSource?.Cancel();
+        updateLobbySource?.Cancel();
 
+        if (CurrentLobby != null)
+            try
+            {
+                if (CurrentLobby.HostId == Authentication.PlayerId)
+                    await Lobbies.Instance.DeleteLobbyAsync(CurrentLobby.Id);
+                else await Lobbies.Instance.RemovePlayerAsync(CurrentLobby.Id, Authentication.PlayerId);
+                CurrentLobby = null;
+            }
+            catch (Exception e)
+            {
+                Debug.Log(e);
+            }
+    }
+    
     private static async void Heartbeat()
     {
         heartbeatSource = new CancellationTokenSource();
@@ -273,6 +323,17 @@ static async Task HeartBeatLoop()
     }
 
     #endregion
+}
+
+public class RelayJoinData
+{
+    public string IPv4Address { get; set; }
+    public ushort Port { get; set; }
+    public Guid AllocationID { get; set; }
+    public byte[] AllocationIDBytes { get; set; }
+    public byte[] ConnectionData { get; set; }
+    public object HostConnectionData { get; set; }
+    public byte[] Key { get; set; }
 }
 
 public struct LobbyData

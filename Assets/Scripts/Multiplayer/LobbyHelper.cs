@@ -10,6 +10,7 @@ using Unity.Services.Lobbies;
 using Unity.Services.Lobbies.Models;
 using Unity.Tutorials.Core.Editor;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using Debug = UnityEngine.Debug;
 
 public class LobbyHelper : NetworkBehaviour
@@ -22,7 +23,9 @@ public class LobbyHelper : NetworkBehaviour
     public NewLobbyUI createScreen;
     public InviteUI inviteScreen;
 
-    private LocalPlayer localUser;
+    private LocalPlayer localPlayer;
+
+    private readonly Dictionary<ulong, bool> _playersInLobby = new();
 
     #region Unity Methods
     
@@ -30,7 +33,7 @@ public class LobbyHelper : NetworkBehaviour
     {
         Instance = this;
         
-        localUser = new LocalPlayer("", 0, false, "LocalPlayer");
+        localPlayer = new LocalPlayer("", 0, false, "LocalPlayer");
     }
 
     private void Start()
@@ -40,21 +43,30 @@ public class LobbyHelper : NetworkBehaviour
         LobbyUI.LobbySelected += SelectLobby;
         NewLobbyUI.LobbyCreated += CreateLobby;
         InviteUI.JoinLobby += JoinLobby;
+
+        roomScreen.NextClicked += OnStart;
+
+        NetworkObject.DestroyWithScene = true;
     }
 
     public override void OnDestroy()
     {
         base.OnDestroy();
-
+        
         LobbyUI.LobbySelected -= SelectLobby;
         NewLobbyUI.LobbyCreated -= CreateLobby;
         InviteUI.JoinLobby -= JoinLobby;
+        
+        roomScreen.NextClicked -= OnStart;
         
         // We only care about this during Lobby
         if (NetworkManager.Singleton != null)
         {
             //NetworkManager.Singleton.OnClientDisconnectCallback -= OnClientDisconnectCallback;
         }
+        
+        //LobbyManager.LeaveLobby();
+        //if(NetworkManager.Singleton != null )NetworkManager.Singleton.Shutdown();
     }
 
     #endregion   
@@ -75,9 +87,9 @@ public class LobbyHelper : NetworkBehaviour
     
     public async Task<LocalPlayer> AwaitLocalUserInitialization()
     {
-        while (localUser == null)
+        while (localPlayer == null)
             await Task.Delay(100);
-        return localUser;
+        return localPlayer;
     }
     
     public void SetLocalUserName(string name)
@@ -92,7 +104,7 @@ public class LobbyHelper : NetworkBehaviour
             return;
         }
 
-        localUser.DisplayName.Value = name;
+        localPlayer.DisplayName.Value = name;
         PlayerPrefs.SetString(Constants.PlayerName, name);
         //SendLocalUserData();
     }
@@ -110,19 +122,20 @@ public class LobbyHelper : NetworkBehaviour
             playerName = "Player " + seed;
         }
 
-        localUser.ID.Value = localId;
-        localUser.DisplayName.Value = playerName;
+        localPlayer.ID.Value = localId;
+        localPlayer.DisplayName.Value = playerName;
     }
 
     private async void SelectLobby(Lobby lobby)
     {
         try
         {
-            lobby = await LobbyManager.JoinLobbyAsync(lobby.Id, "", localUser);
+            //lobby = await LobbyManager.JoinLobbyAsync(lobby.Id, "", localPlayer);
+            lobby = await LobbyManager.JoinLobbyWithAllocation(lobby.Id, "", localPlayer);
 
             //LobbyConverters.RemoteToLocal(lobby, m_LocalLobby);
             //await JoinLobby();
-            localUser.IsHost.ForceSet(false);
+            localPlayer.IsHost.ForceSet(false);
             //await BindLobby();
             
             Debug.Log("Joined Lobby " + lobby.Name);
@@ -143,11 +156,12 @@ public class LobbyHelper : NetworkBehaviour
     {
         try
         {
-            var lobby = await LobbyManager.JoinLobbyAsync("", lobbyCode, localUser);
+            //var lobby = await LobbyManager.JoinLobbyAsync("", lobbyCode, localPlayer);
+            var lobby = await LobbyManager.JoinLobbyWithAllocation("", lobbyCode, localPlayer);
 
             //LobbyConverters.RemoteToLocal(lobby, m_LocalLobby);
             //await JoinLobby();
-            localUser.IsHost.ForceSet(false);
+            localPlayer.IsHost.ForceSet(false);
             //await BindLobby();
             
             Debug.Log("Joined Lobby " + lobby.Name);
@@ -156,6 +170,8 @@ public class LobbyHelper : NetworkBehaviour
                 
             inviteScreen.gameObject.SetActive(false);
             roomScreen.gameObject.SetActive(true);
+
+            NetworkManager.Singleton.StartClient();
         }
         catch (Exception exception)
         {
@@ -171,8 +187,8 @@ public class LobbyHelper : NetworkBehaviour
         {
             try
             {
-                //var lobby = await LobbyManager.CreateLobbyWithAllocation(data, localUser);
-                var lobby = await LobbyManager.CreateLobbyAsync(data, localUser);
+                //var lobby = await LobbyManager.CreateLobbyAsync(data, localPlayer);
+                var lobby = await LobbyManager.CreateLobbyWithAllocation(data, localPlayer);
 
                 Debug.Log("Created Lobby " + lobby.Id);
                 
@@ -180,15 +196,110 @@ public class LobbyHelper : NetworkBehaviour
                 
                 createScreen.gameObject.SetActive(false);
                 roomScreen.gameObject.SetActive(true);
-
+                
                 // Starting the host immediately will keep the relay server alive
                 NetworkManager.Singleton.StartHost();
+                
+                localPlayer.IsHost.Value = true;
             }
             catch (Exception e)
             {
                 Debug.LogError(e);
                 Carcassonne.Debug.ShowError("Failed creating Lobby");
             }
+        }
+    }
+    
+    public override void OnNetworkSpawn()
+    {
+        if (IsServer)
+        {
+            NetworkManager.Singleton.OnClientConnectedCallback += OnClientConnectedCallback;
+            _playersInLobby.Add(NetworkManager.Singleton.LocalClientId, false);
+            //UpdateInterface();
+        }
+
+        // Client uses this in case host destroys the lobby
+        NetworkManager.Singleton.OnClientDisconnectCallback += OnClientDisconnectCallback;
+    }
+    
+    private void OnClientConnectedCallback(ulong playerId)
+    {
+        /*
+        if (!IsServer) return;
+
+        // Add locally
+        if (!_playersInLobby.ContainsKey(playerId)) _playersInLobby.Add(playerId, false);
+
+        PropagateToClients();*/
+
+        //UpdateInterface();
+    }
+    
+    private void OnClientDisconnectCallback(ulong playerId)
+    {
+        /*
+        if (IsServer)
+        {
+            // Handle locally
+            if (_playersInLobby.ContainsKey(playerId)) _playersInLobby.Remove(playerId);
+
+            // Propagate all clients
+            RemovePlayerClientRpc(playerId);
+
+            UpdateInterface();
+        }
+        else
+        {
+            // This happens when the host disconnects the lobby
+            _roomScreen.gameObject.SetActive(false);
+            _mainLobbyScreen.gameObject.SetActive(true);
+            OnLobbyLeft();
+        }*/
+    }
+    
+    [ServerRpc(RequireOwnership = false)]
+    private void SetReadyServerRpc(ulong playerId)
+    {
+        /*
+        _playersInLobby[playerId] = true;
+        PropagateToClients();*/
+        //UpdateInterface();
+    }
+    
+    private void PropagateToClients()
+    {
+        foreach (var player in _playersInLobby)
+        {
+            UpdatePlayerClientRpc(player.Key, player.Value);
+        }
+    }
+
+    [ClientRpc]
+    private void UpdatePlayerClientRpc(ulong clientId, bool isReady)
+    {
+        /*
+        if (IsServer) return;
+
+        if (!_playersInLobby.ContainsKey(clientId))
+        {
+            _playersInLobby.Add(clientId, isReady);
+        }
+        else
+        {
+            _playersInLobby[clientId] = isReady;
+        }
+        
+        //UpdateInterface();
+        
+        //SceneManager.LoadSceneAsync("GameplayScene");*/
+    }
+
+    private void OnStart()
+    {
+        if (IsServer)
+        {
+            NetworkManager.Singleton.SceneManager.LoadScene("GameplayScene", LoadSceneMode.Single);
         }
     }
 }

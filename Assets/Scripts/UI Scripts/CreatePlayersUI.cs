@@ -83,7 +83,7 @@ public class CreatePlayersUI : MonoBehaviour
             }
         }
         
-        GameManager.Current.StartGame(playerCount, names);
+        GameManager.Current.StartGameLocal(playerCount, names);
         
         Destroy(gameObject);
     }

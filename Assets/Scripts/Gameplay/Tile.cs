@@ -180,13 +180,13 @@ namespace Gameplay
         
             if(Neighbours.Keys.Count == 0)
             {
-                Debug.Log("No neighbours");
+                Debug.LogInGame("No neighbours");
                 return false;
             }
         
             if (Neighbours.ContainsKey(Side.Center))
             {
-                Debug.Log("Overlapping another tile");
+                Debug.LogInGame("Overlapping another tile");
                 return false;
             }
         
@@ -194,7 +194,7 @@ namespace Gameplay
             {
                 if(vertices[side].Type != Neighbours[side].vertices[Opposite(side)].Type)
                 {
-                    Debug.Log("Sides types do not match!");
+                    Debug.LogInGame("Sides types do not match!");
                     return false;
                 }
             }
@@ -204,6 +204,9 @@ namespace Gameplay
     
         public void Place()
         {
+            //find the neighbors - needed for online
+            FindNext();
+            
             foreach (Side side in Neighbours.Keys)
             {
                 //connect each neighbour to the current tile 
@@ -525,7 +528,7 @@ namespace Gameplay
         {
             foreach(Side s in vertices.Keys)
             {
-                Debug.Log(String.Format("side: {0} Type: {1} ID: {2}", s, vertices[s].Type, vertices[s].ID));
+                Debug.LogInGame(String.Format("side: {0} Type: {1} ID: {2}", s, vertices[s].Type, vertices[s].ID));
             }
         }
     }

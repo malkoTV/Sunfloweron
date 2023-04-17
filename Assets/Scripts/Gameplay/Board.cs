@@ -2,15 +2,18 @@
 using System.Collections.Generic;
 using System.Linq;
 using Managers;
+using Unity.Netcode;
 using UnityEngine;
 using Debug = Carcassonne.Debug;
 
 namespace Gameplay
 {
-    public class Board : MonoBehaviour
+    public class Board : NetworkBehaviour
     {
         #region Fields
 
+        public bool IsOnline = false;
+        
         private static float speed = 15.0f;
         
         //debug
@@ -19,14 +22,15 @@ namespace Gameplay
         //vertex indicator
         public VertexIndicator vertexIndicator;
         
+        public GameObject baseTilePrefab;
         public GameObject meeplePrefab;
         
-        public GameObject[] tileObjects;
+        public List<GameObject> tileObjects;
         
         public GameObject currentTileObject;
         private Tile currentTile;
         private GameObject currentMeepleObject;
-        private Meeple currentMeeple;        
+        private Meeple currentMeeple;
 
         #endregion
 
@@ -42,23 +46,118 @@ namespace Gameplay
 
         public void Initialize()
         {
-            var tileCollider = tileObjects[0].GetComponent<BoxCollider2D>();
+            var tileCollider = baseTilePrefab.GetComponent<BoxCollider2D>();
             GridSize = tileCollider.size;
         }
+
+        #region Multiplayer
+
+        //Network variables
+        private NetworkVariable<TileNetworkData> tileData;
+        private NetworkVariable<MeepleNetworkData> meepleData;
+        
+        public override void OnNetworkSpawn()
+        {
+            Debug.Log("Board Spawned. Ownership: " + IsOwner);
+        }
+
+        private void TransmitGameState()
+        {
+            if(currentTileObject == null) return;
+            
+            if (!currentTile.Placed)
+            {
+                var tileState = new TileNetworkData
+                {
+                    Position = currentTileObject.transform.position,
+                    //Rotation = currentTileObject.transform.rotation.eulerAngles
+                };
+                
+                //check if the player is currently the owner of the board
+                if (IsOwner)
+                {
+                    tileData.Value = tileState;
+                }
+                else
+                {
+                    TransmitTileState_ServerRpc(tileState);
+                }
+            }
+            
+            if(currentMeepleObject == null) return;
+
+            if (!currentMeeple.IsPlaced)
+            {
+                var meepleState = new MeepleNetworkData
+                {
+                    Position = currentMeepleObject.transform.position
+                };
+                
+                if (IsOwner)
+                {
+                    meepleData.Value = meepleState;
+                }
+                else
+                {
+                    TransmitMeepleState_ServerRpc(meepleState);
+                }
+            }
+        }
+
+        [ServerRpc]
+        private void TransmitTileState_ServerRpc(TileNetworkData state)
+        {
+            tileData.Value = state;
+        }
+
+        [ServerRpc]
+        private void TransmitMeepleState_ServerRpc(MeepleNetworkData state)
+        {
+            meepleData.Value = state;
+        }
+
+        private void ConsumeState()
+        {
+            //set the tile pos
+            if (currentTileObject != null)
+            {
+                currentTileObject.transform.position = tileData.Value.Position;
+            }
+
+            //set the meeple pos
+            if (currentMeepleObject != null)
+            {
+                currentMeepleObject.transform.position = meepleData.Value.Position;
+            }
+        }
+
+        #endregion
 
         #region Unity Methods
 
         private void Awake()
         {
+            //var permission = serverAuth ? NetworkVariableWritePermission.Server : NetworkVariableWritePermission.Owner;
+            var permission = NetworkVariableWritePermission.Owner;
+            
+            tileData = new NetworkVariable<TileNetworkData>(writePerm: permission);
+            meepleData = new NetworkVariable<MeepleNetworkData>(writePerm: permission);
+            
             Deck = new CardDeck();
             Deck.Shuffle();
         }
-
+        
         private void Start()
         {
+            tileObjects = new List<GameObject>();
+            
             //init 19 tile 
+            GameObject tilePrefab = Deck.GetTile(19);
+            Vector3 pos = Vector3.zero;
+            GameObject firstTileObj = Instantiate(tilePrefab, pos, Quaternion.identity, transform);
+            tileObjects.Add(firstTileObj);
         
-            Tile firstTile = tileObjects[0].GetComponent<Tile>();
+            Tile firstTile = firstTileObj.GetComponent<Tile>();
             firstTile.InitInstance(19);
 
             foreach (var vertex in firstTile.vertices.Values.Distinct().ToList())
@@ -90,6 +189,24 @@ namespace Gameplay
                 StepMove(currentMeepleObject, gridSize / 2f);
             }
         }*/
+
+            if(!IsOnline) return;
+            
+            if (IsOwner)
+            {
+                TransmitGameState();
+            }
+            else
+            {
+                ConsumeState();
+            }
+        }
+        
+        public override void OnDestroy() 
+        {
+            base.OnDestroy();
+            LobbyManager.LeaveLobby();
+            if(NetworkManager.Singleton != null )NetworkManager.Singleton.Shutdown();
         }
 
         #endregion
@@ -144,60 +261,190 @@ namespace Gameplay
     
         public void PullTile()
         {
-            GameObject tilePrefab = Deck.GetTile();   
-            //GameObject tilePrefab = cardDeck.GetTile(tileNum);
+            if (IsOnline)
+            {
+                RequestTile_ServerRpc();
+            }
+            else
+            {
+                GameObject tilePrefab = Deck.GetTileObj();   
+                //GameObject tilePrefab = cardDeck.GetTileObj(tileNum);
+                Vector3 pos = (Vector2) Camera.main.transform.position;
+            
+                //multiplayer part
+                currentTileObject = Instantiate(tilePrefab, pos, Quaternion.identity, transform);
+                tileObjects.Add(currentTileObject);
+                currentTile = currentTileObject.GetComponent<Tile>();
+        
+                int idx = Int32.Parse(tilePrefab.name);
+                currentTile.InitInstance(idx);
+        
+                GameManager.Current.MoveToNextState();
+            }
+        }
+
+        private void SpawnTile(int tileNum)
+        {
+            //GameObject tilePrefab = Deck.GetTileObj();   
+            GameObject tilePrefab = Deck.GetTile(tileNum);
             Vector3 pos = (Vector2) Camera.main.transform.position;
+            
+            //multiplayer part
             currentTileObject = Instantiate(tilePrefab, pos, Quaternion.identity, transform);
+            tileObjects.Add(currentTileObject);
             currentTile = currentTileObject.GetComponent<Tile>();
         
             int idx = Int32.Parse(tilePrefab.name);
             currentTile.InitInstance(idx);
-        
+        }
+
+        [ServerRpc]
+        private void RequestTile_ServerRpc()
+        {
+            Debug.Log("FireTile SERVER rpc");
+            int idx = Deck.GetTileIdx();
+            FireTile_ClientRpc(idx);
+            
             GameManager.Current.MoveToNextState();
         }
 
+        [ClientRpc]
+        private void FireTile_ClientRpc(int tileNum)
+        {
+            Debug.Log("FireTile CLIENT rpc");
+            SpawnTile(tileNum);
+        }
+
         public void RotateTile()
+        {
+            //todo possible improvement - passing the direction
+            
+            if (IsOnline)
+            {
+                RotateTile_ServerRpc();
+            }
+            else
+            {
+                currentTile.Rotate();
+            }
+        }
+        
+        [ServerRpc]
+        private void RotateTile_ServerRpc()
+        {
+            RotateTile_ClientRpc();
+        }
+
+        [ClientRpc]
+        private void RotateTile_ClientRpc()
         {
             currentTile.Rotate();
         }
 
         public void PlaceTile()
         {
+            //todo may need to prevent cheating - check on the server side
+            
             if (currentTile.CheckPlacement())
             {
-                //Debug.Log("Can be placed");
-                currentTile.Place();
-            
-                AudioManager.PlaySound("IsPlaced");
-            
-                Debug.Log($"{GameManager.Current.CurrentPlayer.Name} placed the tile");
-            
-                GameManager.Current.MoveToNextState();
+                if (IsOnline)
+                {
+                    PlaceTile_ServerRpc();
+                }
+                else
+                {
+                    currentTile.Place();
+                    AudioManager.PlaySound("IsPlaced");
+                    Debug.LogInGame($"{GameManager.Current.CurrentPlayer.Name} placed the tile");
+                    
+                    GameManager.Current.MoveToNextState();
+                }
             }
             else
             {
                 //show text - tile cannot be placed
                 //Print the reasons
                 AudioManager.PlaySound("Failed");
-                Debug.Log("Cannot be placed!");
+                Debug.LogInGame("Cannot be placed!");
             }
+        }
+        
+        [ServerRpc]
+        private void PlaceTile_ServerRpc()
+        {
+            PlaceTile_ClientRpc(GameManager.Current.CurrentPlayer.Name);
+            GameManager.Current.MoveToNextState();
+        }
+
+        [ClientRpc]
+        private void PlaceTile_ClientRpc(string playerName)
+        {
+            currentTile.Place();
+            AudioManager.PlaySound("IsPlaced");
+            Debug.LogInGame($"{playerName} placed the tile");
         }
 
         public void TossTile()
         {
+            //todo remove this method because it is not used -> Redraw tile instead
+            if (IsOnline)
+            {
+                TossTile_ServerRpc();
+            }
+            else
+            {
+                Destroy(currentTileObject);
+                currentTileObject = null;
+                Debug.LogInGame($"{GameManager.Current.CurrentPlayer.Name} tossed the tile");
+                GameManager.Current.MoveToNextState();
+            }
+        }
+                
+        [ServerRpc]
+        private void TossTile_ServerRpc()
+        {
+            TossTile_ClientRpc(GameManager.Current.CurrentPlayer.Name);
+            GameManager.Current.MoveToNextState();
+        }
+
+        [ClientRpc]
+        private void TossTile_ClientRpc(string playerName)
+        {
             Destroy(currentTileObject);
             currentTileObject = null;
-            Debug.Log($"{GameManager.Current.CurrentPlayer.Name} tossed the tile");
-            GameManager.Current.MoveToNextState();
+            Debug.LogInGame($"{playerName} tossed the tile");
         }
     
         public void RedrawTile()
         {
+            if (IsOnline)
+            {
+                RedrawTile_ServerRpc();
+            }
+            else
+            {
+                Destroy(currentTileObject);
+                Deck.ReturnTile(currentTile.Index);
+        
+                currentTileObject = Instantiate(Deck.GetTileObj(), transform);
+                currentTile = currentTileObject.GetComponent<Tile>();
+            }
+        }
+
+        [ServerRpc]
+        private void RedrawTile_ServerRpc()
+        {
+            int idx = Deck.GetTileIdx();
+            RedrawTile_ClientRpc(idx);
+        }
+
+        [ClientRpc]
+        private void RedrawTile_ClientRpc(int tileNum)
+        {
             Destroy(currentTileObject);
             Deck.ReturnTile(currentTile.Index);
-        
-            currentTileObject = Instantiate(Deck.GetTile(), transform);
-            currentTile = currentTileObject.GetComponent<Tile>();
+            
+            SpawnTile(tileNum);
         }
     
         #endregion
@@ -206,49 +453,169 @@ namespace Gameplay
 
         public void PullMeeple()
         {
+            if (IsOnline)
+            {
+                PullMeeple_ServerRpc();
+            }
+            else
+            {
+                currentMeepleObject = Instantiate(meeplePrefab, 
+                    currentTileObject.transform.position, Quaternion.identity, transform);
+                currentMeeple = currentMeepleObject.GetComponent<Meeple>();
+
+                currentMeeple.InitInstance(GameManager.Current.CurrentPlayer, currentTile);
+        
+                //currentMeeple.OnMoved();
+                currentMeeple.UpdateVertexInfo();
+        
+                GameManager.Current.MoveToNextState();
+            }
+        }
+
+        [ServerRpc]
+        private void PullMeeple_ServerRpc()
+        {
+            PullMeeple_ClientRpc(GameManager.Current.currentPayerIndex);
+            
+            GameManager.Current.MoveToNextState();
+        }
+
+        [ClientRpc]
+        private void PullMeeple_ClientRpc(int currentPlayerIdx)
+        {
+            Player currentPlayer = GameManager.Current.Players[currentPlayerIdx];
+            
             currentMeepleObject = Instantiate(meeplePrefab, 
                 currentTileObject.transform.position, Quaternion.identity, transform);
             currentMeeple = currentMeepleObject.GetComponent<Meeple>();
 
-            currentMeeple.InitInstance(GameManager.Current.CurrentPlayer, currentTile);
+            currentMeeple.InitInstance(currentPlayer, currentTile);
         
-            currentMeeple.OnMoved();
-        
-            GameManager.Current.MoveToNextState();
+            //currentMeeple.OnMoved();
+            currentMeeple.UpdateVertexInfo();
+        }
+
+        public void OnMeepleMoved()
+        {
+            if (IsOnline)
+            {
+                //notify other clients that the meeple moved (invoked only when dragging ended)
+                OnMeepleMoved_ServerRpc();
+            }
+        }
+
+        [ServerRpc]
+        public void OnMeepleMoved_ServerRpc()
+        {
+            OnMeepleMoved_ClientRpc();
+        }
+
+        [ClientRpc]
+        public void OnMeepleMoved_ClientRpc()
+        {
+            if (IsOwner) return;
+            
+            currentMeeple.UpdateVertexInfo();
         }
     
         public void PlaceMeeple()
         {
+            //todo may need to prevent cheating - check on the server side
+            
             if (currentMeeple.CheckPlacement())
             {
-                //Debug.Log("Can be placed");
-                currentMeeple.Place();
+                if (IsOnline)
+                {
+                    PlaceMeeple_ServerRpc();
+                }
+                else
+                {
+                    currentMeeple.Place();
             
-                vertexIndicator.Disable();
+                    vertexIndicator.Disable();
                 
-                AudioManager.PlaySound("IsPlaced");
-                Debug.Log($"{GameManager.Current.CurrentPlayer.Name} placed a seed on {currentMeeple.Vertex.Type}");
+                    AudioManager.PlaySound("IsPlaced");
+                    Debug.LogInGame($"{GameManager.Current.CurrentPlayer.Name} placed a seed on {currentMeeple.Vertex.Type}");
             
-                GameManager.Current.MoveToNextState();
+                    GameManager.Current.MoveToNextState();
+                }
+                
+                //Debug.LogInGame("Can be placed");
             }
             else
             {
                 AudioManager.PlaySound("Failed");
-                Debug.Log("Cannot be placed");
+                Debug.LogInGame("Cannot be placed");
             }
         }
 
+        [ServerRpc]
+        private void PlaceMeeple_ServerRpc()
+        {
+            PlaceMeeple_ClientRpc(GameManager.Current.CurrentPlayer.Name);
+            
+            GameManager.Current.MoveToNextState();
+        }
+
+        [ClientRpc]
+        private void PlaceMeeple_ClientRpc(string playerName)
+        {
+            vertexIndicator.Disable();
+            
+            currentMeeple.Place();
+            
+            AudioManager.PlaySound("IsPlaced");
+            Debug.LogInGame($"{playerName} placed a seed on {currentMeeple.Vertex.Type}");
+        }
+
         public void CancelMeeple()
+        {
+            if (IsOnline)
+            {
+                CancelMeeple_ServerRpc();
+            }
+            else
+            {
+                Destroy(currentMeepleObject);
+                currentMeeple = null;
+        
+                vertexIndicator.Disable();
+        
+                GameManager.Current.MoveToNextState();
+            }
+        }
+        
+        [ServerRpc]
+        private void CancelMeeple_ServerRpc()
+        {
+            CancelMeeple_ClientRpc();
+            GameManager.Current.MoveToNextState();
+        }
+
+        [ClientRpc]
+        private void CancelMeeple_ClientRpc()
         {
             Destroy(currentMeepleObject);
             currentMeeple = null;
         
             vertexIndicator.Disable();
-        
-            GameManager.Current.MoveToNextState();
         }
 
         public void SkipMeeple()
+        {
+            if (IsOnline)
+            {
+                SkipMeeple_ServerRpc();
+            }
+            else
+            {
+                GameManager.Current.MoveToNextState();
+                GameManager.Current.MoveToNextState();
+            }
+        }
+
+        [ServerRpc]
+        private void SkipMeeple_ServerRpc()
         {
             GameManager.Current.MoveToNextState();
             GameManager.Current.MoveToNextState();
@@ -258,7 +625,6 @@ namespace Gameplay
 
         #region Scoring
 
-        
         public void Score()
         {
             for (var i = 0; i < Graphs.Count; i++)
@@ -271,9 +637,9 @@ namespace Gameplay
                 graph.Score(false);
                 UnityEngine.Debug.Log("Graph " + graph.ID + " of Type " + 
                                       graph.Type.ToString() + " complete " + graph.IsComplete
-                                      + " vertice count " + graph.Vertices.Count);
+                                      + " vertex count " + graph.Vertices.Count);
             
-                Debug.Log($"{graph.Type} completed!");
+                Debug.LogInGame($"{graph.Type} completed!");
 
                 Graphs.RemoveAt(i);
 
@@ -305,7 +671,7 @@ namespace Gameplay
         {
             foreach(Graph graph in Graphs)
             {
-                Debug.Log("Graph " + graph.ID + " of Type " + 
+                Debug.LogInGame("Graph " + graph.ID + " of Type " + 
                           graph.Type.ToString() + " complete " + graph.IsComplete 
                           + " vertice count " + graph.Vertices.Count);
             }

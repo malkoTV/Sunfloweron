@@ -2,23 +2,34 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Gameplay;
 using Sirenix.OdinInspector;
+using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
+using Unity.Networking.Transport;
+using Unity.Services.Lobbies.Models;
+using Unity.Services.Relay;
+using Unity.Services.Relay.Models;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Debug = Carcassonne.Debug;
+using Player = Gameplay.Player;
 
 namespace Managers
 {
-    public class GameManager : SerializedMonoBehaviour
+    public class GameManager : NetworkBehaviour
     {
         #region Fields
     
         public static GameManager Current;
     
+        public GameObject boardPrefab;
         public Board board;
+        public NetworkObject boardNetworkObject;
         public Canvas canvas;
+        public VertexIndicator vertexIndicator;
     
         //players
         public const int MaxPlayers = 5;
@@ -28,7 +39,7 @@ namespace Managers
         [TableList] public List<Player> Players = new List<Player>();
         public List<PlayerUI> playerUIs;
 
-        private int currentPayerIndex = -1;
+        public int currentPayerIndex = -1;
     
         [SerializeField]
         private GameObject gameOverObj;
@@ -66,7 +77,14 @@ namespace Managers
         [Button("Finish game")]
         private void FinishGame()
         {
-            EndGame();
+            if (board.IsOnline)
+            {
+                EndGame_ServerRpc();
+            }
+            else
+            {
+                EndGame();
+            }
         }
   
         [OnInspectorInit]
@@ -81,7 +99,7 @@ namespace Managers
                 DefaultColors.Add(Color.black);
             }
         
-            //CreatePlayers();
+            //CreatePlayersLocal();
         }
 
         private void PlayersCountValueChanged()
@@ -114,45 +132,151 @@ namespace Managers
         private void Awake()
         {
             Current = this;
-        
-            board.Initialize();
-        
-            Tile.Initialize();
+
+            localPlayer = new LocalPlayer("", 0, false, "LocalPlayer");
+
             CardDeck.Initialize();
+
+            board = Instantiate(boardPrefab).GetComponent<Board>();
+            board.Initialize();
+            board.vertexIndicator = vertexIndicator;
+
+            Tile.Initialize();
+            
+            InitializeButtons();
+            DisableAllButtons();
         }
 
         private void Start()
         {
             AudioManager.PlayMusic("Main theme");
+        }
 
+        private void Update()
+        {
+            if (Input.GetKeyDown(KeyCode.E))
+            {
+                FinishGame();
+            }
+        }
+
+        #endregion
+        
+        #region Online Multiplayer
+
+        // This has an ID that's not necessarily the OwnerClientId,
+        // since all clients will see all spawned objects regardless of ownership.
+        private PlayerData localUserData;
+        
+        LocalPlayer localPlayer;
+        
+        [SerializeField]
+        private NetworkedDataStore dataStore = default;
+        
+        private int expectedPlayerCount; // Used by the host, but we can't call the RPC until the network connection completes.
+        private bool hasConnected = false;
+
+        private int timeout = 10;
+        
+        public Action onGameBeginning;
+        public Action onConnectionVerified;
+        public Action onGameEnd;
+
+        public override void OnNetworkSpawn() 
+        {
             if (LobbyManager.InLobby)
             {
                 try
                 {
                     Destroy(playersUI.gameObject);
-                    StartGame(LobbyManager.CurrentLobby.Players.Count,
-                        LobbyManager.CurrentLobby.Players.Select(
-                            l => l.Data["DisplayName"].Value).ToList());
+
+                    localUserData = new PlayerData("", NetworkManager.Singleton.LocalClientId);
+                    expectedPlayerCount = LobbyManager.CurrentLobby.Players.Count;
+
+                    boardNetworkObject = board.GetComponent<NetworkObject>();
+                    
+                    VerifyConnection_ServerRpc(localUserData.id);
                 }
                 catch (Exception exception)
                 {
-                    Debug.Log($"Error joining lobby : {exception} ");
+                    Debug.LogInGame($"Error joining lobby : {exception} ");
+                    
+                    //todo return to main scene
                 }
+            }
+        } 
+        
+        private void OnConnectionVerified()
+        {
+            
+        }
+        
+        private void OnGameBegin()
+        {
+            
+        }
+
+        private void OnGameEnd()
+        {
+            
+        }
+
+        /// <summary>
+        /// To verify the connection, invoke a server RPC call that then invokes a client RPC call. After this, the actual setup occurs.
+        /// </summary>
+        [ServerRpc(RequireOwnership = false)]
+        private void VerifyConnection_ServerRpc(ulong clientId)
+        {
+            VerifyConnection_ClientRpc(clientId);
+
+            // While we could start pooling symbol objects now, incoming clients would be flooded with the Spawn calls.
+            // This could lead to dropped packets such that the InGameRunner's Spawn call fails to occur, so we'll wait until all players join.
+            // (Besides, we will need to display instructions, which has downtime during which symbol objects can be spawned.)
+        }
+        
+        [ClientRpc]
+        private void VerifyConnection_ClientRpc(ulong clientId)
+        {
+            if (clientId == localUserData.id)
+            {
+                VerifyConnectionConfirm_ServerRpc(localUserData);
+            }
+        }
+
+        /// <summary>
+        /// Once the connection is confirmed, spawn a player cursor and check if all players have connected.
+        /// </summary>
+        [ServerRpc(RequireOwnership = false)]
+        private void VerifyConnectionConfirm_ServerRpc(PlayerData clientData)
+        {
+            dataStore.AddPlayer(clientData.id, clientData.name);
+            
+            // The game will begin at this point, or else there's a timeout for booting any unconnected players.
+            bool areAllPlayersConnected = NetworkManager.Singleton.ConnectedClients.Count 
+                                          >= expectedPlayerCount;
+            
+            VerifyConnectionConfirm_ClientRpc(clientData.id, areAllPlayersConnected);
+        }
+
+        [ClientRpc]
+        private void VerifyConnectionConfirm_ClientRpc(ulong clientId, bool canBeginGame)
+        {
+            if (clientId == localUserData.id)
+            {
+                onConnectionVerified?.Invoke();
+                hasConnected = true;
+            }
+
+            if (canBeginGame && hasConnected)
+            {
+                timeout = -1;
+                StartGameOnline();
             }
         }
 
         #endregion
 
-        #region Mathods
-    
-        public void StartGame(int playerCount, List<string> names)
-        {
-            playersCount = playerCount;
-            CreatePlayers(playersCount, names);
-        
-            GameOver = false;
-            StartCoroutine(Gameplay());
-        }
+        #region Methods
 
         public void MoveToNextState()
         {
@@ -166,13 +290,14 @@ namespace Managers
             }
         }
     
-        private void CreatePlayers(int playersCount, List<String> names)
+        private void CreatePlayersLocal(int playersCount, List<String> names)
         {
             Players.Clear();
         
             for (int i = 0; i < playersCount; i++)
             {
-                Players.Add(new Player(names[i], DefaultColors[i], playerUIs[i]));
+                Player player = new Player(names[i], DefaultColors[i], playerUIs[i]);
+                Players.Add(player);
                 playerUIs[i].gameObject.SetActive(true);
             }
 
@@ -181,10 +306,45 @@ namespace Managers
                 playerUIs[i].gameObject.SetActive(false);
             }
         }
-
-        private IEnumerator Gameplay()
+        
+        public void BindPlayersOnline()
         {
-            OnGameStart();
+            for (int i = 0; i < Players.Count; i++)
+            {
+                Players[i].ID = NetworkManager.Singleton.ConnectedClientsIds[i];
+            }
+        }
+
+        public void StartGameLocal(int playerCount, List<string> names)
+        {
+            playersCount = playerCount;
+            CreatePlayersLocal(playersCount, names);
+        
+            GameOver = false;
+            StartCoroutine(LocalGameplay());
+        }
+
+        public void StartGameOnline()
+        {
+            playersCount = LobbyManager.CurrentLobby.Players.Count;
+            CreatePlayersLocal(playersCount, LobbyManager.CurrentLobby.Players.Select(
+                l => l.Data["DisplayName"].Value).ToList());
+            
+            //notify board
+            board.IsOnline = true;
+            GameOver = false;
+            
+            if (IsServer)
+            {
+                Debug.Log("Begin game fires on SERVER ClientID" + OwnerClientId);
+                BindPlayersOnline();
+                StartCoroutine(OnlineGameplay());
+            }
+        }
+        
+        private IEnumerator LocalGameplay()
+        {
+            StartGame();
         
             while (!board.Deck.IsEmpty && !GameOver)
             {
@@ -205,7 +365,7 @@ namespace Managers
                 }
                 else
                 {
-                    TilePlaced();
+                    TilePlaced(CurrentPlayer.Color);
                 }
             
                 //3.1 Wait for a meeple
@@ -237,44 +397,91 @@ namespace Managers
 
             EndGame();
         }
-
-        private void OnGameStart()
-        {
-            pullTileButton.gameObject.SetActive(true);
-            rotateTileButton.gameObject.SetActive(false);
-            placeTileButton.gameObject.SetActive(false);
-            redrawButton.gameObject.SetActive(false);
         
-            pullMeepleButton.gameObject.SetActive(false);
-            placeMeeple.gameObject.SetActive(false);
-            cancelMeeple.gameObject.SetActive(false);
-            skipMeeple.gameObject.SetActive(false);
+        private IEnumerator OnlineGameplay()
+        {
+            Debug.Log("Starting Gameplay Online");
+            
+            StartGame();
+        
+            while (!board.Deck.IsEmpty && !GameOver)
+            {
+                //1. Start new turn
+                NewTurn_ServerRpc();
+            
+                //2.1 Wait for a tile
+                yield return new WaitUntil((() => TurnState.Equals(TurnState.WaitingForTile)));
+                
+                OnTilePlacement_ServerRpc();
+            
+                //2.2 Wait for the tile placement
+                yield return new WaitUntil((() => TurnState.Equals(TurnState.TilePlaced)));
 
+                //checking for the tile in case the player skipped the meeple
+                if (!CurrentPlayer.HasMeeples || board.currentTileObject == null)
+                {
+                    TurnState = TurnState.MeeplePlaced;
+                }
+                else
+                {
+                    OnTilePlaced_ServerRpc();
+                }
+            
+                //3.1 Wait for a meeple
+                yield return new WaitUntil((() => TurnState.Equals(TurnState.WaitingForMeeple) ||
+                                                  TurnState.Equals(TurnState.MeeplePlaced) ));
+            
+                if (TurnState == TurnState.WaitingForMeeple)
+                {
+                    OnMeeplePlacement_ServerRpc();
+                
+                    //3.2 Wait for the meeple placement
+                    yield return new WaitUntil((() => TurnState.Equals(TurnState.MeeplePlaced)));
+                
+                    OnMeeplePlaced_ServerRpc();
+                }
+                else
+                {
+                    OnMeepleSkipped_ServerRpc();
+                }
+            
+                EndTurn_ServerRpc();
+            
+                //4. Score
+                Score_ServerRpc();
+
+                MoveToNextState();
+            }
+
+            EndGame_ServerRpc();
+        }
+
+        private void StartGame()
+        {
             TurnState = TurnState.Over;
             CurrentPlayer = Players.First();
         }
-    
-        private void StartNewTurn()
+
+        private int CurrentPlayerIdx()
         {
-            if (TurnState != TurnState.Over) return;
-        
-            CurrentPlayer = GetNextPlayer();
-            CurrentPlayer.PlayerUI.Select();
-
-            pullTileButton.gameObject.SetActive(true);
-
-            /*
-        rotateTileButton.interactable = false;
-        placeTileButton.interactable = false;
-        redrawButton.interactable = false;
-        pullMeepleButton.interactable = false;
-        placeTileButton.interactable = false;
-        cancelMeeple.interactable = false;
-        skipMeeple.interactable = false;*/
-        
-            MoveToNextState();
+            return Players.IndexOf(CurrentPlayer);
         }
-    
+        
+        private ClientRpcParams CurrentPlayerRpcParams()
+        {
+            var clientId = CurrentPlayer.ID;
+            
+            ClientRpcParams clientRpcParams = new ClientRpcParams
+            {
+                Send = new ClientRpcSendParams
+                {
+                    TargetClientIds = new ulong[]{clientId}
+                }
+            };
+
+            return clientRpcParams;
+        }
+        
         private Player GetNextPlayer()
         {
             currentPayerIndex++;
@@ -285,6 +492,136 @@ namespace Managers
             return nextPlayer;
         }
     
+        private void StartNewTurn()
+        {
+            if (TurnState != TurnState.Over) return;
+        
+            CurrentPlayer = GetNextPlayer();
+            CurrentPlayer.PlayerUI.Select();
+
+            pullTileButton.gameObject.SetActive(true);
+        
+            MoveToNextState();
+        }
+
+        [ServerRpc(RequireOwnership = true)]
+        private void NewTurn_ServerRpc()
+        {
+            if (TurnState != TurnState.Over) return;
+            CurrentPlayer = GetNextPlayer();
+            
+            var clientId = CurrentPlayer.ID;
+            Debug.Log("Changing board ownership. ClientID " + clientId);
+            boardNetworkObject.ChangeOwnership(clientId);
+            
+            OnNewTurn_ClientRpc(CurrentPlayerIdx());
+            //set the buttons visible on the right client
+            NewTurn_ClientRpc(CurrentPlayerRpcParams());
+
+            MoveToNextState();
+        }
+
+        //method invoked on all clients
+        [ClientRpc]
+        private void OnNewTurn_ClientRpc(int currentPlayerIdx)
+        {
+            //todo player index collision (?) - what if players joined almost at the same time - should be ok 
+            Players[currentPlayerIdx].PlayerUI.Select();
+        }
+
+        //method invoked on the client of the current player
+        [ClientRpc]
+        private void NewTurn_ClientRpc(ClientRpcParams clientRpcParams = default)
+        {
+            pullTileButton.gameObject.SetActive(true);
+        }
+
+        [ServerRpc(RequireOwnership = true)]
+        private void OnTilePlacement_ServerRpc()
+        {
+            OnTilePlacement_ClientRpc(CurrentPlayerRpcParams());
+        }
+
+        [ClientRpc]
+        private void OnTilePlacement_ClientRpc(ClientRpcParams clientRpcParams = default)
+        {
+            TilePlacement();
+        }
+        
+        [ServerRpc(RequireOwnership = true)]
+        private void OnTilePlaced_ServerRpc()
+        {
+            OnTilePlaced_ClientRpc(CurrentPlayer.Color, CurrentPlayerRpcParams());
+        }
+
+        [ClientRpc]
+        private void OnTilePlaced_ClientRpc(Color meepleColor, ClientRpcParams clientRpcParams = default)
+        {
+            TilePlaced(meepleColor);
+        }
+        
+        [ServerRpc(RequireOwnership = true)]
+        private void OnMeepleSkipped_ServerRpc()
+        {
+            OnMeepleSkipped_ClientRpc(CurrentPlayerRpcParams());
+        }
+
+        [ClientRpc]
+        private void OnMeepleSkipped_ClientRpc(ClientRpcParams clientRpcParams = default)
+        {
+            MeepleSkipped();
+        }
+        
+        [ServerRpc(RequireOwnership = true)]
+        private void OnMeeplePlacement_ServerRpc()
+        {
+            OnMeeplePlacement_ClientRpc(CurrentPlayerRpcParams());
+        }
+
+        [ClientRpc]
+        private void OnMeeplePlacement_ClientRpc(ClientRpcParams clientRpcParams = default)
+        {
+            MeeplePlacement();
+        }
+
+        [ServerRpc(RequireOwnership = true)]
+        private void OnMeeplePlaced_ServerRpc()
+        {
+            OnMeeplePlaced_ClientRpc(CurrentPlayerRpcParams());
+        }
+
+        [ClientRpc]
+        private void OnMeeplePlaced_ClientRpc(ClientRpcParams clientRpcParams = default)
+        {
+            MeeplePlaced();
+        }
+
+        [ServerRpc]
+        private void EndTurn_ServerRpc()
+        {
+            EndTurnClientRpc(CurrentPlayerIdx());
+        }
+
+        [ClientRpc]
+        private void EndTurnClientRpc(int currentPlayerIdx)
+        {
+            board.Deselect();
+            Players[currentPlayerIdx].PlayerUI.Deselect();
+        }
+        
+        [ServerRpc]
+        private void Score_ServerRpc()
+        {
+            //todo think of another way so it can be server auth
+            Score_ClientRpc();
+        }
+        
+        [ClientRpc]
+        private void Score_ClientRpc()
+        {
+            board.Score();
+        }
+        
         private void EndGame()
         {
             GameOver = true;
@@ -297,19 +634,58 @@ namespace Managers
 
             Players = Players.OrderByDescending(x => x.Score).ToList();
         
-            Debug.Log("Game over!", false);
+            Debug.LogInGame("Game over!", false);
 
             for (int i = 0; i < Players.Count; i++)
             {
-                Debug.Log(Players[i].Name + " - " + Players[i].Score, false);
+                Debug.LogInGame(Players[i].Name + " - " + Players[i].Score, false);
             }
 
             AudioManager.PlaySound("Winning");
-        }    
+        }
+
+        [ServerRpc]
+        private void EndGame_ServerRpc()
+        {
+            //todo implement server auth 
+            EndGame_ClientRpc();
+        }
+
+        [ClientRpc]
+        private void EndGame_ClientRpc()
+        {
+            EndGame();
+        }
 
         #endregion
 
-        #region Buttons OnClick
+        #region Buttons
+
+        private void DisableAllButtons()
+        {
+            pullTileButton.gameObject.SetActive(false);
+            rotateTileButton.gameObject.SetActive(false);
+            placeTileButton.gameObject.SetActive(false);
+            redrawButton.gameObject.SetActive(false);
+        
+            pullMeepleButton.gameObject.SetActive(false);
+            placeMeeple.gameObject.SetActive(false);
+            cancelMeeple.gameObject.SetActive(false);
+            skipMeeple.gameObject.SetActive(false);
+        }
+
+        private void InitializeButtons()
+        {
+            pullTileButton.onClick.AddListener(delegate { board.PullTile(); });
+            rotateTileButton.onClick.AddListener(delegate { board.RotateTile(); });
+            placeTileButton.onClick.AddListener(delegate { board.PlaceTile(); });
+            redrawButton.onClick.AddListener(delegate { board.RedrawTile(); });
+
+            pullMeepleButton.onClick.AddListener(delegate { board.PullMeeple(); });
+            placeMeeple.onClick.AddListener(delegate { board.PlaceMeeple(); });
+            cancelMeeple.onClick.AddListener(delegate { board.CancelMeeple(); });
+            skipMeeple.onClick.AddListener(delegate { board.SkipMeeple(); });
+        }
     
         private void TilePlacement()
         {
@@ -326,7 +702,7 @@ namespace Managers
         skipMeeple.interactable = false;*/
         }
 
-        private void TilePlaced()
+        private void TilePlaced(Color meepleColor)
         {
             //pullTileButton.interactable = false;
         
@@ -335,7 +711,7 @@ namespace Managers
             redrawButton.gameObject.SetActive(false);
         
             pullMeepleButton.gameObject.SetActive(true);
-            pullMeepleImage.color = CurrentPlayer.Color;
+            pullMeepleImage.color = meepleColor;
         
             /*
         placeTileButton.interactable = false;

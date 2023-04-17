@@ -49,9 +49,16 @@ namespace Gameplay
 
         public void OnMoved()
         {
-            Vertex = DetectVertex();
+            GameManager.Current.board.OnMeepleMoved();
+            
+            UpdateVertexInfo();
+        }
 
-            GameManager.Current.board.vertexIndicator.UpdateVertexText(Vertex != null ? Vertex.Type.ToString() : "");
+        public void UpdateVertexInfo()
+        {
+            Vertex = DetectVertex();
+            GameManager.Current.board.vertexIndicator.UpdateVertexText(
+                Vertex != null ? Vertex.Type.ToString() : "");
         }
     
         public bool CheckPlacement()
@@ -61,14 +68,14 @@ namespace Gameplay
 
             if (Vertex == null)
             {
-                Debug.Log("Placement point is not valid");
+                Debug.LogInGame("Placement point is not valid");
                 return false;
             }
         
             //check if the graph on it is not taken
             if (Vertex.Graph.IsTaken)
             {
-                Debug.Log("This territory is already taken");
+                Debug.LogInGame("This territory is already taken");
                 return false;
             }
         
@@ -77,8 +84,11 @@ namespace Gameplay
 
         public void Place()
         {
+            //get the right vertex - needed for online
+            Vertex = DetectVertex();
+            
             Player.TakeMeeple();
-            Vertex?.AddMeeple(this);
+            Vertex.AddMeeple(this);
         
             Destroy(objectDrag);
         
@@ -90,6 +100,7 @@ namespace Gameplay
             Player.ReturnMeeple();
             Destroy(gameObject);
         }
+        
         public void Deselect()
         {
             if (outline != null)

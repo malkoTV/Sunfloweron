@@ -5,6 +5,10 @@ namespace Gameplay
 {
     public class Player
     {
+        private static ulong idGen = 100;
+        
+        public ulong ID;
+        
         #region Fields
 
         public readonly PlayerUI PlayerUI;
@@ -13,6 +17,9 @@ namespace Gameplay
 
         public Player(string name, Color color, PlayerUI playerUI)
         {
+            ID = idGen;
+            idGen++;
+            
             MeeplesLeft = 8;
             Name = name;
             Color = color;

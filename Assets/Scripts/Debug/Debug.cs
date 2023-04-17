@@ -34,11 +34,16 @@ namespace Carcassonne
 
         public GameObject textObjectPrefab;
         
-        public static void Log(object toLog, bool fadeOut = true)
+        public static void LogInGame(object toLog, bool fadeOut = true)
         {
             UnityEngine.Debug.Log(toLog);
 
             current?.LogNotStatic(toLog, fadeOut);
+        }        
+
+        public static void Log(object toLog)
+        {
+            UnityEngine.Debug.Log(toLog);
         }
 
         public static void ShowError(object toLog)

@@ -92,13 +92,21 @@ namespace Gameplay
             } 
         }
 
-        public GameObject GetTile()
+        public GameObject GetTileObj()
         {
             int i = Random.Range(0, fullDeck.Count);
             int tileNum = fullDeck.ElementAt(i);
             fullDeck.RemoveAt(i);
 
             return TilePrefabs[tileNum];
+        }
+
+        public int GetTileIdx()
+        {
+            int i = Random.Range(0, fullDeck.Count);
+            int tileNum = fullDeck.ElementAt(i);
+
+            return tileNum;
         }
     
         public GameObject GetTile(int tileNum)
