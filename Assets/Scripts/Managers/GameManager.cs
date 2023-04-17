@@ -8,6 +8,7 @@ using Sirenix.OdinInspector;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using Unity.Networking.Transport;
+using Unity.Services.Leaderboards;
 using Unity.Services.Lobbies.Models;
 using Unity.Services.Relay;
 using Unity.Services.Relay.Models;
@@ -307,12 +308,26 @@ namespace Managers
             }
         }
         
-        public void BindPlayersOnline()
+        public void BindPlayersOnline(ulong[] ids)
         {
             for (int i = 0; i < Players.Count; i++)
             {
-                Players[i].ID = NetworkManager.Singleton.ConnectedClientsIds[i];
+                Players[i].ID = ids[i];
             }
+            
+            Debug.Log("Binding players");
+        }
+        
+        [ServerRpc]
+        private void BindPlayers_ServerRpc()
+        {
+            BindPlayers_ClientRpc(NetworkManager.Singleton.ConnectedClientsIds.ToArray());
+        }
+
+        [ClientRpc]
+        private void BindPlayers_ClientRpc(ulong[] ids)
+        {
+            BindPlayersOnline(ids);
         }
 
         public void StartGameLocal(int playerCount, List<string> names)
@@ -336,8 +351,8 @@ namespace Managers
             
             if (IsServer)
             {
+                BindPlayers_ServerRpc();
                 Debug.Log("Begin game fires on SERVER ClientID" + OwnerClientId);
-                BindPlayersOnline();
                 StartCoroutine(OnlineGameplay());
             }
         }
@@ -621,6 +636,13 @@ namespace Managers
         {
             board.Score();
         }
+
+        private void SendScores(int score, bool won = false)
+        {
+            int gameWon = won ? 1 : 0;
+            LeaderboardsService.Instance.AddPlayerScoreAsync("TotalGamesWon", gameWon);
+            LeaderboardsService.Instance.AddPlayerScoreAsync("TotalScore", score);
+        }
         
         private void EndGame()
         {
@@ -655,6 +677,22 @@ namespace Managers
         private void EndGame_ClientRpc()
         {
             EndGame();
+
+            try
+            {
+                Player localPlayer = Players.Find(x =>
+                    x.ID == NetworkManager.Singleton.LocalClientId);
+
+                bool won = (localPlayer == Players.First());
+            
+                Debug.Log("Sending scores from ID=" + NetworkManager.Singleton.LocalClientId);
+                SendScores(localPlayer.Score, won);
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+                //throw;
+            }
         }
 
         #endregion
