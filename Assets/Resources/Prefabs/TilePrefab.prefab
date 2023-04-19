@@ -146,6 +146,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7921665619248670355}
   - component: {fileID: 6100646830717321661}
+  - component: {fileID: -2129714580053090136}
   - component: {fileID: 7936258732725742445}
   - component: {fileID: -253602880193569305}
   - component: {fileID: 5367467488479197685}
@@ -225,6 +226,22 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!58 &-2129714580053090136
+CircleCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4679683667639226905}
+  m_Enabled: 1
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_UsedByComposite: 0
+  m_Offset: {x: 0, y: 0}
+  serializedVersion: 2
+  m_Radius: 2
 --- !u!61 &7936258732725742445
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -302,40 +319,17 @@ MonoBehaviour:
   vertices:
     keys: 0000000003000000010000000200000005000000070000000400000006000000
     values:
-    - tile: {fileID: 0}
-      tempId: 0
-      type: 0
-      maxEdgeCount: 1
-    - tile: {fileID: 0}
-      tempId: 0
-      type: 0
-      maxEdgeCount: 1
-    - tile: {fileID: 0}
-      tempId: 0
-      type: 0
-      maxEdgeCount: 1
-    - tile: {fileID: 0}
-      tempId: 0
-      type: 0
-      maxEdgeCount: 1
-    - tile: {fileID: 0}
-      tempId: 0
-      type: 0
-      maxEdgeCount: 1
-    - tile: {fileID: 0}
-      tempId: 0
-      type: 0
-      maxEdgeCount: 1
-    - tile: {fileID: 0}
-      tempId: 0
-      type: 0
-      maxEdgeCount: 1
-    - tile: {fileID: 0}
-      tempId: 0
-      type: 0
-      maxEdgeCount: 1
-  tileCollider: {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+  tileCollider: {fileID: 7936258732725742445}
   outline: {fileID: 498633977869443661}
+  objectDrag: {fileID: 5367467488479197685}
 --- !u!114 &5367467488479197685
 MonoBehaviour:
   m_ObjectHideFlags: 0

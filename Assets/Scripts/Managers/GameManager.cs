@@ -15,6 +15,7 @@ using Unity.Services.Relay;
 using Unity.Services.Relay.Models;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 using Debug = Carcassonne.Debug;
 using Player = Gameplay.Player;
@@ -32,7 +33,7 @@ namespace Managers
         public NetworkObject boardNetworkObject;
         public Canvas canvas;
         public CreatePlayersUI createPlayersUI;
-        public VertexIndicator vertexIndicator;
+        [FormerlySerializedAs("vertexIndicator")] public VertexTypeIndicator vertexTypeIndicator;
 
         public static SaveData CurrentSave;
         public static bool newGame;
@@ -147,9 +148,7 @@ namespace Managers
 
             board = Instantiate(boardPrefab).GetComponent<Board>();
             board.Initialize();
-            board.vertexIndicator = vertexIndicator;
-
-            Tile.Initialize();
+            board.vertexTypeIndicator = vertexTypeIndicator;
             
             InitializeButtons();
             DisableAllButtons();
@@ -426,6 +425,7 @@ namespace Managers
                 else
                 {
                     TilePlaced(CurrentPlayer.Color);
+                    board.currentTile.ShowAvailableVertices();
                 }
 
                 //3.1 Wait for a meeple
@@ -440,7 +440,10 @@ namespace Managers
                     yield return new WaitUntil((() => TurnState.Equals(TurnState.MeeplePlaced)));
                 
                     MeeplePlaced();
-                    CurrentSave.AddMeeple(board.currentMeeple);
+                    if (board.currentMeeple != null)
+                    {
+                        CurrentSave.AddMeeple(board.currentMeeple);
+                    }
                 }
                 else
                 {
@@ -555,8 +558,15 @@ namespace Managers
         
         private Player GetPrevPlayer()
         {
-            currentPayerIndex--;
-            currentPayerIndex %= playersCount;
+            if (currentPayerIndex == 0)
+            {
+                currentPayerIndex = Players.Count - 1;
+            }
+            else
+            {
+                currentPayerIndex--;
+                currentPayerIndex %= playersCount;
+            }
         
             var nextPlayer = Players[currentPayerIndex];
 
@@ -634,6 +644,7 @@ namespace Managers
         private void OnTilePlaced_ClientRpc(Color meepleColor, ClientRpcParams clientRpcParams = default)
         {
             TilePlaced(meepleColor);
+            board.currentTile.ShowAvailableVertices();
         }
         
         [ServerRpc(RequireOwnership = true)]

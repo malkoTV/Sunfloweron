@@ -8,16 +8,16 @@ using Debug = Carcassonne.Debug;
 
 namespace Gameplay
 {
-    [Serializable]
-    public class Vertex
+    public class Vertex : MonoBehaviour
     {
         #region Fields
     
         public Graph Graph;
         [HideInInspector] 
         public Tile tile;
+        public SpriteRenderer sr;
     
-        public int tempId;
+        //public int tempId;
         [SerializeField][ValueDropdown("ValuesFunction")]
         protected AreaType type;
         [Range(1, 5)] [SerializeField][FormerlySerializedAs("edgeCount")]
@@ -28,19 +28,6 @@ namespace Gameplay
         private HashSet<Vertex> edges = new HashSet<Vertex>();
 
         private Meeple meeple;
-
-        #endregion
-
-        #region Constructors
-   
-        public Vertex() { }
-
-        public Vertex(Vertex other)
-        {
-            ID = idGen++;
-            Type = other.Type;
-            MaxEdgeCount = other.MaxEdgeCount;
-        }
 
         #endregion
 
@@ -66,6 +53,15 @@ namespace Gameplay
 
         #endregion
 
+        #region Unity Methods
+
+        private void Awake()
+        {
+            ID = idGen++;
+        }
+
+        #endregion
+        
         #region Methods
     
         public virtual void InitInstance(Tile tile)

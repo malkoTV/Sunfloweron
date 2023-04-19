@@ -6,6 +6,7 @@ using UnityEngine.EventSystems;
 
 public class ObjectDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerDownHandler
 {
+    private bool snapToGrid;
     private Vector3 gridSize;
     private Action endDrag;
     
@@ -19,17 +20,27 @@ public class ObjectDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDr
     public void Initialize(Vector3 gridSize)
     {
         this.gridSize = gridSize;
+        snapToGrid = true;
     }
 
     public void Initialize(Vector3 gridSize, Action onEndDrag)
     {
         this.gridSize = gridSize;
         endDrag = onEndDrag;
+        snapToGrid = true;
+    }
+
+    public void Initialize(Action onEndDrag)
+    {
+        endDrag = onEndDrag;
     }
 
     private void Start()
     {
-        SnapToGrid();
+        if (snapToGrid)
+        {
+            SnapToGrid();
+        }
     }
 
     public void OnPointerDown(PointerEventData eventData)
@@ -59,9 +70,12 @@ public class ObjectDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDr
         transform.position = pos;
     }
 
-    public void OnEndDrag(PointerEventData eventData)
+    public virtual void OnEndDrag(PointerEventData eventData)
     {
-        SnapToGrid();
+        if (snapToGrid)
+        {
+            SnapToGrid();
+        }
 
         endDrag?.Invoke();
 

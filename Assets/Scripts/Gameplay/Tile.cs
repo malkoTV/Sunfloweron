@@ -12,7 +12,6 @@ namespace Gameplay
     {
         #region Fields
 
-        public static readonly Dictionary<Side, Vector2> Positions = new Dictionary<Side, Vector2>();
         public static readonly double Difference = 0.05;
         private static Vector3 colliderSize;
     
@@ -38,6 +37,8 @@ namespace Gameplay
             private set => shield = value;
         }
 
+        public HashSet<Vertex> Vertices => vertices.Values.ToHashSet();
+
         #endregion
 
         public enum Side
@@ -55,6 +56,7 @@ namespace Gameplay
 
         #region Unity Methods
 
+        /*
         [OnInspectorGUI]
         private void OnGUI()
         {
@@ -65,24 +67,22 @@ namespace Gameplay
                     vertices.Add(side, new Vertex());
                 }
             }
-        }
+        }*/
     
         void Awake()
         {
             tileCollider = GetComponent<BoxCollider2D>();
             colliderSize = tileCollider.size;
-
-            objectDrag = GetComponent<ObjectDrag>();
-            if (objectDrag != null)
-            {
-                objectDrag.Initialize(GameManager.Current.board.GridSize);
-            }
-
-            //outline.GetComponent<SpriteRenderer>().sortingOrder = 3;
         }
 
         void Start()
         {
+            objectDrag = GetComponent<ObjectDrag>();
+            objectDrag.Initialize(GameManager.Current.board.GridSize);
+
+            //outline.GetComponent<SpriteRenderer>().sortingOrder = 3;
+            HideVertices();
+            
             foreach (var key in vertices.Keys)
             {
                 if (!vertices[key].Initialized)
@@ -94,31 +94,11 @@ namespace Gameplay
 
         #endregion
     
-        public static void Initialize()
-        {
-            float magnitude = GameManager.Current.board.GridSize.x / 2f;
-        
-            Positions.Clear();
-        
-            Positions.Add(Side.Top, Vector2.up * magnitude);
-            Positions.Add(Side.Bottom, Vector2.down * magnitude);
-            Positions.Add(Side.Right, Vector2.right * magnitude);
-            Positions.Add(Side.Left, Vector2.left * magnitude);
-        
-            Positions.Add(Side.TopLeft, (Vector2.up + Vector2.left) * magnitude);
-            Positions.Add(Side.TopRight, (Vector2.up + Vector2.right) * magnitude);
-            Positions.Add(Side.BottomLeft, (Vector2.down + Vector2.left) * magnitude);
-            Positions.Add(Side.BottomRight, (Vector2.down + Vector2.right) * magnitude);
-        
-            Positions.Add(Side.Center, Vector2.zero);
-        }
-    
-
         public void InitInstance(int i)
         {
             Index = i;
-        
-            GenerateIds();
+            
+            //GenerateIds();
         
             foreach (var key in vertices.Keys)
             {
@@ -250,6 +230,39 @@ namespace Gameplay
             Placed = true;
         }
 
+        public void ShowVertices()
+        {
+            foreach (var vert in Vertices)
+            {
+                vert.gameObject.SetActive(true);
+            }
+        }
+
+        public void ShowAvailableVertices()
+        {
+            foreach (var vertex in Vertices)
+            {
+                vertex.gameObject.SetActive(true);
+                
+                if (vertex.Graph.IsTaken)
+                {
+                    vertex.sr.color = Color.red;
+                }
+                else
+                {
+                    vertex.sr.color = Color.green;
+                }
+            }
+        }
+
+        public void HideVertices()
+        {
+            foreach (var vert in Vertices)
+            {
+                vert.gameObject.SetActive(false);
+            }
+        }
+
         public void Deselect()
         {
             try
@@ -260,49 +273,8 @@ namespace Gameplay
             {
                 Console.WriteLine(e);
             }
-        }
-    
-    
-        private void GenerateIds()
-        {
-            Dictionary<int, Vertex> unique = new Dictionary<int, Vertex>();
-            Dictionary<Vertex, List<Side>> reversed = new Dictionary<Vertex, List<Side>>();
 
-            foreach (var side in vertices.Keys.ToList())
-            {
-                int id = vertices[side].tempId;
-            
-                if (unique.Keys.Contains(id))
-                {
-                    reversed[unique[id]].Add(side);
-                }
-                else
-                {
-                    unique.Add(id, vertices[side]);
-                
-                    reversed.Add(vertices[side], new List<Side>());
-                    reversed[vertices[side]].Add(side);
-                }
-            }
-        
-            vertices.Clear();
-
-            foreach (var key in reversed.Keys)
-            {
-                Vertex vertex = new Vertex(key);
-                for (int i = 0; i < reversed[key].Count; i++)
-                {
-                    vertices.Add(reversed[key][i], vertex);
-                }
-            }
-
-            if (vertices.ContainsKey(Side.Center))
-            {
-                if (vertices[Side.Center].Type == AreaType.Yard)
-                {
-                    vertices[Side.Center] = new Monastery();
-                }
-            }
+            HideVertices();
         }
 
         private List<Collider2D> GetSurroundings()
@@ -391,7 +363,6 @@ namespace Gameplay
                 }
             }
         }
-    
     
         #region Sides Utils
     

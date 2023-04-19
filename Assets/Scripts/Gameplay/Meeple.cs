@@ -1,3 +1,4 @@
+using System.Linq;
 using Managers;
 using UnityEngine;
 using Debug = Carcassonne.Debug;
@@ -10,7 +11,7 @@ namespace Gameplay
 
         public GameObject outline;
     
-        private Tile tile;
+        public Tile tile;
 
         private SpriteRenderer sr;
         private ObjectDrag objectDrag;
@@ -32,7 +33,7 @@ namespace Gameplay
             sr = GetComponent<SpriteRenderer>();
             objectDrag = GetComponent<ObjectDrag>();
         
-            objectDrag.Initialize(GameManager.Current.board.GridSize / 2f, OnMoved);
+            objectDrag.Initialize(OnMoved);
         }
 
         #endregion
@@ -56,15 +57,15 @@ namespace Gameplay
 
         public void UpdateVertexInfo()
         {
-            Vertex = DetectVertex();
-            GameManager.Current.board.vertexIndicator.UpdateVertexText(
+            Vertex = FindClosestVertex();
+            GameManager.Current.board.vertexTypeIndicator.UpdateVertexText(
                 Vertex != null ? Vertex.Type.ToString() : "");
         }
     
         public bool CheckPlacement()
         {
             //get the Vertex
-            Vertex = DetectVertex();
+            Vertex = FindClosestVertex();
 
             if (Vertex == null)
             {
@@ -85,7 +86,7 @@ namespace Gameplay
         public void Place()
         {
             //get the right vertex - needed for online
-            Vertex = DetectVertex();
+            Vertex = FindClosestVertex();
             
             Player.TakeMeeple();
             Vertex.AddMeeple(this);
@@ -109,37 +110,25 @@ namespace Gameplay
             }
         }
 
-        private Vertex DetectVertex()
+        public Vertex FindClosestVertex()
         {
-            Vector3 localPos = transform.position - tile.transform.position;
-            Tile.Side side = Tile.Side.Center;
+            double minDist = (tile.Vertices.First().transform.position 
+                              - transform.position).sqrMagnitude;
+            Vertex closest = tile.Vertices.First();
 
-            bool vertexDetected = false;
-        
-            //get the position on the tile
-            foreach (var pair in Tile.Positions)
+            for (int i = 1; i < tile.Vertices.Count; i++)
             {
-                Vector3 direction = (Vector3)pair.Value - localPos;
-            
-                if (direction.sqrMagnitude <= Tile.Difference)
+                Vertex vertex = tile.Vertices.ElementAt(i);
+                double magnitude = (vertex.transform.position - transform.position).sqrMagnitude;
+
+                if (magnitude < minDist)
                 {
-                    side = pair.Key;
-                    vertexDetected = true;
-                    break;
+                    minDist = magnitude;
+                    closest = vertex;
                 }
             }
 
-            if (!vertexDetected)
-            {
-                return null;
-            }
-
-            if (!tile.vertices.ContainsKey(side))
-            {
-                return null;
-            }
-        
-            return tile.vertices[side];
+            return closest;
         }
 
         #endregion

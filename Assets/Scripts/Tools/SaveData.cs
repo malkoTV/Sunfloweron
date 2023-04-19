@@ -64,7 +64,7 @@ namespace Tools
                 board.Deselect();
             }
 
-            board.vertexIndicator.Disable();
+            board.vertexTypeIndicator.Disable();
         }
         
         [OnDeserialized]

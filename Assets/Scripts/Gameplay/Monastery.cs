@@ -10,7 +10,7 @@ namespace Gameplay
         {
             type = AreaType.Yard;
         }
-
+        
         #endregion
 
         #region Properties

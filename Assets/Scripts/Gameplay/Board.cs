@@ -4,6 +4,7 @@ using System.Linq;
 using Managers;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.Serialization;
 using Debug = Carcassonne.Debug;
 
 namespace Gameplay
@@ -20,7 +21,7 @@ namespace Gameplay
         [Range(0, 23)] public int tileNum;
         
         //vertex indicator
-        public VertexIndicator vertexIndicator;
+        [FormerlySerializedAs("vertexIndicator")] public VertexTypeIndicator vertexTypeIndicator;
         
         public GameObject baseTilePrefab;
         public GameObject meeplePrefab;
@@ -166,10 +167,10 @@ namespace Gameplay
                 Graphs.Add(vertex.Graph);
             }
         
-            Destroy(firstTile.outline);
             Destroy(firstTile.objectDrag);
+            firstTile.Deselect();
 
-            vertexIndicator.Disable();
+            vertexTypeIndicator.Disable();
         }
 
         void Update()
@@ -546,7 +547,7 @@ namespace Gameplay
                 {
                     currentMeeple.Place();
             
-                    vertexIndicator.Disable();
+                    vertexTypeIndicator.Disable();
                 
                     AudioManager.PlaySound("IsPlaced");
                     Debug.LogInGame($"{GameManager.Current.CurrentPlayer.Name} placed a seed on {currentMeeple.Vertex.Type}");
@@ -574,7 +575,7 @@ namespace Gameplay
         [ClientRpc]
         private void PlaceMeeple_ClientRpc(string playerName)
         {
-            vertexIndicator.Disable();
+            vertexTypeIndicator.Disable();
             
             currentMeeple.Place();
             
@@ -593,7 +594,7 @@ namespace Gameplay
                 Destroy(currentMeepleObject);
                 currentMeeple = null;
         
-                vertexIndicator.Disable();
+                vertexTypeIndicator.Disable();
         
                 GameManager.Current.MoveToNextState();
             }
@@ -612,7 +613,7 @@ namespace Gameplay
             Destroy(currentMeepleObject);
             currentMeeple = null;
         
-            vertexIndicator.Disable();
+            vertexTypeIndicator.Disable();
         }
 
         public void SkipMeeple()

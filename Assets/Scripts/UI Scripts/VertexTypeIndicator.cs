@@ -2,7 +2,7 @@ using Sirenix.Utilities;
 using TMPro;
 using UnityEngine;
 
-public class VertexIndicator : MonoBehaviour
+public class VertexTypeIndicator : MonoBehaviour
 {
     public TextMeshProUGUI vertexIndicatorText;
 

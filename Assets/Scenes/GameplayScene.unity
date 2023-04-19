@@ -3353,11 +3353,6 @@ PrefabInstance:
   m_Modification:
     m_TransformParent: {fileID: 185951605}
     m_Modifications:
-    - target: {fileID: 2616664928859144924, guid: 711fd396b06c59e4db1420a5b86c42f6,
-        type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 5716381832518010370, guid: 711fd396b06c59e4db1420a5b86c42f6,
         type: 3}
       propertyPath: m_RootOrder
@@ -3603,7 +3598,7 @@ MonoBehaviour:
   boardNetworkObject: {fileID: 0}
   canvas: {fileID: 1420860303}
   createPlayersUI: {fileID: 6307365037767919978}
-  vertexIndicator: {fileID: 513481467}
+  vertexTypeIndicator: {fileID: 513481467}
   DefaultColors:
   - {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   - {r: 1, g: 0, b: 0, a: 1}
@@ -9850,11 +9845,6 @@ PrefabInstance:
   m_Modification:
     m_TransformParent: {fileID: 185951605}
     m_Modifications:
-    - target: {fileID: 1027519051992116134, guid: 75a888582fcf6c449bc334a614711f3f,
-        type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 5213031280025000946, guid: 75a888582fcf6c449bc334a614711f3f,
         type: 3}
       propertyPath: m_Name
