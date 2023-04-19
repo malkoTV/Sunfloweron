@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Gameplay;
 using Sirenix.OdinInspector;
+using Tools;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using Unity.Networking.Transport;
@@ -30,8 +31,14 @@ namespace Managers
         public Board board;
         public NetworkObject boardNetworkObject;
         public Canvas canvas;
+        public CreatePlayersUI createPlayersUI;
         public VertexIndicator vertexIndicator;
-    
+
+        public static SaveData CurrentSave;
+        public static bool newGame;
+
+        private Coroutine gameplay;
+
         //players
         public const int MaxPlayers = 5;
         public List<Color> DefaultColors = new List<Color>(MaxPlayers);
@@ -151,14 +158,35 @@ namespace Managers
         private void Start()
         {
             AudioManager.PlayMusic("Main theme");
+
+            if (newGame)
+            {
+                createPlayersUI.gameObject.SetActive(true);
+            }
+            else
+            {
+                createPlayersUI.gameObject.SetActive(false);
+                LoadSavedGame(CurrentSave);
+            }
         }
 
         private void Update()
         {
+            //todo remove for the build
             if (Input.GetKeyDown(KeyCode.E))
             {
                 FinishGame();
             }
+        }
+
+        private void OnDisable()
+        {
+            //todo save the current save
+
+            CurrentSave = null;
+            newGame = false;
+
+            Player.idGen = 100;
         }
 
         #endregion
@@ -330,13 +358,31 @@ namespace Managers
             BindPlayersOnline(ids);
         }
 
+        public void LoadSavedGame(SaveData save)
+        {
+            playersCount = save.playerNames.Count;
+            CreatePlayersLocal(playersCount, save.playerNames);
+            
+            save.Load(board);
+
+            TurnState = TurnState.Over;
+        
+            GameOver = false;
+            currentPayerIndex = save.lastPlayerID;
+            gameplay = StartCoroutine(LocalGameplay());
+        }
+
         public void StartGameLocal(int playerCount, List<string> names)
         {
             playersCount = playerCount;
             CreatePlayersLocal(playersCount, names);
-        
+
+            CurrentSave.playerNames = names;
+
             GameOver = false;
-            StartCoroutine(LocalGameplay());
+            
+            StartGame();
+            gameplay = StartCoroutine(LocalGameplay());
         }
 
         public void StartGameOnline()
@@ -359,8 +405,6 @@ namespace Managers
         
         private IEnumerator LocalGameplay()
         {
-            StartGame();
-        
             while (!board.Deck.IsEmpty && !GameOver)
             {
                 //1. Start new turn
@@ -372,6 +416,7 @@ namespace Managers
             
                 //2.2 Wait for the tile placement
                 yield return new WaitUntil((() => TurnState.Equals(TurnState.TilePlaced)));
+                CurrentSave.AddTile(CurrentPlayer, board.currentTile);
 
                 //checking for the tile in case the player skipped the meeple
                 if (!CurrentPlayer.HasMeeples || board.currentTileObject == null)
@@ -382,7 +427,7 @@ namespace Managers
                 {
                     TilePlaced(CurrentPlayer.Color);
                 }
-            
+
                 //3.1 Wait for a meeple
                 yield return new WaitUntil((() => TurnState.Equals(TurnState.WaitingForMeeple) ||
                                                   TurnState.Equals(TurnState.MeeplePlaced) ));
@@ -395,6 +440,7 @@ namespace Managers
                     yield return new WaitUntil((() => TurnState.Equals(TurnState.MeeplePlaced)));
                 
                     MeeplePlaced();
+                    CurrentSave.AddMeeple(board.currentMeeple);
                 }
                 else
                 {
@@ -506,7 +552,22 @@ namespace Managers
 
             return nextPlayer;
         }
-    
+        
+        private Player GetPrevPlayer()
+        {
+            currentPayerIndex--;
+            currentPayerIndex %= playersCount;
+        
+            var nextPlayer = Players[currentPayerIndex];
+
+            return nextPlayer;
+        }
+
+        public Player GetPlayerByID(ulong playerId)
+        {
+            return Players.Find(x => x.ID == playerId);
+        }
+
         private void StartNewTurn()
         {
             if (TurnState != TurnState.Over) return;
@@ -802,6 +863,36 @@ namespace Managers
 
         public void Menu()
         {
+            //todo display confirmation dialog
+            
+            StopCoroutine(gameplay);
+
+            int lastPlayerId;
+
+            switch (TurnState)
+            {
+                //on start new turn the player index will be incremented
+                //so we have to get the previous player in some cases
+                case TurnState.TilePlaced:
+                case TurnState.WaitingForMeeple:
+                case TurnState.MeeplePlaced:
+                case TurnState.Over:
+                    lastPlayerId = (int)CurrentPlayer.ID;
+                    break;
+                case TurnState.Started:
+                case TurnState.WaitingForTile:
+                    lastPlayerId = (int)GetPrevPlayer().ID;
+                    break;
+                default:
+                    lastPlayerId = (int)CurrentPlayer.ID;
+                    break;
+            }
+
+            CurrentSave.lastPlayerID = lastPlayerId;
+            SavingSystem.Save(CurrentSave);
+            Debug.Log("Saved game");
+            
+            //todo load menu scene without title animation ?
             SceneManager.LoadSceneAsync("MenuScene");
         }
 

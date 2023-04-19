@@ -28,9 +28,9 @@ namespace Gameplay
         public List<GameObject> tileObjects;
         
         public GameObject currentTileObject;
-        private Tile currentTile;
+        public Tile currentTile;
         private GameObject currentMeepleObject;
-        private Meeple currentMeeple;
+        public Meeple currentMeeple;
 
         #endregion
 
@@ -167,6 +167,7 @@ namespace Gameplay
             }
         
             Destroy(firstTile.outline);
+            Destroy(firstTile.objectDrag);
 
             vertexIndicator.Disable();
         }
@@ -283,11 +284,10 @@ namespace Gameplay
             }
         }
 
-        private void SpawnTile(int tileNum)
+        public Tile SpawnTile(int tileNum, Vector2 pos)
         {
             //GameObject tilePrefab = Deck.GetTileObj();   
             GameObject tilePrefab = Deck.GetTile(tileNum);
-            Vector3 pos = (Vector2) Camera.main.transform.position;
             
             //multiplayer part
             currentTileObject = Instantiate(tilePrefab, pos, Quaternion.identity, transform);
@@ -296,6 +296,8 @@ namespace Gameplay
         
             int idx = Int32.Parse(tilePrefab.name);
             currentTile.InitInstance(idx);
+
+            return currentTile;
         }
 
         [ServerRpc]
@@ -312,7 +314,7 @@ namespace Gameplay
         private void FireTile_ClientRpc(int tileNum)
         {
             Debug.Log("FireTile CLIENT rpc");
-            SpawnTile(tileNum);
+            SpawnTile(tileNum, Camera.main.transform.position);
         }
 
         public void RotateTile()
@@ -444,7 +446,7 @@ namespace Gameplay
             Destroy(currentTileObject);
             Deck.ReturnTile(currentTile.Index);
             
-            SpawnTile(tileNum);
+            SpawnTile(tileNum, Camera.main.transform.position);
         }
     
         #endregion
@@ -470,6 +472,18 @@ namespace Gameplay
         
                 GameManager.Current.MoveToNextState();
             }
+        }
+
+        public Meeple SpawnMeeple(int playerID, Tile tile, Vector2 position)
+        {
+            Player player = GameManager.Current.GetPlayerByID((ulong)playerID);
+            currentMeepleObject = Instantiate(meeplePrefab, 
+                position, Quaternion.identity, transform);
+            currentMeeple = currentMeepleObject.GetComponent<Meeple>();
+
+            currentMeeple.InitInstance(player, tile);
+        
+            return currentMeeple;
         }
 
         [ServerRpc]

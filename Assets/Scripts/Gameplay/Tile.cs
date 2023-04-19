@@ -22,7 +22,7 @@ namespace Gameplay
 
         public BoxCollider2D tileCollider;
         public GameObject outline;
-        private ObjectDrag objectDrag;
+        public ObjectDrag objectDrag;
 
         #endregion
 

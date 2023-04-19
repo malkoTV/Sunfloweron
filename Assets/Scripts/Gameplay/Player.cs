@@ -5,7 +5,7 @@ namespace Gameplay
 {
     public class Player
     {
-        private static ulong idGen = 100;
+        public static ulong idGen = 100;
         
         public ulong ID;
         

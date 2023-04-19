@@ -54,11 +54,6 @@ public class MenuManager : MonoBehaviour
         gameLogo.transform.localPosition = startPos + new Vector3(0, 400, 0);
         LeanTween.moveY(gameLogo.rectTransform, startPos.y, 2f);
     }
-
-    private void LoadGame(string saveData)
-    {
-        SceneManager.LoadSceneAsync("GameplayScene");
-    }
     
     #region Button OnClick
 
@@ -94,21 +89,6 @@ public class MenuManager : MonoBehaviour
                 Destroy(rulesObj);
             });
         }
-    }
-
-    public void SaveSlotOne()
-    {
-        LoadGame("");
-    }
-
-    public void SaveSlotTwo()
-    {
-        LoadGame("");
-    }
-
-    public void SaveSlotThree()
-    {
-        LoadGame("");
     }
 
     #endregion

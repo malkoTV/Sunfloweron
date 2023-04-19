@@ -3600,7 +3600,9 @@ MonoBehaviour:
   boardPrefab: {fileID: 7796483280596762340, guid: 66a3a95a22b9a744a97653f870d12475,
     type: 3}
   board: {fileID: 0}
+  boardNetworkObject: {fileID: 0}
   canvas: {fileID: 1420860303}
+  createPlayersUI: {fileID: 6307365037767919978}
   vertexIndicator: {fileID: 513481467}
   DefaultColors:
   - {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
