@@ -13,7 +13,7 @@ public class LeaderUI : MonoBehaviour
     
     public void Initialize(LeaderboardEntry leaderboardEntry)
     {
-        rankText.text = leaderboardEntry.Rank.ToString() + 1;
+        rankText.text = (leaderboardEntry.Rank + 1).ToString();
         nameText.text = leaderboardEntry.PlayerName;
         scoreText.text = leaderboardEntry.Score.ToString();
     }
