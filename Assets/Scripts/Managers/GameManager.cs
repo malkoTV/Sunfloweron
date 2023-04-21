@@ -27,7 +27,10 @@ namespace Managers
         #region Fields
     
         public static GameManager Current;
-    
+
+        public Button debugButton;
+        public bool debugMode;
+
         public GameObject boardPrefab;
         public Board board;
         public NetworkObject boardNetworkObject;
@@ -36,7 +39,7 @@ namespace Managers
         [FormerlySerializedAs("vertexIndicator")] public VertexTypeIndicator vertexTypeIndicator;
 
         public static SaveData CurrentSave;
-        public static bool newGame;
+        public static bool newGame = true;
 
         private Coroutine gameplay;
 
@@ -152,6 +155,11 @@ namespace Managers
             
             InitializeButtons();
             DisableAllButtons();
+
+#if !UNITY_EDITOR
+            debugButton.gameObject.SetActive(false);
+#endif
+            
         }
 
         private void Start()
@@ -161,6 +169,11 @@ namespace Managers
             if (newGame)
             {
                 createPlayersUI.gameObject.SetActive(true);
+
+                if (CurrentSave == null)
+                {
+                    CurrentSave = new SaveData();
+                }
             }
             else
             {
@@ -406,6 +419,11 @@ namespace Managers
         {
             while (!board.Deck.IsEmpty && !GameOver)
             {
+                if (debugMode)
+                {
+                    board.ShowGraphs();
+                }
+                
                 //1. Start new turn
                 StartNewTurn();
             
@@ -416,6 +434,10 @@ namespace Managers
                 //2.2 Wait for the tile placement
                 yield return new WaitUntil((() => TurnState.Equals(TurnState.TilePlaced)));
                 CurrentSave.AddTile(CurrentPlayer, board.currentTile);
+                if (debugMode)
+                {
+                    board.ShowGraphs();
+                }
 
                 //checking for the tile in case the player skipped the meeple
                 if (!CurrentPlayer.HasMeeples || board.currentTileObject == null)
@@ -795,6 +817,7 @@ namespace Managers
             placeMeeple.onClick.AddListener(delegate { board.PlaceMeeple(); });
             cancelMeeple.onClick.AddListener(delegate { board.CancelMeeple(); });
             skipMeeple.onClick.AddListener(delegate { board.SkipMeeple(); });
+            
         }
     
         private void TilePlacement()
@@ -905,6 +928,24 @@ namespace Managers
             
             //todo load menu scene without title animation ?
             SceneManager.LoadSceneAsync("MenuScene");
+        }
+
+        #endregion
+
+        #region Debug
+        
+        public void DebugMode()
+        {
+            if (debugMode)
+            {
+                debugMode = false;
+                board.HideGraphs();
+            }
+            else
+            {
+                debugMode = true;
+                board.ShowGraphs();
+            }
         }
 
         #endregion

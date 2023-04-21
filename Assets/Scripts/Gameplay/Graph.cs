@@ -76,6 +76,8 @@ namespace Gameplay
         public void Score(bool endGame)
         {
             if (!endGame && !IsComplete) return;
+
+            IsScored = true;
         
             int score = Vertices.Count;
 
@@ -121,8 +123,6 @@ namespace Gameplay
             {
                 meeple.Return();
             }
-        
-            IsScored = true;
         }
     
         private int ScoreCity()
@@ -194,11 +194,6 @@ namespace Gameplay
 
         #endregion
 
-        public void Visualize()
-        {
-            //todo visualize graph
-        }
-
         public int CompareTo(object obj)
         {
             if (obj == null) return 1;
@@ -208,6 +203,42 @@ namespace Gameplay
                 return this.ID.CompareTo(other.ID);
             else
                 throw new ArgumentException("Object is not a Graph");
+        }
+
+        #endregion
+
+        #region Visualization
+
+        public void Show()
+        {
+            foreach (var vertex in Vertices)
+            {
+                vertex.Show();
+            }
+        }
+
+        public void Hide()
+        {
+            foreach (var vertex in Vertices)
+            {
+                vertex.Hide();
+            }
+        }
+
+        public void Select()
+        {
+            foreach (var vertex in Vertices)
+            {
+                vertex.Select();
+            }
+        }
+
+        public void Deselect()
+        {
+            foreach (var vertex in Vertices)
+            {
+                vertex.Deselect();
+            }
         }
 
         #endregion

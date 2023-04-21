@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 7320750417456113875}
   - component: {fileID: 1698892030866783614}
   - component: {fileID: 8383137102213491882}
-  - component: {fileID: 3396998127063728825}
   - component: {fileID: 7625609135201897708}
   - component: {fileID: -7055349521321539432}
   m_Layer: 0
@@ -75,11 +74,11 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 5
+  m_SortingLayerID: 1248657759
+  m_SortingLayer: 1
+  m_SortingOrder: 4
   m_Sprite: {fileID: 21300000, guid: f8101dea97763a949b25581c8ca4580e, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.5566038, g: 0.5566038, b: 0.5566038, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -103,32 +102,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   outline: {fileID: 7475684077885816417}
   tile: {fileID: 0}
---- !u!61 &3396998127063728825
-BoxCollider2D:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5412407881798075154}
-  m_Enabled: 1
-  m_Density: 1
-  m_Material: {fileID: 0}
-  m_IsTrigger: 0
-  m_UsedByEffector: 0
-  m_UsedByComposite: 0
-  m_Offset: {x: -0.0064327717, y: -0.0038664043}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 0.86388886, y: 1.1111112}
-    newSize: {x: 10.24, y: 10.24}
-    adaptiveTilingThreshold: 0.5
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  serializedVersion: 2
-  m_Size: {x: 0.6976335, y: 0.94614846}
-  m_EdgeRadius: 0
 --- !u!58 &7625609135201897708
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -157,7 +130,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 406ee143fc363654ea2413862f1fc128, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  collider2D: {fileID: 3396998127063728825}
+  collider2D: {fileID: 7625609135201897708}
   detectionDistance: 2
 --- !u!1 &7475684077885816417
 GameObject:
@@ -229,9 +202,9 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 4
+  m_SortingLayerID: 1248657759
+  m_SortingLayer: 1
+  m_SortingOrder: 3
   m_Sprite: {fileID: 21300000, guid: f8101dea97763a949b25581c8ca4580e, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0

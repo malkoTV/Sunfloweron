@@ -55,19 +55,6 @@ namespace Gameplay
         }
 
         #region Unity Methods
-
-        /*
-        [OnInspectorGUI]
-        private void OnGUI()
-        {
-            foreach (var side in Sides())
-            {
-                if (!vertices.ContainsKey(side) && side != Side.Center)
-                {
-                    vertices.Add(side, new Vertex());
-                }
-            }
-        }*/
     
         void Awake()
         {
@@ -79,26 +66,16 @@ namespace Gameplay
         {
             objectDrag = GetComponent<ObjectDrag>();
             objectDrag.Initialize(GameManager.Current.board.GridSize);
-
-            //outline.GetComponent<SpriteRenderer>().sortingOrder = 3;
             HideVertices();
-            
-            foreach (var key in vertices.Keys)
-            {
-                if (!vertices[key].Initialized)
-                {
-                    vertices[key].InitInstance(this);
-                }
-            }
         }
 
         #endregion
-    
+
+        #region Methods
+
         public void InitInstance(int i)
         {
             Index = i;
-            
-            //GenerateIds();
         
             foreach (var key in vertices.Keys)
             {
@@ -230,53 +207,6 @@ namespace Gameplay
             Placed = true;
         }
 
-        public void ShowVertices()
-        {
-            foreach (var vert in Vertices)
-            {
-                vert.gameObject.SetActive(true);
-            }
-        }
-
-        public void ShowAvailableVertices()
-        {
-            foreach (var vertex in Vertices)
-            {
-                vertex.gameObject.SetActive(true);
-                
-                if (vertex.Graph.IsTaken)
-                {
-                    vertex.sr.color = Color.red;
-                }
-                else
-                {
-                    vertex.sr.color = Color.green;
-                }
-            }
-        }
-
-        public void HideVertices()
-        {
-            foreach (var vert in Vertices)
-            {
-                vert.gameObject.SetActive(false);
-            }
-        }
-
-        public void Deselect()
-        {
-            try
-            {
-                Destroy(outline);
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine(e);
-            }
-
-            HideVertices();
-        }
-
         private List<Collider2D> GetSurroundings()
         {
             tileCollider.size = new Vector3(4, 4, 0);
@@ -363,6 +293,8 @@ namespace Gameplay
                 }
             }
         }
+        
+        #endregion
     
         #region Sides Utils
     
@@ -477,30 +409,56 @@ namespace Gameplay
         }
 
         #endregion
+
+        #region Visualization
         
-        private void Visualize()
+
+        public void ShowVertices()
         {
-            foreach (var key in vertices.Keys)
+            foreach (var vert in Vertices)
             {
-                if (!vertices[key].Initialized)
-                {
-                    /*
-                //IF UNITY EDITOR
-                var temp = Instantiate(Vertex.dotPrefab, positions[key], 
-                    Quaternion.identity, transform);
-                vertices[key].InitInstance(this, temp);
-                */
-                    //vertices[key].InitInstance(this);
-                }
+                vert.gameObject.SetActive(true);
             }
         }
-    
-        public void Print()
+
+        public void HideVertices()
         {
-            foreach(Side s in vertices.Keys)
+            foreach (var vert in Vertices)
             {
-                Debug.LogInGame(String.Format("side: {0} Type: {1} ID: {2}", s, vertices[s].Type, vertices[s].ID));
+                vert.gameObject.SetActive(false);
             }
         }
+
+        public void ShowAvailableVertices()
+        {
+            foreach (var vertex in Vertices)
+            {
+                vertex.ShowAvailable();
+            }
+        }
+
+        public void HideAvailableVertices()
+        {
+            foreach (var vertex in Vertices)
+            {
+                vertex.HideAvailable();
+            }
+        }
+
+        public void Deselect()
+        {
+            try
+            {
+                Destroy(outline);
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+            }
+
+            HideAvailableVertices();
+        }
+        
+        #endregion
     }
 }

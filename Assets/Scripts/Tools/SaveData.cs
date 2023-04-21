@@ -35,7 +35,6 @@ namespace Tools
         public void Load(Board board)
         {
             Tile tile = null;
-            
             foreach (var turnData in turns)
             {
                 if (turnData is TileData tileData)

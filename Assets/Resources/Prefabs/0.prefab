@@ -456,7 +456,7 @@ PrefabInstance:
     - target: {fileID: 2668030170592534930, guid: 860a34463cdbc0642a01bf4f711d4b44,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: -0.1
       objectReference: {fileID: 0}
     - target: {fileID: 2668030170592534930, guid: 860a34463cdbc0642a01bf4f711d4b44,
         type: 3}
@@ -547,7 +547,7 @@ PrefabInstance:
     - target: {fileID: 2668030170592534930, guid: 860a34463cdbc0642a01bf4f711d4b44,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: -0.1
       objectReference: {fileID: 0}
     - target: {fileID: 2668030170592534930, guid: 860a34463cdbc0642a01bf4f711d4b44,
         type: 3}
@@ -617,8 +617,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   tile: {fileID: 0}
   sr: {fileID: 7953494324160718019}
+  background: {fileID: 5007123735564677895}
+  outline: {fileID: 3140897833545251945}
+  linePrefab: {fileID: 9104630773537744059, guid: 9789ba4d7b39ab841b48c7d477f75306,
+    type: 3}
+  areaTypesMaterials:
+    keys: 0300000002000000
+    values:
+    - {fileID: 2100000, guid: 33b91956d451a814cbbfd0feedebe1d5, type: 2}
+    - {fileID: 2100000, guid: c97d555ad4f4b154e94372cb1bdd463f, type: 2}
   type: 3
   maxEdgeCount: 1
+--- !u!212 &3140897833545251945 stripped
+SpriteRenderer:
+  m_CorrespondingSourceObject: {fileID: 272834656742825067, guid: 860a34463cdbc0642a01bf4f711d4b44,
+    type: 3}
+  m_PrefabInstance: {fileID: 2909316960503226370}
+  m_PrefabAsset: {fileID: 0}
+--- !u!212 &5007123735564677895 stripped
+SpriteRenderer:
+  m_CorrespondingSourceObject: {fileID: 7864156719118684933, guid: 860a34463cdbc0642a01bf4f711d4b44,
+    type: 3}
+  m_PrefabInstance: {fileID: 2909316960503226370}
+  m_PrefabAsset: {fileID: 0}
 --- !u!212 &7953494324160718019 stripped
 SpriteRenderer:
   m_CorrespondingSourceObject: {fileID: 5061910390313518273, guid: 860a34463cdbc0642a01bf4f711d4b44,

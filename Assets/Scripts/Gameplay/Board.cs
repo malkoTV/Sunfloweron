@@ -51,6 +51,29 @@ namespace Gameplay
             GridSize = tileCollider.size;
         }
 
+        private void InitFirstTile()
+        {
+            tileObjects = new List<GameObject>();
+            
+            //init 19 tile 
+            GameObject tilePrefab = Deck.GetTile(19);
+            Vector3 pos = Vector3.zero;
+            GameObject firstTileObj = Instantiate(tilePrefab, pos, Quaternion.identity, transform);
+            tileObjects.Add(firstTileObj);
+        
+            Tile firstTile = firstTileObj.GetComponent<Tile>();
+            firstTile.InitInstance(19);
+
+            foreach (var vertex in firstTile.vertices.Values.Distinct().ToList())
+            {
+                vertex.Graph = new Graph(vertex);
+                Graphs.Add(vertex.Graph);
+            }
+        
+            Destroy(firstTile.objectDrag);
+            firstTile.Deselect();
+        }
+
         #region Multiplayer
 
         //Network variables
@@ -146,30 +169,12 @@ namespace Gameplay
             
             Deck = new CardDeck();
             Deck.Shuffle();
+            
+            InitFirstTile();
         }
         
         private void Start()
         {
-            tileObjects = new List<GameObject>();
-            
-            //init 19 tile 
-            GameObject tilePrefab = Deck.GetTile(19);
-            Vector3 pos = Vector3.zero;
-            GameObject firstTileObj = Instantiate(tilePrefab, pos, Quaternion.identity, transform);
-            tileObjects.Add(firstTileObj);
-        
-            Tile firstTile = firstTileObj.GetComponent<Tile>();
-            firstTile.InitInstance(19);
-
-            foreach (var vertex in firstTile.vertices.Values.Distinct().ToList())
-            {
-                vertex.Graph = new Graph(vertex);
-                Graphs.Add(vertex.Graph);
-            }
-        
-            Destroy(firstTile.objectDrag);
-            firstTile.Deselect();
-
             vertexTypeIndicator.Disable();
         }
 
@@ -271,7 +276,8 @@ namespace Gameplay
             {
                 GameObject tilePrefab = Deck.GetTileObj();   
                 //GameObject tilePrefab = cardDeck.GetTileObj(tileNum);
-                Vector3 pos = (Vector2) Camera.main.transform.position;
+                Vector3 pos = Camera.main.transform.position;
+                pos.z = 0;
             
                 //multiplayer part
                 currentTileObject = Instantiate(tilePrefab, pos, Quaternion.identity, transform);
@@ -642,9 +648,8 @@ namespace Gameplay
 
         public void Score()
         {
-            for (var i = 0; i < Graphs.Count; i++)
+            foreach (var graph in Graphs)
             {
-                Graph graph = Graphs[i];
                 if (graph.Type == AreaType.Meadow) continue;
                 if (graph.IsScored) continue;
                 if (!graph.IsComplete) continue;
@@ -655,8 +660,6 @@ namespace Gameplay
                                       + " vertex count " + graph.Vertices.Count);
             
                 Debug.LogInGame($"{graph.Type} completed!");
-
-                Graphs.RemoveAt(i);
 
                 AudioManager.PlaySound("Score added");
             }
@@ -688,7 +691,23 @@ namespace Gameplay
             {
                 Debug.LogInGame("Graph " + graph.ID + " of Type " + 
                           graph.Type.ToString() + " complete " + graph.IsComplete 
-                          + " vertice count " + graph.Vertices.Count);
+                          + " vertex count " + graph.Vertices.Count);
+            }
+        }
+
+        public void ShowGraphs()
+        {
+            foreach (var graph in Graphs)
+            {
+                graph.Show();
+            }
+        }
+
+        public void HideGraphs()
+        {
+            foreach (var graph in Graphs)
+            {
+                graph.Hide();
             }
         }
     }

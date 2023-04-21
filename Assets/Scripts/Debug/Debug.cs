@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using Gameplay;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Carcassonne
 {
@@ -12,13 +13,15 @@ namespace Carcassonne
         private static Debug current;
 
         private static Dictionary<AreaType, Color> colors = new Dictionary<AreaType, Color>();
-        private static GameObject dotPrefab;
+
+        public Transform logContent;
+        public GameObject logObjectPrefab; 
+        public TextMeshProUGUI simpleText;
 
         private void Awake()
         {
             current = this;
             
-            dotPrefab = Resources.Load<GameObject>(@"Prefabs\Dot prefab");
             try
             {
                 colors.Add(AreaType.Field, Color.yellow);
@@ -31,8 +34,6 @@ namespace Carcassonne
                 // ignored
             }
         }
-
-        public GameObject textObjectPrefab;
         
         public static void LogInGame(object toLog, bool fadeOut = true)
         {
@@ -53,9 +54,15 @@ namespace Carcassonne
             //todo show error popup
         }
 
+        public static TextMeshProUGUI CreateText(object toLog, Vector3 position)
+        {
+            UnityEngine.Debug.Log("At position " + position + " " + toLog);
+            return current.CreateTextNotStatic(toLog, position);
+        }
+
         private void LogNotStatic(object toLog, bool fadeOut = true)
         {
-            GameObject textObj = Instantiate(current.textObjectPrefab, current.transform);
+            GameObject textObj = Instantiate(logObjectPrefab, logContent);
             textObj.transform.SetAsFirstSibling();
             var myText = textObj.GetComponent<TextMeshProUGUI>();
             myText.text = toLog.ToString();
@@ -69,41 +76,15 @@ namespace Carcassonne
             }
         }
 
-        public static void DrawLine(Vector3 startPos, Vector3 endPos, Color color, float duration)
+        private TextMeshProUGUI CreateTextNotStatic(object toLog, Vector3 position)
         {
-            UnityEngine.Debug.DrawLine(startPos, endPos, color, duration);
+            Vector3 pos = Camera.main.WorldToScreenPoint(position);
+            TextMeshProUGUI textObj = Instantiate(simpleText.gameObject, pos, 
+                    Quaternion.identity, transform)
+                .GetComponent<TextMeshProUGUI>();
+            textObj.text = toLog.ToString();
+            return textObj;
         }
-
-        public static void DrawVertex(Vertex vertex)
-        {
-            //todo visualize vertes
-        }
-        
-        public static void DrawEdge(Vertex v1, Vertex v2, float duration)
-        {
-            //todo visualize edges
-            /*
-            Vector3 delta = new Vector3(0, 0, 0);
-            for (int j = 0; j < 10; j++)
-            {
-                delta += new Vector3(j / 1000f, j / 1000f, 0);
-                Debug.DrawLine(dotIndicator.transform.position + delta, 
-                    list[i].dotIndicator.transform.position + delta,
-                    colors[Type], 1000f);
-            }*/
-        }
-
-        /*
-        public virtual void InitInstance(Tile tile, GameObject dot)
-        {
-            dot.transform.GetChild(0).GetComponent<SpriteRenderer>().color = colors[Type];
-            dot.GetComponent<Dot>().Initialize(ID);
-            //dotIndicator.GetComponent<Dot>().Initialize(MaxEdgeCount);
-            this.dotIndicator = dot;
-            this.tile = tile;
-        
-            initialized = true;
-        }*/
     }
     
     public class Load : IDisposable 
