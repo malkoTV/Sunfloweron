@@ -75,7 +75,7 @@ namespace Gameplay
 
         private void Start()
         {
-            Visualize();
+            //Visualize();
             outline.gameObject.SetActive(false);
         }
 
@@ -109,7 +109,7 @@ namespace Gameplay
         public void AddEdge(Vertex other)
         {
             edges.Add(other);
-            Visualize();
+            //Visualize();
         }
 
         public void AddMeeple(Meeple meepleToAdd)
@@ -135,6 +135,8 @@ namespace Gameplay
         public void Visualize()
         {
             #if UNITY_EDITOR
+            
+            if(edgesLines.Count == edges.Count) return;
 
             edgesText = Debug.CreateText(EdgesLeft, transform.position);
             edgesText.gameObject.SetActive(false);
@@ -149,8 +151,6 @@ namespace Gameplay
 
         private void VisualizeEdge(Vertex other)
         {
-            if(edgesLines.Count == edges.Count) return;
-            
             LineRenderer lr = Instantiate(linePrefab.gameObject, transform)
                 .GetComponent<LineRenderer>();
 
@@ -179,6 +179,8 @@ namespace Gameplay
         
         public void Show()
         {
+            Visualize();
+            
             gameObject.SetActive(true);
             int layerTiles = LayerMask.NameToLayer("Tiles");
             gameObject.layer = layerTiles;
@@ -225,8 +227,11 @@ namespace Gameplay
             outline.gameObject.SetActive(false);
             outline.sortingLayerName = "Meeples";
             sr.sortingLayerName = "Meeples";
-            
-            edgesText.gameObject.SetActive(false);
+
+            try
+            {
+                edgesText.gameObject.SetActive(false);
+            } catch { }
         }
 
         #endregion

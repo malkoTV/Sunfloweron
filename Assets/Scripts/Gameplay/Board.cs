@@ -274,21 +274,23 @@ namespace Gameplay
             }
             else
             {
-                GameObject tilePrefab = Deck.GetTileObj();   
-                //GameObject tilePrefab = cardDeck.GetTileObj(tileNum);
-                Vector3 pos = Camera.main.transform.position;
-                pos.z = 0;
-            
-                //multiplayer part
-                currentTileObject = Instantiate(tilePrefab, pos, Quaternion.identity, transform);
-                tileObjects.Add(currentTileObject);
-                currentTile = currentTileObject.GetComponent<Tile>();
-        
-                int idx = Int32.Parse(tilePrefab.name);
-                currentTile.InitInstance(idx);
-        
+                GetTile();
                 GameManager.Current.MoveToNextState();
             }
+        }
+
+        public void GetTile()
+        {
+            GameObject tilePrefab = Deck.GetTileObj();   
+            Vector3 pos = Camera.main.transform.position;
+            pos.z = 0;
+        
+            currentTileObject = Instantiate(tilePrefab, pos, Quaternion.identity, transform);
+            tileObjects.Add(currentTileObject);
+            currentTile = currentTileObject.GetComponent<Tile>();
+        
+            int idx = Int32.Parse(tilePrefab.name);
+            currentTile.InitInstance(idx);
         }
 
         public Tile SpawnTile(int tileNum, Vector2 pos)
@@ -432,11 +434,11 @@ namespace Gameplay
             }
             else
             {
+                tileObjects.Remove(currentTileObject);
                 Destroy(currentTileObject);
                 Deck.ReturnTile(currentTile.Index);
-        
-                currentTileObject = Instantiate(Deck.GetTileObj(), transform);
-                currentTile = currentTileObject.GetComponent<Tile>();
+                
+                GetTile();
             }
         }
 
