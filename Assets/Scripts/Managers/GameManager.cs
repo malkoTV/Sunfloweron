@@ -14,6 +14,7 @@ using Unity.Services.Lobbies.Models;
 using Unity.Services.Relay;
 using Unity.Services.Relay.Models;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
@@ -214,7 +215,7 @@ namespace Managers
         [SerializeField]
         private NetworkedDataStore dataStore = default;
         
-        private int expectedPlayerCount; // Used by the host, but we can't call the RPC until the network connection completes.
+        public static int expectedPlayerCount; // Used by the host, but we can't call the RPC until the network connection completes.
         private bool hasConnected = false;
 
         private int timeout = 10;
@@ -232,7 +233,6 @@ namespace Managers
                     Destroy(playersUI.gameObject);
 
                     localUserData = new PlayerData("", NetworkManager.Singleton.LocalClientId);
-                    expectedPlayerCount = LobbyManager.CurrentLobby.Players.Count;
 
                     boardNetworkObject = board.GetComponent<NetworkObject>();
                     
@@ -268,6 +268,7 @@ namespace Managers
         [ServerRpc(RequireOwnership = false)]
         private void VerifyConnection_ServerRpc(ulong clientId)
         {
+            Debug.Log("VerifyConnection_ServerRpc. Client ID = " + clientId);
             VerifyConnection_ClientRpc(clientId);
 
             // While we could start pooling symbol objects now, incoming clients would be flooded with the Spawn calls.
@@ -278,8 +279,11 @@ namespace Managers
         [ClientRpc]
         private void VerifyConnection_ClientRpc(ulong clientId)
         {
+            Debug.Log("VerifyConnection_ClientRpc. Client ID = " + clientId);
+            
             if (clientId == localUserData.id)
             {
+                Debug.Log("VerifyConnection_ClientRpc. In the IF -> clientId == localUserData.id");
                 VerifyConnectionConfirm_ServerRpc(localUserData);
             }
         }
@@ -293,15 +297,17 @@ namespace Managers
             dataStore.AddPlayer(clientData.id, clientData.name);
             
             // The game will begin at this point, or else there's a timeout for booting any unconnected players.
-            bool areAllPlayersConnected = NetworkManager.Singleton.ConnectedClients.Count 
-                                          >= expectedPlayerCount;
+            bool areAllPlayersConnected = dataStore.GetPlayersCount() >= expectedPlayerCount;
             
+            Debug.Log("VerifyConnectionConfirm_ServerRpc. Client Data = " + clientData.id);
             VerifyConnectionConfirm_ClientRpc(clientData.id, areAllPlayersConnected);
         }
 
         [ClientRpc]
         private void VerifyConnectionConfirm_ClientRpc(ulong clientId, bool canBeginGame)
         {
+            Debug.Log("VerifyConnectionConfirm_ClientRpc. Client id = " + clientId + " canBeginGame=" + canBeginGame);
+            
             if (clientId == localUserData.id)
             {
                 onConnectionVerified?.Invoke();
@@ -392,8 +398,8 @@ namespace Managers
             CurrentSave.playerNames = names;
 
             GameOver = false;
-            
-            StartGame();
+
+            TurnState = TurnState.Over;
             gameplay = StartCoroutine(LocalGameplay());
         }
 
@@ -413,6 +419,11 @@ namespace Managers
                 Debug.Log("Begin game fires on SERVER ClientID" + OwnerClientId);
                 StartCoroutine(OnlineGameplay());
             }
+        }
+
+        private void OnGameStart()
+        {
+            
         }
         
         private IEnumerator LocalGameplay()
@@ -488,7 +499,8 @@ namespace Managers
         {
             Debug.Log("Starting Gameplay Online");
             
-            StartGame();
+            TurnState = TurnState.Over;
+            CurrentPlayer = Players.First();
         
             while (!board.Deck.IsEmpty && !GameOver)
             {
@@ -540,12 +552,6 @@ namespace Managers
             }
 
             EndGame_ServerRpc();
-        }
-
-        private void StartGame()
-        {
-            TurnState = TurnState.Over;
-            CurrentPlayer = Players.First();
         }
 
         private int CurrentPlayerIdx()

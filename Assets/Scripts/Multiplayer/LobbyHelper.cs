@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Carcassonne;
+using Managers;
 using ParrelSync;
 using Unity.Netcode;
 using Unity.Services.Authentication;
@@ -67,6 +68,14 @@ public class LobbyHelper : NetworkBehaviour
         
         //LobbyManager.LeaveLobby();
         //if(NetworkManager.Singleton != null )NetworkManager.Singleton.Shutdown();
+    }
+
+    private void OnStart()
+    {
+        GameManager.expectedPlayerCount = LobbyManager.CurrentLobby.Players.Count;
+        Debug.Log("Players registered: " + GameManager.expectedPlayerCount);
+        NetworkManager.Singleton.SceneManager.LoadScene("GameplayScene", LoadSceneMode.Single);
+        //SceneManager.LoadScene("GameplayScene", LoadSceneMode.Single);
     }
 
     #endregion   
@@ -293,13 +302,5 @@ public class LobbyHelper : NetworkBehaviour
         //UpdateInterface();
         
         //SceneManager.LoadSceneAsync("GameplayScene");*/
-    }
-
-    private void OnStart()
-    {
-        if (IsServer)
-        {
-            NetworkManager.Singleton.SceneManager.LoadScene("GameplayScene", LoadSceneMode.Single);
-        }
     }
 }

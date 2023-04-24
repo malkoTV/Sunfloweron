@@ -50,6 +50,11 @@ using UnityEngine.Events;
                 m_playerData[id] = new PlayerData(name, id, 0);
         }
 
+        public int GetPlayersCount()
+        {
+            return m_playerData.Keys.Count;
+        }
+
         /// <returns>The updated score for the player matching the id after adding the delta, or int.MinValue otherwise.</returns>
         public int UpdateScore(ulong id, int delta)
         {

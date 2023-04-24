@@ -25,6 +25,11 @@ public class WaitingRoomUI : MonoBehaviour
         LobbyManager.CurrentLobbyRefreshed += OnCurrentLobbyRefreshed;
     }
 
+    public void OnDisable()
+    {
+        LobbyManager.CurrentLobbyRefreshed -= OnCurrentLobbyRefreshed;
+    }
+
     public void Initialize(Lobby lobby)
     {
         currentLobby = lobby;
@@ -36,17 +41,17 @@ public class WaitingRoomUI : MonoBehaviour
         UpdatePlayers(lobby.Players);
     }
     
-    private void OnCurrentLobbyRefreshed(Lobby lobby)
+    private void OnCurrentLobbyRefreshed(Lobby lobby, bool isHost)
     {
         //_waitingText.text = $"Waiting on players... {lobby.Players.Count}/{lobby.MaxPlayers}";
         
         UpdatePlayers(lobby.Players);
 
-        if (lobby.Players.Count == lobby.MaxPlayers)
+        //if (lobby.Players.Count == lobby.MaxPlayers)
+        if (lobby.Players.Count > 1 && isHost)
         {
-            //SceneManager.LoadSceneAsync("GameplayScene");
-            NextClicked?.Invoke();
-            //nextButton.gameObject.SetActive(true);
+            //if the server -> start
+            nextButton.gameObject.SetActive(true);
         }
     }
     

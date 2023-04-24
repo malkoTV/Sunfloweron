@@ -31,7 +31,7 @@ public static class LobbyManager
         set => transport = value;
     }
 
-    public static event Action<Lobby> CurrentLobbyRefreshed;
+    public static event Action<Lobby, bool> CurrentLobbyRefreshed;
 
     public static void ResetStatics()
     {
@@ -89,7 +89,7 @@ public static class LobbyManager
                 allocation.ConnectionData);
 
             Heartbeat();
-            PeriodicallyRefreshLobby();
+            PeriodicallyRefreshLobby(true);
 
             return CurrentLobby;
         }
@@ -132,7 +132,7 @@ public static class LobbyManager
             CurrentLobby = await LobbyService.Instance.CreateLobbyAsync(data.Name, data.MaxPlayers, createOptions);
             StartHeartBeat();
             
-            PeriodicallyRefreshLobby();
+            PeriodicallyRefreshLobby(true);
 
             return CurrentLobby;
         }
@@ -275,14 +275,14 @@ public static class LobbyManager
         }
     }
 
-    private static async void PeriodicallyRefreshLobby()
+    private static async void PeriodicallyRefreshLobby(bool isHost = false)
     {
         updateLobbySource = new CancellationTokenSource();
         await Task.Delay(LobbyRefreshRate * 1000);
         while (!updateLobbySource.IsCancellationRequested && CurrentLobby != null)
         {
             CurrentLobby = await Lobbies.Instance.GetLobbyAsync(CurrentLobby.Id);
-            CurrentLobbyRefreshed?.Invoke(CurrentLobby);
+            CurrentLobbyRefreshed?.Invoke(CurrentLobby, isHost);
             await Task.Delay(LobbyRefreshRate * 1000);
         }
     }
