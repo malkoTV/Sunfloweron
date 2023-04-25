@@ -100,14 +100,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   IsOnline: 0
   tileNum: 0
-  vertexIndicator: {fileID: 0}
+  vertexTypeIndicator: {fileID: 0}
   baseTilePrefab: {fileID: 4679683667639226905, guid: b752d0669b8ea3d40a62642d38f156ee,
+    type: 3}
+  highlightedTilePrefab: {fileID: 1933558747086161639, guid: 9c69ad46e7423c5439c9554262d9895f,
     type: 3}
   meeplePrefab: {fileID: 5412407881798075154, guid: 19cfe1ef175b2c544a1649da73e6b667,
     type: 3}
   tileObjects:
   - {fileID: 0}
+  highlightedTiles: []
   currentTileObject: {fileID: 0}
+  currentTile: {fileID: 0}
+  currentMeeple: {fileID: 0}
 --- !u!114 &7796483280596762360
 MonoBehaviour:
   m_ObjectHideFlags: 0

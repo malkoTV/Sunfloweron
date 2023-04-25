@@ -5727,7 +5727,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1420860304}
-  m_RootOrder: 14
+  m_RootOrder: 13
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -8371,8 +8371,8 @@ RectTransform:
   - {fileID: 2055827873}
   - {fileID: 513481463}
   - {fileID: 1766976738}
-  - {fileID: 8305024424181935147}
   - {fileID: 940106883}
+  - {fileID: 8305024424181935147}
   m_Father: {fileID: 0}
   m_RootOrder: 2
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -12833,7 +12833,7 @@ PrefabInstance:
     - target: {fileID: 2650681345288611138, guid: 4507846ccde2b2744a4fb6344b1df37b,
         type: 3}
       propertyPath: m_RootOrder
-      value: 15
+      value: 14
       objectReference: {fileID: 0}
     - target: {fileID: 2650681345288611138, guid: 4507846ccde2b2744a4fb6344b1df37b,
         type: 3}

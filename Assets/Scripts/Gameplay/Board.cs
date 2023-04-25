@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Managers;
+using Sirenix.Utilities;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -24,10 +25,13 @@ namespace Gameplay
         [FormerlySerializedAs("vertexIndicator")] public VertexTypeIndicator vertexTypeIndicator;
         
         public GameObject baseTilePrefab;
+        public GameObject highlightedTilePrefab;
         public GameObject meeplePrefab;
         
-        public List<GameObject> tileObjects;
-        
+        public List<GameObject> tileObjects = new List<GameObject>();
+        public HashSet<Vector3> nextPositions = new HashSet<Vector3>();
+        public List<GameObject> highlightedTiles = new List<GameObject>();
+
         public GameObject currentTileObject;
         public Tile currentTile;
         private GameObject currentMeepleObject;
@@ -53,8 +57,6 @@ namespace Gameplay
 
         private void InitFirstTile()
         {
-            tileObjects = new List<GameObject>();
-            
             //init 19 tile 
             GameObject tilePrefab = Deck.GetTile(19);
             Vector3 pos = Vector3.zero;
@@ -69,6 +71,8 @@ namespace Gameplay
                 vertex.Graph = new Graph(vertex);
                 Graphs.Add(vertex.Graph);
             }
+
+            nextPositions.AddRange(firstTile.NextAvailablePositions());
         
             Destroy(firstTile.objectDrag);
             firstTile.Deselect();
@@ -281,16 +285,43 @@ namespace Gameplay
 
         public void GetTile()
         {
-            GameObject tilePrefab = Deck.GetTileObj();   
+            GameObject tilePrefab = Deck.GetTileObj(); 
+            
             Vector3 pos = Camera.main.transform.position;
             pos.z = 0;
-        
             currentTileObject = Instantiate(tilePrefab, pos, Quaternion.identity, transform);
             tileObjects.Add(currentTileObject);
             currentTile = currentTileObject.GetComponent<Tile>();
         
             int idx = Int32.Parse(tilePrefab.name);
             currentTile.InitInstance(idx);
+            
+            HighlightAvailablePos();
+
+            if (highlightedTiles.Count == 0)
+            {
+                // rare case when a tile cannot be placed
+                RedrawTile();
+            }
+        }
+
+        private void HighlightAvailablePos()
+        {
+            List<Vector3> availablePositions = new List<Vector3>();
+            
+            foreach (var pos in nextPositions)
+            {
+                if (currentTile.CheckPlacementAt(pos))
+                {
+                    availablePositions.Add(pos);
+                }
+            }
+
+            foreach (var pos in availablePositions)
+            {
+                GameObject highlight = Instantiate(highlightedTilePrefab, pos, Quaternion.identity, transform);
+                highlightedTiles.Add(highlight);
+            }
         }
 
         public Tile SpawnTile(int tileNum, Vector2 pos)
@@ -365,6 +396,15 @@ namespace Gameplay
                 else
                 {
                     currentTile.Place();
+
+                    foreach (var highlighted in highlightedTiles)
+                    {
+                        Destroy(highlighted);
+                    }
+                    highlightedTiles.Clear();
+                    nextPositions.Remove(currentTile.transform.position);
+                    nextPositions.AddRange(currentTile.NextAvailablePositions());
+                    
                     AudioManager.PlaySound("IsPlaced");
                     Debug.LogInGame($"{GameManager.Current.CurrentPlayer.Name} placed the tile");
                     

@@ -131,19 +131,57 @@ namespace Gameplay
             transform.Rotate(Vector3.back * 90);
         }
 
-        public bool CheckPlacement()
+        public List<Vector3> NextAvailablePositions()
+        {
+            List<Vector3> positions = new List<Vector3>();
+            
+            foreach (var side in MainSides())
+            {
+                if (!Neighbours.Keys.Contains(side))
+                {
+                    positions.Add(NextPosition(side));
+                }
+            }
+
+            return positions;
+        }
+
+        public bool CheckPlacementAt(Vector3 pos)
+        {
+            Vector3 originalPos = transform.position;
+            transform.position = pos;
+
+            bool canBePlaced = false;
+
+            for (int i = 0; i < 4; i++)
+            {
+                Rotate();
+                if (!canBePlaced)
+                {
+                    canBePlaced = CheckPlacement();
+                }
+            }
+            
+            // restore the original position
+            Rotate();
+            transform.position = originalPos;
+
+            return canBePlaced;
+        }
+
+        public bool CheckPlacement(bool logInGame = false)
         {
             FindNext();
         
             if(Neighbours.Keys.Count == 0)
             {
-                Debug.LogInGame("No neighbours");
+                if(logInGame) Debug.LogInGame("No neighbours");
                 return false;
             }
         
             if (Neighbours.ContainsKey(Side.Center))
             {
-                Debug.LogInGame("Overlapping another tile");
+                if(logInGame) Debug.LogInGame("Overlapping another tile");
                 return false;
             }
         
@@ -151,7 +189,7 @@ namespace Gameplay
             {
                 if(vertices[side].Type != Neighbours[side].vertices[Opposite(side)].Type)
                 {
-                    Debug.LogInGame("Sides types do not match!");
+                    if(logInGame) Debug.LogInGame("Sides types do not match!");
                     return false;
                 }
             }
@@ -270,6 +308,31 @@ namespace Gameplay
                     }
                 }
             }
+        }
+
+        private Vector3 NextPosition(Side side)
+        {
+            Vector3 pos = transform.position;
+            
+            switch (side)
+            {
+                case Side.Top:
+                    pos.y += colliderSize.y;
+                    break;
+                case Side.Left:
+                    pos.x -= colliderSize.x;
+                    break;
+                case Side.Right:
+                    pos.x += colliderSize.x;
+                    break;
+                case Side.Bottom:
+                    pos.y -= colliderSize.y;
+                    break;
+                default:
+                    break;
+            }
+
+            return pos;
         }
     
         private void ConnectVertices(Vertex v1, Vertex v2)

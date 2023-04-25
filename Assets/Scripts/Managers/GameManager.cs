@@ -420,11 +420,6 @@ namespace Managers
                 StartCoroutine(OnlineGameplay());
             }
         }
-
-        private void OnGameStart()
-        {
-            
-        }
         
         private IEnumerator LocalGameplay()
         {
@@ -828,11 +823,15 @@ namespace Managers
     
         private void TilePlacement()
         {
+            
             pullTileButton.gameObject.SetActive(false);
 
             rotateTileButton.gameObject.SetActive(true);
             placeTileButton.gameObject.SetActive(true);
-            redrawButton.gameObject.SetActive(true);
+            
+            //this button is no longer needed because there is a mechanism
+            //for detecting if the tile can be placed at all
+            //redrawButton.gameObject.SetActive(true);
         
             /*
         pullMeepleButton.interactable = false;
