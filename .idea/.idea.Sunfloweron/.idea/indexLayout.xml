@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="ContentModelUserStore">
-    <attachedFolders />
+    <attachedFolders>
+      <Path>../../../../Users/1/AppData/Local/Unity/cache/packages/packages.unity.com/com.unity.services.friends@1.0.0-pre.1</Path>
+      <Path>../../../../Users/1/AppData/Local/Unity/cache/packages/packages.unity.com/com.unity.services.wire@1.1.1</Path>
+    </attachedFolders>
     <explicitIncludes>
       <Path>Library/PackageCache/com.unity.burst@1.6.6</Path>
       <Path>Library/PackageCache/com.unity.collab-proxy@1.17.7</Path>
@@ -21,9 +24,11 @@
       <Path>Library/PackageCache/com.unity.profiling.core@1.0.2</Path>
       <Path>Library/PackageCache/com.unity.services.authentication@2.3.1</Path>
       <Path>Library/PackageCache/com.unity.services.core@1.6.0</Path>
+      <Path>Library/PackageCache/com.unity.services.friends@1.0.0-pre.1</Path>
       <Path>Library/PackageCache/com.unity.services.lobby@1.0.3</Path>
       <Path>Library/PackageCache/com.unity.services.qos@1.1.0</Path>
       <Path>Library/PackageCache/com.unity.services.relay@1.0.5</Path>
+      <Path>Library/PackageCache/com.unity.services.wire@1.1.1</Path>
       <Path>Library/PackageCache/com.unity.settings-manager@1.0.3</Path>
       <Path>Library/PackageCache/com.unity.test-framework@1.1.31</Path>
       <Path>Library/PackageCache/com.unity.textmeshpro@3.0.6</Path>

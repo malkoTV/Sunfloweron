@@ -1,21 +1,20 @@
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using Managers;
 using TMPro;
 using UnityEngine;
 
 public class UserProfileUI : MonoBehaviour
 {
     public TMP_InputField playerNameTextInput;
+    public TMP_InputField playerIDText;
 
     public async void Start()
     {
         var localUser = await LobbyHelper.Instance.AwaitLocalUserInitialization();
-        localUser.DisplayName.onChanged += SetText;
-        
-        SetText(localUser.DisplayName.Value);
-        Debug.Log("User name " + localUser.DisplayName.Value);
+        localUser.DisplayName.onChanged += SetNameText;
+        localUser.ID.onChanged += SetIDText;
+
+        SetIDText(localUser.ID.Value);
+        SetNameText(localUser.DisplayName.Value);
+        Debug.Log("User playerName " + localUser.DisplayName.Value);
     }
 
     public void ChangeName(string text)
@@ -28,8 +27,18 @@ public class UserProfileUI : MonoBehaviour
         gameObject.SetActive(!gameObject.activeSelf);
     }
 
-    private void SetText(string text)
+    private void SetNameText(string playerName)
     {
-        playerNameTextInput.text = text;
+        playerNameTextInput.text = playerName;
+    }
+
+    private void SetIDText(string playerID)
+    {
+        playerIDText.text = playerID;
+    }
+
+    public void CopyPlayerID()
+    {
+        GUIUtility.systemCopyBuffer = playerIDText.text;
     }
 }

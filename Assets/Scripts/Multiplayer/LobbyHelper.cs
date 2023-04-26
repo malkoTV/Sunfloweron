@@ -7,6 +7,7 @@ using Managers;
 using ParrelSync;
 using Unity.Netcode;
 using Unity.Services.Authentication;
+using Unity.Services.Friends;
 using Unity.Services.Lobbies;
 using Unity.Services.Lobbies.Models;
 using Unity.Tutorials.Core.Editor;
@@ -87,8 +88,9 @@ public class LobbyHelper : NetworkBehaviour
         serviceProfileName = $"{serviceProfileName}_{ClonesManager.GetCurrentProject().name}";
 #endif
         await Authentication.Authenticate(serviceProfileName);
+        await FriendsService.Instance.InitializeAsync();
         
-        Debug.Log("Service Profile Name " + serviceProfileName);
+        Debug.Log("Service Profile NameText " + serviceProfileName);
         Debug.Log("Player ID " + Authentication.PlayerId);
 
         AuthenticatePlayer();
@@ -105,10 +107,10 @@ public class LobbyHelper : NetworkBehaviour
     {
         if (string.IsNullOrWhiteSpace(name))
         {
-            Debug.Log("Empty Name not allowed.");
+            Debug.Log("Empty NameText not allowed.");
             /*
             LogHandlerSettings.Instance.SpawnErrorPopup(
-                "Empty Name not allowed."); // Lobby error type, then HTTP error type.
+                "Empty NameText not allowed."); // Lobby error type, then HTTP error type.
             */
             return;
         }

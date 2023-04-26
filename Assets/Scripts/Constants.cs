@@ -2,7 +2,7 @@
 
 public class Constants
 {
-    public const string PlayerName = "Player Name";
+    public const string PlayerName = "Player NameText";
     public const string JoinKey = "j";
     public const string GameTypeKey = "t";
 }

@@ -26,7 +26,7 @@ public class CreatePlayersUI : MonoBehaviour
         for (int i = 0; i < GameManager.MaxPlayers; i++)
         {
             var player = playerNames[i];
-            TMP_InputField inputField = player.Find("Name").GetComponent<TMP_InputField>();
+            TMP_InputField inputField = player.Find("NameText").GetComponent<TMP_InputField>();
             playerNameTextInput.Add(inputField);
             
             player.Find("Color icon").GetComponent<Image>().color 
