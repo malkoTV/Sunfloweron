@@ -1,0 +1,137 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: StringTable Shared Data
+  m_EditorClassIdentifier: 
+  m_TableCollectionName: StringTable
+  m_TableCollectionNameGuidString: 0c6e14e59c3b2c54abb7b67935b6a9e1
+  m_Entries:
+  - m_Id: 2156736311296
+    m_Key: play_btn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17883413377024
+    m_Key: rules_btn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18640162287616
+    m_Key: save_slot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20323328094208
+    m_Key: local
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20727348621312
+    m_Key: online
+    m_Metadata:
+      m_Items: []
+  - m_Id: 50052651315200
+    m_Key: back_btn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 50473180622848
+    m_Key: join_global_btn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51106046570496
+    m_Key: enter_invite_btn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51546289106944
+    m_Key: new_game_btn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52457514233856
+    m_Key: friends_tab
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52676024889344
+    m_Key: requests_tab
+    m_Metadata:
+      m_Items: []
+  - m_Id: 53106184318976
+    m_Key: blocked_tab
+    m_Metadata:
+      m_Items: []
+  - m_Id: 53453523021824
+    m_Key: add_friend_tab
+    m_Metadata:
+      m_Items: []
+  - m_Id: 53827239702528
+    m_Key: global_games_h
+    m_Metadata:
+      m_Items: []
+  - m_Id: 54112385265664
+    m_Key: games_won_h
+    m_Metadata:
+      m_Items: []
+  - m_Id: 54327548866560
+    m_Key: total_score_h
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55049170481152
+    m_Key: lobby_name_h
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55262165626880
+    m_Key: invite_code_h
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56460218232832
+    m_Key: L
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56601444642816
+    m_Key: join_game_h
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56889324892160
+    m_Key: join_btn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 59790202007552
+    m_Key: create_game_h
+    m_Metadata:
+      m_Items: []
+  - m_Id: 60429200027648
+    m_Key: name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 60910869704704
+    m_Key: type
+    m_Metadata:
+      m_Items: []
+  - m_Id: 61302282153984
+    m_Key: players_h
+    m_Metadata:
+      m_Items: []
+  - m_Id: 61539063197696
+    m_Key: private
+    m_Metadata:
+      m_Items: []
+  - m_Id: 61696852914176
+    m_Key: create_btn
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 8447237316724654129
+  references:
+    version: 2
+    RefIds:
+    - rid: 8447237316724654129
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables,
+        asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1682671450080

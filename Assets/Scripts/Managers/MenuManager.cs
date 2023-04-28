@@ -21,11 +21,14 @@ public class MenuManager : MonoBehaviour
     public GameObject onlineOptionsPanel;
     public Image gameLogo;
     private Vector3 startPos;
+
+    public LocaleSelector localeSelector;
     
     #region Unity Methods
 
     private void Awake()
     {
+        localeSelector.LoadLocale();
         startPos = gameLogo.transform.localPosition;
     }
 
