@@ -15,6 +15,8 @@ using Unity.Services.Relay;
 using Unity.Services.Relay.Models;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.SceneManagement;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
@@ -148,6 +150,10 @@ namespace Managers
 
             localPlayer = new LocalPlayer("", 0, false, "LocalPlayer");
 
+            LobbyManager.CurrentLobbyRefreshed += OnCurrentLobbyRefreshed;
+            LobbyManager.LobbyConnectionLost += OnConnectionLost;
+            LobbyManager.LobbyConnectionFound += OnConnectionFound;
+            
             CardDeck.Initialize();
 
             board = Instantiate(boardPrefab).GetComponent<Board>();
@@ -200,6 +206,8 @@ namespace Managers
             newGame = false;
 
             Player.idGen = 100;
+
+            LobbyManager.CurrentLobbyRefreshed -= OnCurrentLobbyRefreshed;
         }
 
         #endregion
@@ -216,6 +224,7 @@ namespace Managers
         private NetworkedDataStore dataStore = default;
         
         public static int expectedPlayerCount; // Used by the host, but we can't call the RPC until the network connection completes.
+        public int currentPlayerCount;
         private bool hasConnected = false;
 
         private int timeout = 10;
@@ -321,6 +330,89 @@ namespace Managers
             }
         }
 
+        private void OnCurrentLobbyRefreshed(Lobby lobby, bool isHost)
+        {
+            // if a client suddenly disconnected -> wait
+            // if the server-client suddenly disconnected -> auto ownership transfer
+            // then lobby is DEFINITELY not null & we can do the host checks
+            
+            if (lobby == null)
+            {
+                // if a client can't find a lobby
+#pragma warning disable 4014
+                OnConnectionLost();
+#pragma warning restore 4014
+                return;
+            }
+            
+            if (isHost)
+            {
+                if (currentPlayerCount > lobby.Players.Count)
+                {
+                    //detected client connected
+                    OnClientReconnected();
+                }
+                else if (currentPlayerCount < lobby.Players.Count)
+                {
+                    //detected client disconnected
+                    OnClientDisconnected();
+                }
+
+                currentPlayerCount = lobby.Players.Count;
+            
+                if (expectedPlayerCount != lobby.Players.Count)
+                {
+                    //waiting for clients to reconnect
+                }
+            }
+        }
+
+        private void OnClientDisconnected()
+        {
+            // pause the game (UI will cover & prevent actions)
+            // start the waiting timer -> on finished action
+            // on finished -> update expected players count
+            
+            Timer timer = gameObject.AddComponent<Timer>();
+            string str = LocalizationSettings.StringDatabase
+                .GetLocalizedString("StringTable",
+                    "waiting_reconnect_client");
+            timer.Initialize(str, LobbyManager.ReconnectionInterval, () => UpdatePlayersCount(currentPlayerCount));
+            TimerUI.ShowTimer_Static(timer);
+            
+            //dim the UI of the disconnected client
+        }
+
+        private void OnClientReconnected()
+        {
+            // unpause the game (hide the timer UI)
+            GetComponent<Timer>()?.Stop();
+            TimerUI.HideTimer_Static();
+        }
+
+        private void OnConnectionLost()
+        {
+            // pause the game (UI will cover & prevent actions)
+            
+            // try to reconnect for 30 seconds
+            // if failed -> display an error
+            // exit gameplay scene (after "ok")
+            
+            Timer timer = gameObject.AddComponent<Timer>();
+            string str = LocalizationSettings.StringDatabase
+                .GetLocalizedString("StringTable",
+                    "waiting_reconnect_local");
+            timer.Initialize(str, LobbyManager.ReconnectionInterval, ExitGame);
+            TimerUI.ShowTimer_Static(timer);
+        }
+
+        private void OnConnectionFound()
+        {
+            // unpause the game (hide the timer UI)
+            GetComponent<Timer>()?.Stop();
+            TimerUI.HideTimer_Static();
+        }
+        
         #endregion
 
         #region Methods
@@ -374,6 +466,43 @@ namespace Managers
         private void BindPlayers_ClientRpc(ulong[] ids)
         {
             BindPlayersOnline(ids);
+        }
+
+        private void UpdatePlayersCount(int newPlayersCount)
+        {
+            if (newPlayersCount < 2)
+            {
+                //quit the game because there are not enough players
+                ExitGame();
+            }
+            else
+            {
+                ulong[] connectedIDs = NetworkManager.Singleton.ConnectedClients.Keys.ToArray();
+                List<Player> connectedPlayers = new List<Player>(connectedIDs.Length);
+                List<Player> disconnectedPlayers = new List<Player>(connectedIDs.Length);
+                foreach (var player in Players)
+                {
+                    if (connectedIDs.Contains(player.ID))
+                    {
+                        connectedPlayers.Add(player);
+                    }
+                    else
+                    {
+                        disconnectedPlayers.Add(player);
+                    }
+                }
+
+                foreach (var player in disconnectedPlayers)
+                {
+                    player.PlayerUI.gameObject.SetActive(false);
+                    if (currentPayerIndex == Players.IndexOf(player))
+                    {
+                        ForceEndTurn();
+                    }
+                }
+
+                Players = connectedPlayers;
+            }
         }
 
         public void LoadSavedGame(SaveData save)
@@ -643,6 +772,43 @@ namespace Managers
         private void NewTurn_ClientRpc(ClientRpcParams clientRpcParams = default)
         {
             pullTileButton.gameObject.SetActive(true);
+        }
+
+        private void ForceEndTurn()
+        {
+            //delete the unplaced cards or meeples if present
+            if (board.currentTile != null)
+            {
+                //put back the tile
+                board.TossTile();
+            }
+
+            if (board.currentMeeple != null)
+            {
+                //return meeple
+                board.SkipMeeple();
+            }
+
+            switch (TurnState)
+            {
+                case TurnState.Started:
+                    TurnState = TurnState.Over;
+                    break;
+                case TurnState.WaitingForTile:
+                    TurnState = TurnState.Over;
+                    break;
+                case TurnState.TilePlaced:
+                case TurnState.WaitingForMeeple:
+                    TurnState = TurnState.MeeplePlaced;
+                    break;
+                case TurnState.MeeplePlaced:
+                    break;
+                case TurnState.Over:
+                    break;
+                default:
+                    TurnState = TurnState.Over;
+                    break;
+            }
         }
 
         [ServerRpc(RequireOwnership = true)]
@@ -932,6 +1098,12 @@ namespace Managers
             Debug.Log("Saved game");
             
             //todo load menu scene without title animation ?
+            SceneManager.LoadSceneAsync("MenuScene");
+        }
+
+        public void ExitGame()
+        {
+            //todo add a confirmation box
             SceneManager.LoadSceneAsync("MenuScene");
         }
 

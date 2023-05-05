@@ -18,12 +18,39 @@ public static class LobbyManager
 {
     private const int HeartbeatInterval = 15;
     private const int LobbyRefreshRate = 2; // Rate limits at 2
+    public const int ReconnectionInterval = 30;
+    private const int ReconnectionRate = 2;
 
     public static bool InLobby => CurrentLobby != null;
     public static Lobby CurrentLobby;
 
     private static UnityTransport transport;
-    private static CancellationTokenSource heartbeatSource, updateLobbySource;
+    private static CancellationTokenSource heartbeatSource;
+    private static CancellationTokenSource updateLobbySource;
+    private static CancellationTokenSource reconnectionSource;
+    
+    // lobby rate limits - https://docs.unity.com/lobby/en/manual/rate-limits
+    private static ServiceRateLimiter queryLobbyCooldown = new ServiceRateLimiter(1, 1f);
+    private static ServiceRateLimiter createLobbyCooldown = new ServiceRateLimiter(2, 6f);
+    private static ServiceRateLimiter joinLobbyCooldown = new ServiceRateLimiter(2, 6f);
+    private static ServiceRateLimiter quickJoinCooldown = new ServiceRateLimiter(1, 10f);
+    //private static ServiceRateLimiter getLobbyCooldown = new ServiceRateLimiter(1, 1f);
+    private static ServiceRateLimiter deleteLobbyCooldown = new ServiceRateLimiter(2, 1f);
+    private static ServiceRateLimiter updateLobbyCooldown = new ServiceRateLimiter(5, 5f);
+    //private static ServiceRateLimiter updatePlayerCooldown = new ServiceRateLimiter(5, 5f);
+    private static ServiceRateLimiter leaveLobbyOrRemovePlayer = new ServiceRateLimiter(5, 1);
+    
+    // relay rate limits - https://docs.unity.com/relay/en/manual/rate-limits
+    private static ServiceRateLimiter createRelayCooldown = new ServiceRateLimiter(1, 1f);
+    //private static ServiceRateLimiter createRelayJoinCodeCooldown = new ServiceRateLimiter(1, 1f);
+    private static ServiceRateLimiter joinRelayCooldown = new ServiceRateLimiter(1, 1f);
+    //private static ServiceRateLimiter listRelayRegionsCooldown = new ServiceRateLimiter(1, 1f);
+    
+    // heartbeat cooldown limits
+    private static ServiceRateLimiter heartBeatCooldown = new ServiceRateLimiter(5, 30);
+    private static Task heartBeatTask;
+    
+    private static Task reconnectionTask;
 
     private static UnityTransport Transport
     {
@@ -32,6 +59,8 @@ public static class LobbyManager
     }
 
     public static event Action<Lobby, bool> CurrentLobbyRefreshed;
+    public static event Action LobbyConnectionLost;
+    public static event Action LobbyConnectionFound;
 
     public static void ResetStatics()
     {
@@ -56,6 +85,12 @@ public static class LobbyManager
 
     public static async Task<Lobby> CreateLobbyWithAllocation(LobbyData data, LocalPlayer localUser)
     {
+        if (createRelayCooldown.IsCoolingDown) return null;
+        await createRelayCooldown.QueueUntilCooldown();
+        
+        if (createLobbyCooldown.IsCoolingDown) return null;
+        await createLobbyCooldown.QueueUntilCooldown();
+
         try
         {
             // Create a relay allocation and generate a join code to share with the Lobby
@@ -102,15 +137,8 @@ public static class LobbyManager
 
     public static async Task<Lobby> CreateLobbyAsync(LobbyData data, LocalPlayer localUser)
     {
-        /*
-         //todo implement cooldown
-        if (m_CreateCooldown.IsCoolingDown)
-        {
-            Debug.LogWarning("Create Lobby hit the rate limit.");
-            return null;
-        }
-
-        await m_CreateCooldown.QueueUntilCooldown();*/
+        if (createLobbyCooldown.IsCoolingDown) return null;
+        await createLobbyCooldown.QueueUntilCooldown();
 
         try
         {
@@ -145,6 +173,9 @@ public static class LobbyManager
 
     public static async Task<List<Lobby>> GatherLobbies()
     {
+        if (queryLobbyCooldown.IsCoolingDown) return null;
+        await queryLobbyCooldown.QueueUntilCooldown();
+        
         var options = new QueryLobbiesOptions
         {
             Count = 15,
@@ -195,6 +226,12 @@ public static class LobbyManager
 
     public static async Task<Lobby> JoinLobbyWithAllocation(string lobbyId, string lobbyCode, LocalPlayer localUser)
     {
+        if (joinRelayCooldown.IsCoolingDown) return null;
+        await joinRelayCooldown.QueueUntilCooldown();
+        
+        if (joinLobbyCooldown.IsCoolingDown) return null;
+        await joinLobbyCooldown.QueueUntilCooldown();
+        
         string uasId = AuthenticationService.Instance.PlayerId;
         var playerData = CreateInitialPlayerData(localUser);
 
@@ -221,19 +258,12 @@ public static class LobbyManager
         return CurrentLobby;
     }
 
-    /*
-     //todo add quick join -> filter by game type
-    public async Task<Lobby> QuickJoinLobbyAsync(LocalPlayer localUser, GameType limitToColor = LobbyColor.None)
+    public static async Task<Lobby> QuickJoinLobbyAsync(LocalPlayer localUser, GameType limitToColor = GameType.Regular)
     {
-        //We dont want to queue a quickjoin
-        if (m_QuickJoinCooldown.IsCoolingDown)
-        {
-            UnityEngine.Debug.LogWarning("Quick Join Lobby hit the rate limit.");
-            return null;
-        }
+        if (quickJoinCooldown.IsCoolingDown) return null;
+        await quickJoinCooldown.QueueUntilCooldown();
 
-        await m_QuickJoinCooldown.QueueUntilCooldown();
-        var filters = LobbyColorToFilters(limitToColor);
+        var filters = LobbyTypeToFilters(limitToColor);
         string uasId = AuthenticationService.Instance.PlayerId;
 
         var joinRequest = new QuickJoinLobbyOptions
@@ -242,29 +272,124 @@ public static class LobbyManager
             Player = new Player(id: uasId, data: CreateInitialPlayerData(localUser))
         };
 
-        return m_CurrentLobby = await LobbyService.Instance.QuickJoinLobbyAsync(joinRequest);
-    }*/
+        return CurrentLobby = await LobbyService.Instance.QuickJoinLobbyAsync(joinRequest);
+    }
 
-    
-    public static async Task LeaveLobby()
+    public static async Task UpdateLobbyLobbyDataAsync(string lobbyId, string lobbyName, int maxPlayers)
     {
+        try
+        {
+            UpdateLobbyOptions options = new UpdateLobbyOptions();
+            options.Name = lobbyName;
+            options.MaxPlayers = (maxPlayers > 1) ? maxPlayers : options.MaxPlayers;
+
+            //Ensure you sign-in before calling Authentication Instance
+            //See IAuthenticationService interface
+            options.HostId = AuthenticationService.Instance.PlayerId;
+
+            var lobby = await LobbyService.Instance.UpdateLobbyAsync(lobbyId, options);
+            CurrentLobby = lobby;
+        }
+        catch (LobbyServiceException e)
+        {
+            Debug.Log(e);
+        }
+    }
+    
+    public static async Task LeaveLobbyAsync()
+    {
+        await leaveLobbyOrRemovePlayer.QueueUntilCooldown();
+        await deleteLobbyCooldown.QueueUntilCooldown();
+        if (!InLobby) return;
+        
         heartbeatSource?.Cancel();
         updateLobbySource?.Cancel();
 
-        if (CurrentLobby != null)
-            try
+        try
+        {
+            if (CurrentLobby.HostId == Authentication.PlayerId)
             {
-                if (CurrentLobby.HostId == Authentication.PlayerId)
-                    await Lobbies.Instance.DeleteLobbyAsync(CurrentLobby.Id);
-                else await Lobbies.Instance.RemovePlayerAsync(CurrentLobby.Id, Authentication.PlayerId);
-                CurrentLobby = null;
+                await Lobbies.Instance.DeleteLobbyAsync(CurrentLobby.Id);
             }
-            catch (Exception e)
+            else
             {
-                Debug.Log(e);
+                await Lobbies.Instance.RemovePlayerAsync(CurrentLobby.Id, Authentication.PlayerId);
             }
+                
+            CurrentLobby = null;
+        }
+        catch (Exception e)
+        {
+            Debug.Log(e);
+        }
     }
     
+    public static async Task DeleteLobbyAsync()
+    {
+        if (!InLobby) return;
+        await deleteLobbyCooldown.QueueUntilCooldown();
+
+        await LobbyService.Instance.DeleteLobbyAsync(CurrentLobby.Id);
+    }
+    
+    private static List<QueryFilter> LobbyTypeToFilters(GameType limitToColor)
+    {
+        List<QueryFilter> filters = new List<QueryFilter>();
+        if (limitToColor == GameType.Regular)
+            filters.Add(new QueryFilter(QueryFilter.FieldOptions.N1, ((int)GameType.Regular).ToString(),
+                QueryFilter.OpOptions.EQ));
+        return filters;
+    }
+
+    #region Reconnection
+
+    private static async void PeriodicallyReconnectToLobby(string lobbyID)
+    {
+        int reconnectionTime = ReconnectionInterval;
+        reconnectionSource = new CancellationTokenSource();
+        await Task.Delay(ReconnectionRate * 1000);
+        
+        while (!reconnectionSource.IsCancellationRequested && reconnectionTime > 0)
+        {
+            Lobby lobby = await LobbyService.Instance.ReconnectToLobbyAsync(lobbyID);
+            if (lobby != null)
+            {
+                LobbyConnectionFound?.Invoke();
+                reconnectionSource.Cancel();
+            }
+            await Task.Delay(ReconnectionRate * 1000);
+            reconnectionTime -= ReconnectionRate;
+            Debug.Log("Reconnecting lobby");
+        }
+    }
+
+    #endregion
+
+    #region Refresh Lobby
+
+    private static async void PeriodicallyRefreshLobby(bool isHost = false)
+    {
+        updateLobbySource = new CancellationTokenSource();
+        await Task.Delay(LobbyRefreshRate * 1000);
+        while (!updateLobbySource.IsCancellationRequested && CurrentLobby != null)
+        {
+            Lobby lobby = await Lobbies.Instance.GetLobbyAsync(CurrentLobby.Id);
+            CurrentLobbyRefreshed?.Invoke(CurrentLobby, isHost);
+            if (lobby == null)
+            {
+                PeriodicallyReconnectToLobby(CurrentLobby.Id);
+                LobbyConnectionLost?.Invoke();
+                updateLobbySource.Cancel();
+            }
+            await Task.Delay(LobbyRefreshRate * 1000);
+            Debug.Log("Refreshing lobby");
+        }
+    }
+
+    #endregion
+    
+    #region HeartBeat
+
     private static async void Heartbeat()
     {
         heartbeatSource = new CancellationTokenSource();
@@ -275,45 +400,28 @@ public static class LobbyManager
         }
     }
 
-    private static async void PeriodicallyRefreshLobby(bool isHost = false)
+    // Since the LobbyManager maintains the "connection" to the lobby,
+    // we will continue to heartbeat until host leaves.
+    private static async Task SendHeartbeatPingAsync()
     {
-        updateLobbySource = new CancellationTokenSource();
-        await Task.Delay(LobbyRefreshRate * 1000);
-        while (!updateLobbySource.IsCancellationRequested && CurrentLobby != null)
-        {
-            CurrentLobby = await Lobbies.Instance.GetLobbyAsync(CurrentLobby.Id);
-            CurrentLobbyRefreshed?.Invoke(CurrentLobby, isHost);
-            await Task.Delay(LobbyRefreshRate * 1000);
-        }
-    }
-
-    #region HeartBeat
-
-    static ServiceRateLimiter m_HeartBeatCooldown = new ServiceRateLimiter(5, 30);
-    static Task m_HeartBeatTask;
-
-//Since the LobbyManager maintains the "connection" to the lobby, we will continue to heartbeat until host leaves.
-static async Task SendHeartbeatPingAsync()
-    {
-        /*
-        if (!InLobby())
-            return;*/
-
-        if (m_HeartBeatCooldown.IsCoolingDown)
+        if (!InLobby)
             return;
-        await m_HeartBeatCooldown.QueueUntilCooldown();
+
+        if (heartBeatCooldown.IsCoolingDown)
+            return;
+        await heartBeatCooldown.QueueUntilCooldown();
 
         await LobbyService.Instance.SendHeartbeatPingAsync(CurrentLobby.Id);
     }
 
-static void StartHeartBeat()
+    private static void StartHeartBeat()
     {
 #pragma warning disable 4014
-        m_HeartBeatTask = HeartBeatLoop();
+        heartBeatTask = HeartBeatLoop();
 #pragma warning restore 4014
     }
 
-static async Task HeartBeatLoop()
+    private static async Task HeartBeatLoop()
     {
         while (CurrentLobby != null)
         {
@@ -325,17 +433,6 @@ static async Task HeartBeatLoop()
     #endregion
 }
 
-public class RelayJoinData
-{
-    public string IPv4Address { get; set; }
-    public ushort Port { get; set; }
-    public Guid AllocationID { get; set; }
-    public byte[] AllocationIDBytes { get; set; }
-    public byte[] ConnectionData { get; set; }
-    public object HostConnectionData { get; set; }
-    public byte[] Key { get; set; }
-}
-
 public struct LobbyData
 {
     public string Name;
@@ -344,25 +441,24 @@ public struct LobbyData
     public bool IsPrivate;
 }
 
-//Manages the Amount of times you can hit a service call.
-//Adds a buffer to account for ping times.
-//Will Queue the latest overflow task for when the cooldown ends.
-//Created to mimic the way rate limits are implemented Here:  https://docs.unity.com/lobby/rate-limits.html
+// Manages the Amount of times you can hit a service call.
+// UGS has limits for service calls
+// Adds a buffer to account for ping times.
+// Will Queue the latest overflow task for when the cooldown ends.
 public class ServiceRateLimiter
 {
     public Action<bool> onCooldownChange;
     public readonly int coolDownMS;
     public bool TaskQueued { get; private set; } = false;
 
-    readonly int m_ServiceCallTimes;
-    bool m_CoolingDown = false;
-    int m_TaskCounter;
+    private readonly int serviceCallTimes;
+    private bool coolingDown = false;
+    private int taskCounter;
 
-    //(If you're still getting rate limit errors, try increasing the pingBuffer)
     public ServiceRateLimiter(int callTimes, float coolDown, int pingBuffer = 100)
     {
-        m_ServiceCallTimes = callTimes;
-        m_TaskCounter = m_ServiceCallTimes;
+        serviceCallTimes = callTimes;
+        taskCounter = serviceCallTimes;
         coolDownMS =
             Mathf.CeilToInt(coolDown * 1000) +
             pingBuffer;
@@ -370,16 +466,16 @@ public class ServiceRateLimiter
 
     public async Task QueueUntilCooldown()
     {
-        if (!m_CoolingDown)
+        if (!coolingDown)
         {
 #pragma warning disable 4014
             ParallelCooldownAsync();
 #pragma warning restore 4014
         }
 
-        m_TaskCounter--;
+        taskCounter--;
 
-        if (m_TaskCounter > 0)
+        if (taskCounter > 0)
         {
             return;
         }
@@ -389,7 +485,7 @@ public class ServiceRateLimiter
         else
             return;
 
-        while (m_CoolingDown)
+        while (coolingDown)
         {
             await Task.Delay(10);
         }
@@ -401,18 +497,18 @@ public class ServiceRateLimiter
         await Task.Delay(coolDownMS);
         IsCoolingDown = false;
         TaskQueued = false;
-        m_TaskCounter = m_ServiceCallTimes;
+        taskCounter = serviceCallTimes;
     }
 
     public bool IsCoolingDown
     {
-        get => m_CoolingDown;
+        get => coolingDown;
         private set
         {
-            if (m_CoolingDown != value)
+            if (coolingDown != value)
             {
-                m_CoolingDown = value;
-                onCooldownChange?.Invoke(m_CoolingDown);
+                coolingDown = value;
+                onCooldownChange?.Invoke(coolingDown);
             }
         }
     }

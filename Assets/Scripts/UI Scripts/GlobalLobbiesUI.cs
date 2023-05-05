@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using TMPro;
 using UnityEngine;
 
 public class GlobalLobbiesUI : MonoBehaviour
@@ -10,6 +11,7 @@ public class GlobalLobbiesUI : MonoBehaviour
     [SerializeField] private Transform lobbyParent;
     [SerializeField] private GameObject noLobbiesText;
     [SerializeField] private float lobbyRefreshRate = 2;
+    [SerializeField] public TMP_Dropdown typeDropdown;
 
     private readonly List<LobbyUI> currentLobbySpawns = new();
     private float nextRefreshTime;

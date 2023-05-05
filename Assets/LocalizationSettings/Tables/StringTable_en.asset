@@ -122,6 +122,18 @@ MonoBehaviour:
     m_Localized: Create
     m_Metadata:
       m_Items: []
+  - m_Id: 1838281868210176
+    m_Localized: Quick Join
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2588793920057344
+    m_Localized: Witing for a player
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2588916028829696
+    m_Localized: Waiting to reconnect
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

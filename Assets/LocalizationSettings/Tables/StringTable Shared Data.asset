@@ -87,10 +87,6 @@ MonoBehaviour:
     m_Key: invite_code_h
     m_Metadata:
       m_Items: []
-  - m_Id: 56460218232832
-    m_Key: L
-    m_Metadata:
-      m_Items: []
   - m_Id: 56601444642816
     m_Key: join_game_h
     m_Metadata:
@@ -121,6 +117,18 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 61696852914176
     m_Key: create_btn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1838281868210176
+    m_Key: quick_join_btn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2588793920057344
+    m_Key: waiting_reconnect_client
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2588916028829696
+    m_Key: waiting_reconnect_local
     m_Metadata:
       m_Items: []
   m_Metadata:

@@ -19,6 +19,7 @@ public class WaitingRoomUI : MonoBehaviour
     private Lobby currentLobby;
 
     public event Action NextClicked;
+    public event Action BackClicked;
 
     public void OnEnable()
     {
@@ -75,5 +76,12 @@ public class WaitingRoomUI : MonoBehaviour
     {
         NextClicked?.Invoke();
         //SceneManager.LoadSceneAsync("GameplayScene");
+    }
+
+    public void Back_OnClick()
+    {
+        gameObject.SetActive(false);
+        //LobbyManager.CurrentLobbyRefreshed -= OnCurrentLobbyRefreshed;
+        BackClicked?.Invoke();
     }
 }

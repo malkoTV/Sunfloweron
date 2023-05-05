@@ -216,7 +216,9 @@ namespace Gameplay
         public override void OnDestroy() 
         {
             base.OnDestroy();
-            LobbyManager.LeaveLobby();
+#pragma warning disable 4014
+            LobbyManager.LeaveLobbyAsync();
+#pragma warning restore 4014
             if(NetworkManager.Singleton != null )NetworkManager.Singleton.Shutdown();
         }
 
@@ -274,6 +276,7 @@ namespace Gameplay
         {
             if (IsOnline)
             {
+                Debug.Log("In Lobby: " + LobbyManager.InLobby);
                 RequestTile_ServerRpc();
             }
             else
