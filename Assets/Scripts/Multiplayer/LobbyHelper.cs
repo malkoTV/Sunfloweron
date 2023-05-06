@@ -12,6 +12,7 @@ using Unity.Services.Lobbies;
 using Unity.Services.Lobbies.Models;
 using Unity.Tutorials.Core.Editor;
 using UnityEngine;
+using UnityEngine.Localization.Settings;
 using UnityEngine.SceneManagement;
 using Debug = UnityEngine.Debug;
 
@@ -107,23 +108,26 @@ public class LobbyHelper : NetworkBehaviour
         return localPlayer;
     }
     
-    public void SetLocalUserName(string name)
+    public async void SetLocalUserName(string playerName)
     {
-        if (string.IsNullOrWhiteSpace(name))
+        if (string.IsNullOrWhiteSpace(playerName))
         {
-            //todo display a pop up
+            string str = LocalizationSettings.StringDatabase
+                .GetLocalizedString("StringTable",
+                    "name_empty");
+            ConfirmationDialog.InitializeOK_Static(str, null);
             Debug.Log("Empty NameText not allowed.");
             return;
         }
-
-        localPlayer.DisplayName.Value = name;
-        PlayerPrefs.SetString(Constants.PlayerName, name);
+        
+        playerName = await AuthenticationService.Instance.UpdatePlayerNameAsync(playerName);
+        localPlayer.DisplayName.Value = playerName;
     }
     
     private void AuthenticatePlayer()
     {
         var localId = AuthenticationService.Instance.PlayerId;
-        string playerName = PlayerPrefs.GetString(Constants.PlayerName);
+        string playerName = AuthenticationService.Instance.PlayerName;
 
         if (playerName.IsNullOrEmpty())
         {
@@ -218,7 +222,10 @@ public class LobbyHelper : NetworkBehaviour
             catch (Exception e)
             {
                 Debug.LogError(e);
-                Carcassonne.Debug.ShowError("Failed creating Lobby");
+                string str = LocalizationSettings.StringDatabase
+                    .GetLocalizedString("StringTable",
+                        "lobby_failed_creation");
+                ConfirmationDialog.InitializeOK_Static(str, null);
             }
         }
     }

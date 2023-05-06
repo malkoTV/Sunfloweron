@@ -440,7 +440,6 @@ namespace Gameplay
 
         public void TossTile()
         {
-            //todo remove this method because it is not used -> Redraw tile instead
             if (IsOnline)
             {
                 TossTile_ServerRpc();

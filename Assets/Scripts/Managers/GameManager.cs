@@ -58,9 +58,6 @@ namespace Managers
     
         [SerializeField]
         private GameObject gameOverObj;
-
-        [SerializeField] 
-        private CreatePlayersUI playersUI;
     
         [Header("Buttons Tile")]
         [SerializeField] private Button pullTileButton;
@@ -200,10 +197,14 @@ namespace Managers
 
         private void OnDisable()
         {
-            //todo save the current save
+            if (CurrentSave != null)
+            {
+                SavingSystem.Save(CurrentSave);
+                Debug.Log("Saved game");
+                newGame = false;
+            }
 
             CurrentSave = null;
-            newGame = false;
 
             Player.idGen = 100;
 
@@ -239,7 +240,7 @@ namespace Managers
             {
                 try
                 {
-                    Destroy(playersUI.gameObject);
+                    Destroy(createPlayersUI.gameObject);
 
                     localUserData = new PlayerData("", NetworkManager.Singleton.LocalClientId);
 
@@ -251,7 +252,10 @@ namespace Managers
                 {
                     Debug.LogInGame($"Error joining lobby : {exception} ");
                     
-                    //todo return to main scene
+                    string str = LocalizationSettings.StringDatabase
+                        .GetLocalizedString("StringTable",
+                            "lobby_failed");
+                    ConfirmationDialog.InitializeOK_Static(str, ExitGame);
                 }
             }
         } 
@@ -377,7 +381,12 @@ namespace Managers
             string str = LocalizationSettings.StringDatabase
                 .GetLocalizedString("StringTable",
                     "waiting_reconnect_client");
-            timer.Initialize(str, LobbyManager.ReconnectionInterval, () => UpdatePlayersCount(currentPlayerCount));
+            timer.Initialize(str, LobbyManager.ReconnectionInterval, 
+                () =>
+                {
+                    UpdatePlayersCount(currentPlayerCount);
+                    Destroy(timer);
+                });
             TimerUI.ShowTimer_Static(timer);
             
             //dim the UI of the disconnected client
@@ -402,7 +411,14 @@ namespace Managers
             string str = LocalizationSettings.StringDatabase
                 .GetLocalizedString("StringTable",
                     "waiting_reconnect_local");
-            timer.Initialize(str, LobbyManager.ReconnectionInterval, ExitGame);
+            timer.Initialize(str, LobbyManager.ReconnectionInterval, () =>
+            {
+                string str = LocalizationSettings.StringDatabase
+                    .GetLocalizedString("StringTable",
+                        "connection_not_found");
+                ConfirmationDialog.InitializeOK_Static(str, ExitGame);
+                Destroy(timer);
+            });
             TimerUI.ShowTimer_Static(timer);
         }
 
@@ -473,7 +489,10 @@ namespace Managers
             if (newPlayersCount < 2)
             {
                 //quit the game because there are not enough players
-                ExitGame();
+                string str = LocalizationSettings.StringDatabase
+                    .GetLocalizedString("StringTable",
+                        "not_enough_players");
+                ConfirmationDialog.InitializeOK_Static(str, ExitGame);
             }
             else
             {
@@ -1068,42 +1087,41 @@ namespace Managers
 
         public void Menu()
         {
-            //todo display confirmation dialog
-            
-            StopCoroutine(gameplay);
-
-            int lastPlayerId;
-
-            switch (TurnState)
+            string str = LocalizationSettings.StringDatabase
+                .GetLocalizedString("StringTable",
+                    "exit_game");
+            ConfirmationDialog.InitializeConfirmation_Static(str, () =>
             {
-                //on start new turn the player index will be incremented
-                //so we have to get the previous player in some cases
-                case TurnState.TilePlaced:
-                case TurnState.WaitingForMeeple:
-                case TurnState.MeeplePlaced:
-                case TurnState.Over:
-                    lastPlayerId = (int)CurrentPlayer.ID;
-                    break;
-                case TurnState.Started:
-                case TurnState.WaitingForTile:
-                    lastPlayerId = (int)GetPrevPlayer().ID;
-                    break;
-                default:
-                    lastPlayerId = (int)CurrentPlayer.ID;
-                    break;
-            }
+                StopCoroutine(gameplay);
 
-            CurrentSave.lastPlayerID = lastPlayerId;
-            SavingSystem.Save(CurrentSave);
-            Debug.Log("Saved game");
-            
-            //todo load menu scene without title animation ?
-            SceneManager.LoadSceneAsync("MenuScene");
+                int lastPlayerId;
+
+                switch (TurnState)
+                {
+                    //on start new turn the player index will be incremented
+                    //so we have to get the previous player in some cases
+                    case TurnState.TilePlaced:
+                    case TurnState.WaitingForMeeple:
+                    case TurnState.MeeplePlaced:
+                    case TurnState.Over:
+                        lastPlayerId = (int)CurrentPlayer.ID;
+                        break;
+                    case TurnState.Started:
+                    case TurnState.WaitingForTile:
+                        lastPlayerId = (int)GetPrevPlayer().ID;
+                        break;
+                    default:
+                        lastPlayerId = (int)CurrentPlayer.ID;
+                        break;
+                }
+
+                CurrentSave.lastPlayerID = lastPlayerId;
+                ExitGame();
+            }, null);
         }
 
         public void ExitGame()
         {
-            //todo add a confirmation box
             SceneManager.LoadSceneAsync("MenuScene");
         }
 

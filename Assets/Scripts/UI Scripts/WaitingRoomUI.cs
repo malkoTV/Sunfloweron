@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Managers;
 using TMPro;
 using Unity.Netcode;
 using Unity.Services.Lobbies.Models;
@@ -14,6 +15,7 @@ public class WaitingRoomUI : MonoBehaviour
     public TMP_InputField lobbyCodeText;
     public Button nextButton;
     
+    public List<Transform> playerNames;
     public List<TMP_InputField> playerNameInputs = new List<TMP_InputField>();
 
     private Lobby currentLobby;
@@ -38,17 +40,13 @@ public class WaitingRoomUI : MonoBehaviour
         lobbyNameText.text = lobby.Name;
         lobbyCodeText.text = lobby.LobbyCode;
         
-        //todo players count change
         UpdatePlayers(lobby.Players);
     }
     
     private void OnCurrentLobbyRefreshed(Lobby lobby, bool isHost)
     {
-        //_waitingText.text = $"Waiting on players... {lobby.Players.Count}/{lobby.MaxPlayers}";
-        
         UpdatePlayers(lobby.Players);
 
-        //if (lobby.Players.Count == lobby.MaxPlayers)
         if (lobby.Players.Count > 1 && isHost)
         {
             //if the server -> start
@@ -62,12 +60,14 @@ public class WaitingRoomUI : MonoBehaviour
         {
             if (i < players.Count)
             {
-                //playerNameInputs[i].text = players[i].Data["DisplayName"].Value;
-                playerNameInputs[i].text = players[i].Id;
+                playerNameInputs[i].text = players[i].Data["DisplayName"].Value;
+                //playerNameInputs[i].text = players[i].Id;
+                playerNames[i].gameObject.SetActive(true);
             }
             else
             {
                 playerNameInputs[i].text = "";
+                playerNames[i].gameObject.SetActive(false);
             }
         }
     }

@@ -3,6 +3,7 @@ using Managers;
 using TMPro;
 using Tools;
 using UnityEngine;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 
 namespace UI_Scripts
@@ -61,9 +62,15 @@ namespace UI_Scripts
         {
             if (save != null)
             {
-                SavingSystem.Delete(save.ID);
-                save = null;
-                UpdateUI();
+                string str = LocalizationSettings.StringDatabase
+                    .GetLocalizedString("StringTable",
+                        "delete_save");
+                ConfirmationDialog.InitializeConfirmation_Static(str, () =>
+                {
+                    SavingSystem.Delete(save.ID);
+                    save = null;
+                    UpdateUI();
+                }, null);
             }
         }
     }

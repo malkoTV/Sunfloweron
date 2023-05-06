@@ -17,7 +17,7 @@ public class UserProfileUI : MonoBehaviour
         Debug.Log("User playerName " + localUser.DisplayName.Value);
     }
 
-    public void ChangeName(string text)
+    public async void ChangeName(string text)
     {
         LobbyHelper.Instance.SetLocalUserName(text);
     }

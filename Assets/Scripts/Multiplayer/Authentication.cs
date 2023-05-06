@@ -8,6 +8,8 @@ using ParrelSync;
 
 public static class Authentication
 {
+    public static LocalPlayer CurrentPlayer;
+    
     public static string PlayerId => AuthenticationService.Instance.PlayerId;
     public static bool IsSignedIn => AuthenticationState == AuthState.Authenticated;
     public static AuthState AuthenticationState { get; private set; } = AuthState.Initialized;

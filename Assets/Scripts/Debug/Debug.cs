@@ -49,9 +49,7 @@ namespace Carcassonne
 
         public static void ShowError(object toLog)
         {
-            UnityEngine.Debug.Log(toLog);
-            
-            //todo show error popup
+            UnityEngine.Debug.LogError(toLog);
         }
 
         public static TextMeshProUGUI CreateText(object toLog, Vector3 position)

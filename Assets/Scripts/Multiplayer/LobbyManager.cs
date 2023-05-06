@@ -193,15 +193,8 @@ public static class LobbyManager
 
     public static async Task<Lobby> JoinLobbyAsync(string lobbyId, string lobbyCode, LocalPlayer localUser)
     {
-        /*
-         //todo implement cooldown
-        if (m_JoinCooldown.IsCoolingDown ||
-            (lobbyId == null && lobbyCode == null))
-        {
-            return null;
-        }
-
-        await m_JoinCooldown.QueueUntilCooldown();*/
+        if (joinLobbyCooldown.IsCoolingDown) return null;
+        await joinLobbyCooldown.QueueUntilCooldown();
 
         string uasId = AuthenticationService.Instance.PlayerId;
         var playerData = CreateInitialPlayerData(localUser);

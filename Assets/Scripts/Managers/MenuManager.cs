@@ -14,6 +14,8 @@ using ParrelSync;
 
 public class MenuManager : MonoBehaviour
 {
+    private static bool intro = true;
+    
     public Canvas canvas;
     public GameObject rulesPrefab;
     public GameObject logoScreen;
@@ -29,17 +31,26 @@ public class MenuManager : MonoBehaviour
     private void Awake()
     {
         localeSelector.LoadLocale();
-        startPos = gameLogo.transform.localPosition;
     }
 
     private void Start()
     {
         AudioManager.PlayMusic("Menu theme");
 
-        optionsScreen.SetActive(false);
-        logoScreen.SetActive(true);
+        if (intro)
+        {
+            startPos = gameLogo.transform.localPosition;
+            optionsScreen.SetActive(false);
+            logoScreen.SetActive(true);
         
-        LogoAnimation();
+            LogoAnimation();
+
+            intro = false;
+        }
+        else
+        {
+            PlayButton_OnClick();
+        }
     }
 
     private void Update()

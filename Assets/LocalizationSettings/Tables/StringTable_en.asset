@@ -134,6 +134,46 @@ MonoBehaviour:
     m_Localized: Waiting to reconnect
     m_Metadata:
       m_Items: []
+  - m_Id: 2912756596502528
+    m_Localized: OK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2913045412081664
+    m_Localized: YES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2913216560656384
+    m_Localized: NO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2929419530301440
+    m_Localized: Can't connect to the lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2930480596938752
+    m_Localized: Are you sure you want to exit the game?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2931303188033536
+    m_Localized: Not enough players to continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2931882278809600
+    m_Localized: Connection lost. Exiting the game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2935182906650624
+    m_Localized: The name cannot be empty!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2935819786547200
+    m_Localized: Failed to create a lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2942733626929152
+    m_Localized: Are you sure you want to delete this save?
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

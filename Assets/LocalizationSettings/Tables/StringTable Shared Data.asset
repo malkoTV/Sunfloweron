@@ -131,6 +131,46 @@ MonoBehaviour:
     m_Key: waiting_reconnect_local
     m_Metadata:
       m_Items: []
+  - m_Id: 2912756596502528
+    m_Key: ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2913045412081664
+    m_Key: yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2913216560656384
+    m_Key: no
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2929419530301440
+    m_Key: lobby_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2930480596938752
+    m_Key: exit_game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2931303188033536
+    m_Key: not_enough_players
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2931882278809600
+    m_Key: connection_not_found
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2935182906650624
+    m_Key: name_empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2935819786547200
+    m_Key: lobby_failed_creation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2942733626929152
+    m_Key: delete_save
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
