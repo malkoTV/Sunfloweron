@@ -25,11 +25,7 @@ public class MeepleDrag : ObjectDrag
         if (colliding)
         {
             //snap to the closest position
-            Vertex closest = meeple.FindClosestVertex();
-            if (closest != null)
-            {
-                transform.position = closest.transform.position;
-            }
+            meeple.SnapToClosest();
         }
         
         base.OnEndDrag(eventData);

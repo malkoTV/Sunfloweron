@@ -1,0 +1,13 @@
+@startuml
+class AudioManager {
+    + {static} PlayMusic(clipName:string) : void
+    + {static} PlaySound(clipName:string) : void
+}
+class "SerializableDictionary`2"<T1,T2> {
+}
+SerializedMonoBehaviour <|-- AudioManager
+AudioManager --> "musicSource" AudioSource
+AudioManager --> "sfxSource" AudioSource
+AudioManager o-> "loopedAudio<string,AudioClip>" "SerializableDictionary`2"
+AudioManager o-> "sfx<string,AudioClip>" "SerializableDictionary`2"
+@enduml

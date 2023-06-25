@@ -1,20 +1,14 @@
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Text;
-using System.Threading.Tasks;
-using Unity.Services.Authentication;
-using Unity.Tutorials.Core.Editor;
+using Managers;
 using UnityEngine.UI;
 using UnityEngine;
-using UnityEngine.SceneManagement;
+using UnityEngine.Localization.Settings;
 #if UNITY_EDITOR
 using ParrelSync;
 #endif
 
 public class MenuManager : MonoBehaviour
 {
-    private static bool intro = true;
+    private static bool skipIntro;
     
     public Canvas canvas;
     public GameObject rulesPrefab;
@@ -37,15 +31,15 @@ public class MenuManager : MonoBehaviour
     {
         AudioManager.PlayMusic("Menu theme");
 
-        if (intro)
+        if (!skipIntro)
         {
+            skipIntro = true;
+            
             startPos = gameLogo.transform.localPosition;
             optionsScreen.SetActive(false);
             logoScreen.SetActive(true);
         
             LogoAnimation();
-
-            intro = false;
         }
         else
         {
@@ -57,7 +51,10 @@ public class MenuManager : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            Application.Quit();
+            string str = LocalizationSettings.StringDatabase
+                .GetLocalizedString("StringTable",
+                    "quit_game");
+            ConfirmationDialog.InitializeConfirmation_Static(str, Application.Quit, null);
         }
     }
 
@@ -73,7 +70,11 @@ public class MenuManager : MonoBehaviour
 
     public async void PlayButton_OnClick()
     {
+        //todo display a loading slider
+        
         await LobbyHelper.Instance.Login();
+        
+        SavingManager.Instance.Initialize();
         
         logoScreen.SetActive(false);
         optionsScreen.SetActive(true);

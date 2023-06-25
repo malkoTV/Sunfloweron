@@ -1,0 +1,18 @@
+@startuml
+class Graph {
+    + <<readonly>> ID : int
+    + Graph(firstVertex:Vertex)
+    + IsTaken : bool <<get>>
+    + IsComplete : bool <<get>>
+    + IsScored : bool <<get>>
+    + AddVertex(toAdd:Vertex) : void
+    + AddMeeple(meepleToAdd:Meeple) : void
+    + Merge(other:Graph) : void
+    + Score(endGame:bool) : void
+    + CompareTo(obj:object) : int
+    + Show() : void
+    + Hide() : void
+    + Select() : void
+    + Deselect() : void
+}
+@enduml

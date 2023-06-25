@@ -8,6 +8,7 @@ using Unity.Services.Lobbies.Models;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using Debug = Carcassonne.Debug;
 
 public class WaitingRoomUI : MonoBehaviour
 {

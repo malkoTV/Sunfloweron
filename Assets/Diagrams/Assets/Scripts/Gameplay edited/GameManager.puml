@@ -1,0 +1,31 @@
+@startuml
+class GameManager {
+    + debugMode : bool
+    + {static} newGame : bool
+    + <<const>> MaxPlayers : int = 5
+    + playersCount : int = 2
+    + currentPayerIndex : int
+    + {static} expectedPlayerCount : int
+    + currentPlayerCount : int
+    + MoveToNextState() : void
+    + BindPlayersOnline(ids:ulong[]) : void
+    + LoadSavedGame(save:SaveData) : void
+    + StartGameLocal(playerCount:int, names:List<string>) : void
+    + StartGameOnline() : void
+    + GetPlayerByID(playerId:ulong) : Player
+    + Menu() : void
+    + ExitGame() : void
+    + DebugMode() : void
+}
+enum TurnState {
+    Started,
+    WaitingForTile,
+    TilePlaced,
+    WaitingForMeeple,
+    MeeplePlaced,
+    Over,
+}
+GameManager +-- TurnState
+GameManager --> "board" Board
+GameManager --> "CurrentPlayer" Player
+@enduml

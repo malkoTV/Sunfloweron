@@ -45,6 +45,11 @@ namespace Carcassonne
         public static void Log(object toLog)
         {
             UnityEngine.Debug.Log(toLog);
+        }       
+
+        public static void LogError(object toLog)
+        {
+            UnityEngine.Debug.LogError(toLog);
         }
 
         public static void ShowError(object toLog)
@@ -82,21 +87,6 @@ namespace Carcassonne
                 .GetComponent<TextMeshProUGUI>();
             textObj.text = toLog.ToString();
             return textObj;
-        }
-    }
-    
-    public class Load : IDisposable 
-    {
-        //todo loading indicator
-        
-        public Load(string text) 
-        {
-            //CanvasUtilities.Instance.Toggle(true, text);
-        }
-
-        public void Dispose() 
-        {
-            //CanvasUtilities.Instance.Toggle(false);
         }
     }
 }

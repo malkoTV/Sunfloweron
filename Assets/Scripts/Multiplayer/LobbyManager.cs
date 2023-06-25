@@ -91,48 +91,40 @@ public static class LobbyManager
         if (createLobbyCooldown.IsCoolingDown) return null;
         await createLobbyCooldown.QueueUntilCooldown();
 
-        try
+        // Create a relay allocation and generate a join code to share with the Lobby
+        var allocation = await RelayService.Instance.CreateAllocationAsync(data.MaxPlayers);
+        var joinCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
+
+        string uasId = Authentication.PlayerId;
+
+        // Create a Lobby, adding the relay join code to the Lobby data
+        var options = new CreateLobbyOptions
         {
-            // Create a relay allocation and generate a join code to share with the Lobby
-            var allocation = await RelayService.Instance.CreateAllocationAsync(data.MaxPlayers);
-            var joinCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
-
-            string uasId = AuthenticationService.Instance.PlayerId;
-
-            // Create a Lobby, adding the relay join code to the Lobby data
-            var options = new CreateLobbyOptions
+            IsPrivate = data.IsPrivate,
+            Player = new Player(id: uasId, data: CreateInitialPlayerData(localUser)),
+            Data = new Dictionary<string, DataObject>
             {
-                IsPrivate = data.IsPrivate,
-                Player = new Player(id: uasId, data: CreateInitialPlayerData(localUser)),
-                Data = new Dictionary<string, DataObject>
                 {
-                    {
-                        Constants.JoinKey,
-                        new DataObject(DataObject.VisibilityOptions.Member, joinCode)
-                    },
-                    {
-                        Constants.GameTypeKey,
-                        new DataObject(DataObject.VisibilityOptions.Public, ((int) data.Type).ToString(),
-                            DataObject.IndexOptions.N1)
-                    }
+                    Constants.JoinKey,
+                    new DataObject(DataObject.VisibilityOptions.Member, joinCode)
+                },
+                {
+                    Constants.GameTypeKey,
+                    new DataObject(DataObject.VisibilityOptions.Public, ((int) data.Type).ToString(),
+                        DataObject.IndexOptions.N1)
                 }
-            };
+            }
+        };
 
-            CurrentLobby = await Lobbies.Instance.CreateLobbyAsync(data.Name, data.MaxPlayers, options);
+        CurrentLobby = await Lobbies.Instance.CreateLobbyAsync(data.Name, data.MaxPlayers, options);
             
-            Transport.SetHostRelayData(allocation.RelayServer.IpV4, (ushort) allocation.RelayServer.Port, allocation.AllocationIdBytes, allocation.Key,
-                allocation.ConnectionData);
+        Transport.SetHostRelayData(allocation.RelayServer.IpV4, (ushort) allocation.RelayServer.Port, allocation.AllocationIdBytes, allocation.Key,
+            allocation.ConnectionData);
 
-            Heartbeat();
-            PeriodicallyRefreshLobby(true);
+        StartHeartBeat();
+        PeriodicallyRefreshLobby(true);
 
-            return CurrentLobby;
-        }
-        catch (Exception e)
-        {
-            Console.WriteLine(e);
-            return null;
-        }
+        return CurrentLobby;
     }
 
     public static async Task<Lobby> CreateLobbyAsync(LobbyData data, LocalPlayer localUser)
@@ -140,35 +132,27 @@ public static class LobbyManager
         if (createLobbyCooldown.IsCoolingDown) return null;
         await createLobbyCooldown.QueueUntilCooldown();
 
-        try
-        {
-            string uasId = AuthenticationService.Instance.PlayerId;
+        string uasId = AuthenticationService.Instance.PlayerId;
 
-            CreateLobbyOptions createOptions = new CreateLobbyOptions
+        CreateLobbyOptions createOptions = new CreateLobbyOptions
+        {
+            IsPrivate = data.IsPrivate,
+            Player = new Player(id: uasId, data: CreateInitialPlayerData(localUser)),
+            Data = new Dictionary<string, DataObject>
             {
-                IsPrivate = data.IsPrivate,
-                Player = new Player(id: uasId, data: CreateInitialPlayerData(localUser)),
-                Data = new Dictionary<string, DataObject>
                 {
-                    {
-                        Constants.GameTypeKey,
-                        new DataObject(DataObject.VisibilityOptions.Public, ((int) data.Type).ToString(),
-                            DataObject.IndexOptions.N1)
-                    }
+                    Constants.GameTypeKey,
+                    new DataObject(DataObject.VisibilityOptions.Public, ((int) data.Type).ToString(),
+                        DataObject.IndexOptions.N1)
                 }
-            };
-            CurrentLobby = await LobbyService.Instance.CreateLobbyAsync(data.Name, data.MaxPlayers, createOptions);
-            StartHeartBeat();
+            }
+        };
+        CurrentLobby = await LobbyService.Instance.CreateLobbyAsync(data.Name, data.MaxPlayers, createOptions);
+        StartHeartBeat();
             
-            PeriodicallyRefreshLobby(true);
+        PeriodicallyRefreshLobby(true);
 
-            return CurrentLobby;
-        }
-        catch (Exception ex)
-        {
-            Debug.LogError($"Lobby Create failed:\n{ex}");
-            return null;
-        }
+        return CurrentLobby;
     }
 
     public static async Task<List<Lobby>> GatherLobbies()
@@ -224,31 +208,40 @@ public static class LobbyManager
         
         if (joinLobbyCooldown.IsCoolingDown) return null;
         await joinLobbyCooldown.QueueUntilCooldown();
-        
-        string uasId = AuthenticationService.Instance.PlayerId;
-        var playerData = CreateInitialPlayerData(localUser);
 
-        if (!string.IsNullOrEmpty(lobbyId))
+        try
         {
-            JoinLobbyByIdOptions joinOptions = new JoinLobbyByIdOptions
-                {Player = new Player(id: uasId, data: playerData)};
-            CurrentLobby = await LobbyService.Instance.JoinLobbyByIdAsync(lobbyId, joinOptions);
+            
+            string uasId = AuthenticationService.Instance.PlayerId;
+            var playerData = CreateInitialPlayerData(localUser);
+
+            if (!string.IsNullOrEmpty(lobbyId))
+            {
+                JoinLobbyByIdOptions joinOptions = new JoinLobbyByIdOptions
+                    {Player = new Player(id: uasId, data: playerData)};
+                CurrentLobby = await LobbyService.Instance.JoinLobbyByIdAsync(lobbyId, joinOptions);
+            }
+            else
+            {
+                JoinLobbyByCodeOptions joinOptions = new JoinLobbyByCodeOptions
+                    {Player = new Player(id: uasId, data: playerData)};
+                CurrentLobby = await LobbyService.Instance.JoinLobbyByCodeAsync(lobbyCode, joinOptions);
+            }
+            
+            var a = await RelayService.Instance.JoinAllocationAsync(CurrentLobby.Data[Constants.JoinKey].Value);
+
+            Transport.SetClientRelayData(a.RelayServer.IpV4, (ushort) a.RelayServer.Port, a.AllocationIdBytes, a.Key,
+                a.ConnectionData, a.HostConnectionData);
+
+            PeriodicallyRefreshLobby();
+
+            return CurrentLobby;
         }
-        else
+        catch (Exception e)
         {
-            JoinLobbyByCodeOptions joinOptions = new JoinLobbyByCodeOptions
-                {Player = new Player(id: uasId, data: playerData)};
-            CurrentLobby = await LobbyService.Instance.JoinLobbyByCodeAsync(lobbyCode, joinOptions);
+            Debug.LogError(e);
+            return null;
         }
-
-        var a = await RelayService.Instance.JoinAllocationAsync(CurrentLobby.Data[Constants.JoinKey].Value);
-
-        Transport.SetClientRelayData(a.RelayServer.IpV4, (ushort) a.RelayServer.Port, a.AllocationIdBytes, a.Key,
-            a.ConnectionData, a.HostConnectionData);
-
-        PeriodicallyRefreshLobby();
-
-        return CurrentLobby;
     }
 
     public static async Task<Lobby> QuickJoinLobbyAsync(LocalPlayer localUser, GameType limitToColor = GameType.Regular)
@@ -270,23 +263,16 @@ public static class LobbyManager
 
     public static async Task UpdateLobbyLobbyDataAsync(string lobbyId, string lobbyName, int maxPlayers)
     {
-        try
-        {
-            UpdateLobbyOptions options = new UpdateLobbyOptions();
-            options.Name = lobbyName;
-            options.MaxPlayers = (maxPlayers > 1) ? maxPlayers : options.MaxPlayers;
+        UpdateLobbyOptions options = new UpdateLobbyOptions();
+        options.Name = lobbyName;
+        options.MaxPlayers = (maxPlayers > 1) ? maxPlayers : options.MaxPlayers;
 
-            //Ensure you sign-in before calling Authentication Instance
-            //See IAuthenticationService interface
-            options.HostId = AuthenticationService.Instance.PlayerId;
+        //Ensure you sign-in before calling Authentication Instance
+        //See IAuthenticationService interface
+        options.HostId = AuthenticationService.Instance.PlayerId;
 
-            var lobby = await LobbyService.Instance.UpdateLobbyAsync(lobbyId, options);
-            CurrentLobby = lobby;
-        }
-        catch (LobbyServiceException e)
-        {
-            Debug.Log(e);
-        }
+        var lobby = await LobbyService.Instance.UpdateLobbyAsync(lobbyId, options);
+        CurrentLobby = lobby;
     }
     
     public static async Task LeaveLobbyAsync()
@@ -313,16 +299,8 @@ public static class LobbyManager
         }
         catch (Exception e)
         {
-            Debug.Log(e);
+            Debug.LogError(e);
         }
-    }
-    
-    public static async Task DeleteLobbyAsync()
-    {
-        if (!InLobby) return;
-        await deleteLobbyCooldown.QueueUntilCooldown();
-
-        await LobbyService.Instance.DeleteLobbyAsync(CurrentLobby.Id);
     }
     
     private static List<QueryFilter> LobbyTypeToFilters(GameType limitToColor)
@@ -336,7 +314,7 @@ public static class LobbyManager
 
     #region Reconnection
 
-    private static async void PeriodicallyReconnectToLobby(string lobbyID)
+    public static async void PeriodicallyReconnectToLobby()
     {
         int reconnectionTime = ReconnectionInterval;
         reconnectionSource = new CancellationTokenSource();
@@ -344,7 +322,7 @@ public static class LobbyManager
         
         while (!reconnectionSource.IsCancellationRequested && reconnectionTime > 0)
         {
-            Lobby lobby = await LobbyService.Instance.ReconnectToLobbyAsync(lobbyID);
+            Lobby lobby = await LobbyService.Instance.ReconnectToLobbyAsync(CurrentLobby.Id);
             if (lobby != null)
             {
                 LobbyConnectionFound?.Invoke();
@@ -354,6 +332,11 @@ public static class LobbyManager
             reconnectionTime -= ReconnectionRate;
             Debug.Log("Reconnecting lobby");
         }
+    }
+
+    public static void StopReconnecting()
+    {
+        reconnectionSource?.Cancel();
     }
 
     #endregion
@@ -366,60 +349,48 @@ public static class LobbyManager
         await Task.Delay(LobbyRefreshRate * 1000);
         while (!updateLobbySource.IsCancellationRequested && CurrentLobby != null)
         {
-            Lobby lobby = await Lobbies.Instance.GetLobbyAsync(CurrentLobby.Id);
-            CurrentLobbyRefreshed?.Invoke(CurrentLobby, isHost);
-            if (lobby == null)
+            try
             {
-                PeriodicallyReconnectToLobby(CurrentLobby.Id);
-                LobbyConnectionLost?.Invoke();
-                updateLobbySource.Cancel();
+                Lobby lobby = await Lobbies.Instance.GetLobbyAsync(CurrentLobby.Id);
+            
+                if (lobby == null)
+                {
+                    LobbyConnectionLost?.Invoke();
+                    break;
+                }
+                
+                CurrentLobby = lobby;
+                CurrentLobbyRefreshed?.Invoke(CurrentLobby, isHost);
+                //Debug.Log("In Lobby");
+                await Task.Delay(LobbyRefreshRate * 1000);
             }
-            await Task.Delay(LobbyRefreshRate * 1000);
-            Debug.Log("Refreshing lobby");
+            catch (Exception e)
+            {
+                updateLobbySource.Cancel();
+                LobbyConnectionLost?.Invoke();
+                Debug.LogError(e);
+            }
         }
     }
 
     #endregion
     
     #region HeartBeat
-
-    private static async void Heartbeat()
+    
+    private static void StartHeartBeat()
+    {
+#pragma warning disable 4014
+        heartBeatTask = Heartbeat();
+#pragma warning restore 4014
+    }
+    
+    private static async Task Heartbeat()
     {
         heartbeatSource = new CancellationTokenSource();
         while (!heartbeatSource.IsCancellationRequested && CurrentLobby != null)
         {
             await Lobbies.Instance.SendHeartbeatPingAsync(CurrentLobby.Id);
             await Task.Delay(HeartbeatInterval * 1000);
-        }
-    }
-
-    // Since the LobbyManager maintains the "connection" to the lobby,
-    // we will continue to heartbeat until host leaves.
-    private static async Task SendHeartbeatPingAsync()
-    {
-        if (!InLobby)
-            return;
-
-        if (heartBeatCooldown.IsCoolingDown)
-            return;
-        await heartBeatCooldown.QueueUntilCooldown();
-
-        await LobbyService.Instance.SendHeartbeatPingAsync(CurrentLobby.Id);
-    }
-
-    private static void StartHeartBeat()
-    {
-#pragma warning disable 4014
-        heartBeatTask = HeartBeatLoop();
-#pragma warning restore 4014
-    }
-
-    private static async Task HeartBeatLoop()
-    {
-        while (CurrentLobby != null)
-        {
-            await SendHeartbeatPingAsync();
-            await Task.Delay(8000);
         }
     }
 

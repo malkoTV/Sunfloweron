@@ -1,0 +1,9 @@
+@startuml
+class Monastery {
+    + Monastery()
+    + <<override>> IsComplete : bool <<get>>
+    + NeighboursCount : int <<get>>
+    + <<override>> InitInstance(tile:Tile) : void
+}
+Vertex <|-- Monastery
+@enduml

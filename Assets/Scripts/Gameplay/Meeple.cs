@@ -1,6 +1,7 @@
 using System.Linq;
 using Managers;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using Debug = Carcassonne.Debug;
 
 namespace Gameplay
@@ -60,6 +61,12 @@ namespace Gameplay
             Vertex = FindClosestVertex();
             GameManager.Current.board.vertexTypeIndicator.UpdateVertexText(
                 Vertex != null ? Vertex.Type.ToString() : "");
+        }
+
+        public void SnapToClosest()
+        {
+            UpdateVertexInfo();
+            transform.position = Vertex.transform.position;
         }
     
         public bool CheckPlacement()

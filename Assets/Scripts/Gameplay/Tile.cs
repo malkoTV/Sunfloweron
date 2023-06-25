@@ -38,6 +38,8 @@ namespace Gameplay
         }
 
         public HashSet<Vertex> Vertices => vertices.Values.ToHashSet();
+        
+        public int Rotation { get; private set; }
 
         #endregion
 
@@ -129,6 +131,8 @@ namespace Gameplay
             vertices = temp;
 
             transform.Rotate(Vector3.back * 90);
+            Rotation += 1;
+            Rotation %= 4;
         }
 
         public List<Vector3> NextAvailablePositions()
@@ -155,15 +159,16 @@ namespace Gameplay
 
             for (int i = 0; i < 4; i++)
             {
-                Rotate();
                 if (!canBePlaced)
                 {
                     canBePlaced = CheckPlacement();
                 }
+                
+                Rotate();
             }
             
             // restore the original position
-            Rotate();
+            //Rotate();
             transform.position = originalPos;
 
             return canBePlaced;
@@ -475,7 +480,6 @@ namespace Gameplay
 
         #region Visualization
         
-
         public void ShowVertices()
         {
             foreach (var vert in Vertices)

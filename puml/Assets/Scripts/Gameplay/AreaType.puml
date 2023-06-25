@@ -1,0 +1,8 @@
+@startuml
+enum AreaType {
+    Field,
+    Road,
+    Meadow,
+    Yard,
+}
+@enduml

@@ -33,7 +33,7 @@ namespace Gameplay
         #region Properties
 
         public bool IsTaken => Meeples.Count != 0;
-        public bool IsComplete { get; private set; }
+        public bool IsComplete => Vertices.All(x => x.IsComplete);
         public bool IsScored { get; private set; }
 
         #endregion
@@ -45,7 +45,6 @@ namespace Gameplay
             if(!Vertices.Contains(toAdd) && toAdd.Type == Type)
             {
                 Vertices.Add(toAdd);
-                CheckCompleteness();
             }
         }
 
@@ -64,11 +63,6 @@ namespace Gameplay
             other.Vertices.AddRange(this.Vertices);
             other.Meeples.AddRange(this.Meeples);
             GameManager.Current.board.Graphs.Remove(this);
-        }
-
-        private void CheckCompleteness()
-        {
-            IsComplete = Vertices.All(x => x.IsComplete);
         }
     
         #region Scoring

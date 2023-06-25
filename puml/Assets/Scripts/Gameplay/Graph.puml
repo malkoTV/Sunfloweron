@@ -1,0 +1,24 @@
+@startuml
+class Graph {
+    + <<readonly>> ID : int
+    + Graph(firstVertex:Vertex)
+    + IsTaken : bool <<get>>
+    + IsComplete : bool <<get>>
+    + IsScored : bool <<get>>
+    + AddVertex(toAdd:Vertex) : void
+    + AddMeeple(meepleToAdd:Meeple) : void
+    + Merge(other:Graph) : void
+    + Score(endGame:bool) : void
+    + CompareTo(obj:object) : int
+    + Show() : void
+    + Hide() : void
+    + Select() : void
+    + Deselect() : void
+}
+class "List`1"<T> {
+}
+IComparable <|-- Graph
+Graph --> "Type" AreaType
+Graph o-> "Vertices<Vertex>" "List`1"
+Graph o-> "Meeples<Meeple>" "List`1"
+@enduml

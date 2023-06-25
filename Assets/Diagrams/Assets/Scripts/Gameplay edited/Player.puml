@@ -1,0 +1,14 @@
+@startuml
+class Player {
+    + {static} idGen : ulong = 100
+    + ID : ulong
+    + Player(name:string, color:Color, playerUI:PlayerUI)
+    + Name : string <<get>>
+    + Score : int <<get>>
+    + MeeplesLeft : int <<get>>
+    + HasMeeples : bool <<get>>
+    + TakeMeeple() : void
+    + ReturnMeeple() : void
+    + AddPoints(score:int) : void
+}
+@enduml

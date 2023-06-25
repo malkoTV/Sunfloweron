@@ -25,7 +25,8 @@ namespace Gameplay
         [FormerlySerializedAs("vertexIndicator")] public VertexTypeIndicator vertexTypeIndicator;
         
         public GameObject baseTilePrefab;
-        public GameObject highlightedTilePrefab;
+        [FormerlySerializedAs("highlightedTilePrefab")] 
+        public GameObject highlightedPositionPrefab;
         public GameObject meeplePrefab;
         
         public List<GameObject> tileObjects = new List<GameObject>();
@@ -322,9 +323,19 @@ namespace Gameplay
 
             foreach (var pos in availablePositions)
             {
-                GameObject highlight = Instantiate(highlightedTilePrefab, pos, Quaternion.identity, transform);
+                GameObject highlight = Instantiate(highlightedPositionPrefab, pos, Quaternion.identity, transform);
                 highlightedTiles.Add(highlight);
             }
+        }
+
+        private void HideAvailablePos()
+        {
+            foreach (var highlighted in highlightedTiles)
+            {
+                Destroy(highlighted);
+            }
+            
+            highlightedTiles.Clear();
         }
 
         public Tile SpawnTile(int tileNum, Vector2 pos)
@@ -339,6 +350,14 @@ namespace Gameplay
         
             int idx = Int32.Parse(tilePrefab.name);
             currentTile.InitInstance(idx);
+            
+            HighlightAvailablePos();
+
+            if (highlightedTiles.Count == 0)
+            {
+                // rare case when a tile cannot be placed
+                RedrawTile();
+            }
 
             return currentTile;
         }
@@ -399,14 +418,7 @@ namespace Gameplay
                 else
                 {
                     currentTile.Place();
-
-                    foreach (var highlighted in highlightedTiles)
-                    {
-                        Destroy(highlighted);
-                    }
-                    highlightedTiles.Clear();
-                    nextPositions.Remove(currentTile.transform.position);
-                    nextPositions.AddRange(currentTile.NextAvailablePositions());
+                    HideAvailablePos();
                     
                     AudioManager.PlaySound("IsPlaced");
                     Debug.LogInGame($"{GameManager.Current.CurrentPlayer.Name} placed the tile");
@@ -434,6 +446,7 @@ namespace Gameplay
         private void PlaceTile_ClientRpc(string playerName)
         {
             currentTile.Place();
+            HideAvailablePos();
             AudioManager.PlaySound("IsPlaced");
             Debug.LogInGame($"{playerName} placed the tile");
         }
@@ -518,8 +531,7 @@ namespace Gameplay
 
                 currentMeeple.InitInstance(GameManager.Current.CurrentPlayer, currentTile);
         
-                //currentMeeple.OnMoved();
-                currentMeeple.UpdateVertexInfo();
+                currentMeeple.SnapToClosest();
         
                 GameManager.Current.MoveToNextState();
             }
@@ -557,7 +569,7 @@ namespace Gameplay
             currentMeeple.InitInstance(currentPlayer, currentTile);
         
             //currentMeeple.OnMoved();
-            currentMeeple.UpdateVertexInfo();
+            currentMeeple.SnapToClosest();
         }
 
         public void OnMeepleMoved()
@@ -721,6 +733,11 @@ namespace Gameplay
         
         public void Deselect()
         {
+            HideAvailablePos();
+            
+            nextPositions.Remove(currentTile.transform.position);
+            nextPositions.AddRange(currentTile.NextAvailablePositions());
+
             if (currentMeeple != null)
             {
                 currentMeeple.Deselect();

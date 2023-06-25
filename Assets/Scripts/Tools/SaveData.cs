@@ -41,7 +41,8 @@ namespace Tools
                 {
                     tile = board.SpawnTile(tileData.TileIdx, tileData.Position);
 
-                    int rotations = (int)(tileData.Rotation / 90f);
+                    //int rotations = (int)(tileData.Rotation / 90f);
+                    int rotations = tileData.Rotation;
 
                     for (int i = 0; i < rotations; i++)
                     {
@@ -104,7 +105,9 @@ namespace Tools
             TileIdx = tile.Index;
             Position = tile.transform.position;
             //Rotation = (int)tile.transform.rotation.z;
-            Rotation = (int)Math.Abs(360 - tile.transform.localEulerAngles.z);
+            //Rotation = (int)Math.Abs(360 - tile.transform.localEulerAngles.z);
+            //Rotation = (int)Math.Abs(tile.transform.localRotation.eulerAngles.z);
+            Rotation = tile.Rotation;
         }
     }
 

@@ -1,0 +1,19 @@
+@startuml
+class Meeple {
+    + IsPlaced : bool <<get>>
+    + InitInstance(player:Player, tile:Tile) : void
+    + OnMoved() : void
+    + UpdateVertexInfo() : void
+    + SnapToClosest() : void
+    + CheckPlacement() : bool
+    + Place() : void
+    + Return() : void
+    + Deselect() : void
+    + FindClosestVertex() : Vertex
+}
+MonoBehaviour <|-- Meeple
+Meeple --> "outline" GameObject
+Meeple --> "tile" Tile
+Meeple --> "Player" Player
+Meeple --> "Vertex" Vertex
+@enduml

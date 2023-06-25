@@ -1,0 +1,11 @@
+@startuml
+!include .\\.\Assets\Scripts\Gameplay\AreaType.puml
+!include .\\.\Assets\Scripts\Gameplay\Board.puml
+!include .\\.\Assets\Scripts\Gameplay\CardDeck.puml
+!include .\\.\Assets\Scripts\Gameplay\Graph.puml
+!include .\\.\Assets\Scripts\Gameplay\Meeple.puml
+!include .\\.\Assets\Scripts\Gameplay\Monastery.puml
+!include .\\.\Assets\Scripts\Gameplay\Player.puml
+!include .\\.\Assets\Scripts\Gameplay\Tile.puml
+!include .\\.\Assets\Scripts\Gameplay\Vertex.puml
+@enduml

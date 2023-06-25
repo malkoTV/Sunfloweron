@@ -39,12 +39,12 @@ public class PlayerUI : MonoBehaviour
     {
         scoreText.text = player.Score.ToString();
 
-        for (int i = meeples.Count - 1; i >= player.MeeplesLeft; i--)
+        for (int i = meeples.Count - 1; i >= player.MeeplesLeft && i >= meeples.Count; i--)
         {
             meeples[i].gameObject.SetActive(false);
         }
 
-        for (int i = 0; i < player.MeeplesLeft; i++)
+        for (int i = 0; i < player.MeeplesLeft && i < meeples.Count; i++)
         {
             meeples[i].gameObject.SetActive(true);
         }

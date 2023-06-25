@@ -151,7 +151,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2930480596938752
-    m_Localized: Are you sure you want to exit the game?
+    m_Localized: Are you sure you want to close the game?
     m_Metadata:
       m_Items: []
   - m_Id: 2931303188033536
@@ -172,6 +172,22 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2942733626929152
     m_Localized: Are you sure you want to delete this save?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3737951422935040
+    m_Localized: Are you sure you want to exit the game?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4739095490228224
+    m_Localized: Failed to load lobbies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5043149038710784
+    m_Localized: No Lobbies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5129806471524352
+    m_Localized: Somebody left the game
     m_Metadata:
       m_Items: []
   references:

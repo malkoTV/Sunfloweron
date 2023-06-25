@@ -1,0 +1,22 @@
+@startuml
+class Vertex {
+    + ID : int <<get>> <<protected set>>
+    + MaxEdgeCount : int <<get>> <<protected set>>
+    + EdgesLeft : int <<get>>
+    + Initialized : bool <<get>> <<protected set>>
+    + <<virtual>> IsComplete : bool <<get>>
+    + <<virtual>> InitInstance(tile:Tile) : void
+    + AddEdge(other:Vertex) : void
+    + AddMeeple(meepleToAdd:Meeple) : void
+    + CompareTo(obj:object) : int
+    + Visualize() : void
+    + ShowAvailable() : void
+    + HideAvailable() : void
+    + Show() : void
+    + Hide() : void
+    + Select() : void
+    + Deselect() : void
+}
+Vertex --> "Graph" Graph
+Vertex --> "tile" Tile
+@enduml

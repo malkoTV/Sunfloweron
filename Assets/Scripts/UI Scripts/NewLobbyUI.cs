@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -25,6 +26,11 @@ public class NewLobbyUI : MonoBehaviour
         }
     }
 
+    private void OnDisable()
+    {
+        nameInput.text = "";
+    }
+
     public static event Action<LobbyData> LobbyCreated;
 
     public void OnCreateClicked()
@@ -36,7 +42,7 @@ public class NewLobbyUI : MonoBehaviour
             Type = (GameType) typeDropdown.value,
             IsPrivate = privateToggle.isOn
         };
-
+        
         LobbyCreated?.Invoke(lobbyData);
     }
 }

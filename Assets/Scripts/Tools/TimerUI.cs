@@ -30,7 +30,7 @@ public class TimerUI : MonoBehaviour
     {
         if (countdown)
         {
-            numbersText.text = timer.secondsLeft.ToString();
+            numbersText.text = Math.Floor(timer.secondsLeft).ToString();
         }
     }
 
@@ -50,6 +50,7 @@ public class TimerUI : MonoBehaviour
     {
         gameObject.SetActive(false);
         timer = null;
+        countdown = false;
     }
 
     public static void ShowTimer_Static(Timer timer)

@@ -45,16 +45,20 @@
       <Path>ProjectSettings</Path>
     </explicitIncludes>
     <explicitExcludes>
+      <Path>.config</Path>
       <Path>.git</Path>
       <Path>.idea</Path>
       <Path>AndroidBuild</Path>
+      <Path>DevelopmentBuild</Path>
       <Path>Library</Path>
       <Path>Logs</Path>
       <Path>StandaloneBuild</Path>
       <Path>Temp</Path>
+      <Path>UIElementsSchema</Path>
       <Path>UserSettings</Path>
       <Path>WebBuild</Path>
       <Path>obj</Path>
+      <Path>puml</Path>
     </explicitExcludes>
   </component>
 </project>

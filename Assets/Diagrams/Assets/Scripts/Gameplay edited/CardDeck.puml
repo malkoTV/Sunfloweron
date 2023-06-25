@@ -1,0 +1,12 @@
+@startuml
+class CardDeck {
+    + CardDeck()
+    + IsEmpty : bool <<get>>
+    + {static} Initialize() : void
+    + Shuffle() : void
+    + GetTileObj() : GameObject
+    + GetTileIdx() : int
+    + GetTile(tileNum:int) : GameObject
+    + ReturnTile(tileNum:int) : void
+}
+@enduml

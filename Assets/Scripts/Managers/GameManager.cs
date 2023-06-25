@@ -42,7 +42,9 @@ namespace Managers
         [FormerlySerializedAs("vertexIndicator")] public VertexTypeIndicator vertexTypeIndicator;
 
         public static SaveData CurrentSave;
-        public static bool newGame = true;
+        public static bool newGame;
+
+        private bool connecting = true;
 
         private Coroutine gameplay;
 
@@ -151,47 +153,54 @@ namespace Managers
             LobbyManager.LobbyConnectionLost += OnConnectionLost;
             LobbyManager.LobbyConnectionFound += OnConnectionFound;
             
+            NetworkManager.OnClientDisconnectCallback += OnClientDisconnected;
+            //todo questionable -> check for disconnect because it may fire on first connect
+            NetworkManager.OnClientConnectedCallback += OnClientReconnected;
+            
             CardDeck.Initialize();
 
             board = Instantiate(boardPrefab).GetComponent<Board>();
             board.Initialize();
             board.vertexTypeIndicator = vertexTypeIndicator;
             
+            board.IsOnline = LobbyManager.InLobby;
+            
             InitializeButtons();
             DisableAllButtons();
-
-#if !UNITY_EDITOR
-            debugButton.gameObject.SetActive(false);
-#endif
-            
         }
 
         private void Start()
         {
+            
+#if !UNITY_EDITOR
+            debugButton.gameObject.SetActive(false);
+#endif
             AudioManager.PlayMusic("Main theme");
 
-            if (newGame)
+            if (!board.IsOnline)
             {
-                createPlayersUI.gameObject.SetActive(true);
-
-                if (CurrentSave == null)
+                if (newGame)
                 {
-                    CurrentSave = new SaveData();
+                    createPlayersUI.gameObject.SetActive(true);
                 }
-            }
-            else
-            {
-                createPlayersUI.gameObject.SetActive(false);
-                LoadSavedGame(CurrentSave);
+                else
+                {
+                    LoadSavedGame(CurrentSave);
+                }
             }
         }
 
         private void Update()
         {
-            //todo remove for the build
+            #if UNITY_EDITOR
             if (Input.GetKeyDown(KeyCode.E))
             {
                 FinishGame();
+            }
+            #endif
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                Menu();
             }
         }
 
@@ -201,14 +210,33 @@ namespace Managers
             {
                 SavingSystem.Save(CurrentSave);
                 Debug.Log("Saved game");
-                newGame = false;
             }
 
             CurrentSave = null;
 
+            if (board.IsOnline)
+            {
+                NetworkManager.Singleton.Shutdown();
+            }
+
             Player.idGen = 100;
 
             LobbyManager.CurrentLobbyRefreshed -= OnCurrentLobbyRefreshed;
+
+            if (NetworkManager.Singleton != null)
+            {
+                NetworkManager.OnClientDisconnectCallback -= OnClientDisconnected;
+                //todo questionable -> check for disconnect because it may fire on first connect
+                NetworkManager.OnClientConnectedCallback -= OnClientReconnected;
+            }
+        }
+
+        public override void OnDestroy()
+        {
+            base.OnDestroy();
+            LobbyManager.CurrentLobbyRefreshed -= OnCurrentLobbyRefreshed;
+            LobbyManager.LobbyConnectionLost -= OnConnectionLost;
+            LobbyManager.LobbyConnectionFound -= OnConnectionFound;
         }
 
         #endregion
@@ -245,12 +273,12 @@ namespace Managers
                     localUserData = new PlayerData("", NetworkManager.Singleton.LocalClientId);
 
                     boardNetworkObject = board.GetComponent<NetworkObject>();
-                    
+                    connecting = true;
                     VerifyConnection_ServerRpc(localUserData.id);
                 }
                 catch (Exception exception)
                 {
-                    Debug.LogInGame($"Error joining lobby : {exception} ");
+                    Debug.LogError($"Error joining lobby : {exception} ");
                     
                     string str = LocalizationSettings.StringDatabase
                         .GetLocalizedString("StringTable",
@@ -330,12 +358,16 @@ namespace Managers
             if (canBeginGame && hasConnected)
             {
                 timeout = -1;
+                connecting = false;
+                currentPlayerCount = LobbyManager.CurrentLobby.Players.Count;
                 StartGameOnline();
             }
         }
 
         private void OnCurrentLobbyRefreshed(Lobby lobby, bool isHost)
         {
+            if (connecting) return;
+            
             // if a client suddenly disconnected -> wait
             // if the server-client suddenly disconnected -> auto ownership transfer
             // then lobby is DEFINITELY not null & we can do the host checks
@@ -349,6 +381,7 @@ namespace Managers
                 return;
             }
             
+            /*
             if (isHost)
             {
                 if (currentPlayerCount > lobby.Players.Count)
@@ -368,11 +401,13 @@ namespace Managers
                 {
                     //waiting for clients to reconnect
                 }
-            }
+            }*/
         }
 
-        private void OnClientDisconnected()
+        private void OnClientDisconnected(ulong id)
         {
+            //todo disconnected client
+            
             // pause the game (UI will cover & prevent actions)
             // start the waiting timer -> on finished action
             // on finished -> update expected players count
@@ -384,16 +419,24 @@ namespace Managers
             timer.Initialize(str, LobbyManager.ReconnectionInterval, 
                 () =>
                 {
-                    UpdatePlayersCount(currentPlayerCount);
+                    string str = LocalizationSettings.StringDatabase
+                        .GetLocalizedString("StringTable",
+                            "client_disconnected");
+                    ConfirmationDialog.InitializeOK_Static(str, null);
+                    
+                    UpdatePlayersCount(LobbyManager.CurrentLobby.Players.Count);
+                    TimerUI.HideTimer_Static();
                     Destroy(timer);
                 });
+            timer.Begin();
             TimerUI.ShowTimer_Static(timer);
             
             //dim the UI of the disconnected client
         }
 
-        private void OnClientReconnected()
+        private void OnClientReconnected(ulong id)
         {
+            //todo disconnected client
             // unpause the game (hide the timer UI)
             GetComponent<Timer>()?.Stop();
             TimerUI.HideTimer_Static();
@@ -401,6 +444,8 @@ namespace Managers
 
         private void OnConnectionLost()
         {
+            LobbyManager.PeriodicallyReconnectToLobby();
+            
             // pause the game (UI will cover & prevent actions)
             
             // try to reconnect for 30 seconds
@@ -417,8 +462,10 @@ namespace Managers
                     .GetLocalizedString("StringTable",
                         "connection_not_found");
                 ConfirmationDialog.InitializeOK_Static(str, ExitGame);
+                TimerUI.HideTimer_Static();
                 Destroy(timer);
             });
+            timer.Begin();
             TimerUI.ShowTimer_Static(timer);
         }
 
@@ -486,6 +533,8 @@ namespace Managers
 
         private void UpdatePlayersCount(int newPlayersCount)
         {
+            currentPlayerCount = newPlayersCount;
+            
             if (newPlayersCount < 2)
             {
                 //quit the game because there are not enough players
@@ -558,19 +607,20 @@ namespace Managers
                 l => l.Data["DisplayName"].Value).ToList());
             
             //notify board
-            board.IsOnline = true;
             GameOver = false;
             
             if (IsServer)
             {
                 BindPlayers_ServerRpc();
                 Debug.Log("Begin game fires on SERVER ClientID" + OwnerClientId);
-                StartCoroutine(OnlineGameplay());
+                gameplay = StartCoroutine(OnlineGameplay());
             }
         }
         
         private IEnumerator LocalGameplay()
         {
+            //todo display a loading slider
+            
             while (!board.Deck.IsEmpty && !GameOver)
             {
                 if (debugMode)
@@ -640,6 +690,8 @@ namespace Managers
         
         private IEnumerator OnlineGameplay()
         {
+            //todo display a loading slider
+            
             Debug.Log("Starting Gameplay Online");
             
             TurnState = TurnState.Over;
@@ -782,7 +834,6 @@ namespace Managers
         [ClientRpc]
         private void OnNewTurn_ClientRpc(int currentPlayerIdx)
         {
-            //todo player index collision (?) - what if players joined almost at the same time - should be ok 
             Players[currentPlayerIdx].PlayerUI.Select();
         }
 
@@ -894,11 +945,11 @@ namespace Managers
         [ServerRpc]
         private void EndTurn_ServerRpc()
         {
-            EndTurnClientRpc(CurrentPlayerIdx());
+            EndTurn_ClientRpc(CurrentPlayerIdx());
         }
 
         [ClientRpc]
-        private void EndTurnClientRpc(int currentPlayerIdx)
+        private void EndTurn_ClientRpc(int currentPlayerIdx)
         {
             board.Deselect();
             Players[currentPlayerIdx].PlayerUI.Deselect();
@@ -970,8 +1021,7 @@ namespace Managers
             }
             catch (Exception e)
             {
-                Console.WriteLine(e);
-                //throw;
+                Debug.LogError(e);
             }
         }
 
@@ -1092,30 +1142,52 @@ namespace Managers
                     "exit_game");
             ConfirmationDialog.InitializeConfirmation_Static(str, () =>
             {
-                StopCoroutine(gameplay);
-
-                int lastPlayerId;
-
-                switch (TurnState)
+                if (board.IsOnline)
                 {
-                    //on start new turn the player index will be incremented
-                    //so we have to get the previous player in some cases
-                    case TurnState.TilePlaced:
-                    case TurnState.WaitingForMeeple:
-                    case TurnState.MeeplePlaced:
-                    case TurnState.Over:
-                        lastPlayerId = (int)CurrentPlayer.ID;
-                        break;
-                    case TurnState.Started:
-                    case TurnState.WaitingForTile:
-                        lastPlayerId = (int)GetPrevPlayer().ID;
-                        break;
-                    default:
-                        lastPlayerId = (int)CurrentPlayer.ID;
-                        break;
+                    GetComponent<Timer>()?.Stop();
+                    TimerUI.HideTimer_Static();
+                    LobbyManager.StopReconnecting();
+                        
+#pragma warning disable 4014
+                    LobbyManager.LeaveLobbyAsync();
+#pragma warning restore 4014
+                }
+                else
+                {
+
+                    try
+                    {
+                        StopCoroutine(gameplay);
+
+                        int lastPlayerId;
+
+                        switch (TurnState)
+                        {
+                            //on start new turn the player index will be incremented
+                            //so we have to get the previous player in some cases
+                            case TurnState.TilePlaced:
+                            case TurnState.WaitingForMeeple:
+                            case TurnState.MeeplePlaced:
+                            case TurnState.Over:
+                                lastPlayerId = (int) CurrentPlayer.ID;
+                                break;
+                            case TurnState.Started:
+                            case TurnState.WaitingForTile:
+                                lastPlayerId = (int) GetPrevPlayer().ID;
+                                break;
+                            default:
+                                lastPlayerId = (int) CurrentPlayer.ID;
+                                break;
+                        }
+
+                        CurrentSave.lastPlayerID = lastPlayerId;
+                    }
+                    catch (Exception e)
+                    {
+                        Debug.LogError(e);
+                    }
                 }
 
-                CurrentSave.lastPlayerID = lastPlayerId;
                 ExitGame();
             }, null);
         }

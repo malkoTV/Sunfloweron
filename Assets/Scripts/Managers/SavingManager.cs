@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Tools;
 using UI_Scripts;
 using UnityEngine;
@@ -9,10 +10,17 @@ namespace Managers
 {
     public class SavingManager : MonoBehaviour
     {
+        public static SavingManager Instance;
+        
         [SerializeField] 
         private List<SaveUI> saveUIs = new List<SaveUI>();
-        
-        private void Start()
+
+        private void Awake()
+        {
+            Instance = this;
+        }
+
+        public void Initialize()
         {
             for (int i = 0; i < saveUIs.Count; i++)
             {
@@ -35,6 +43,7 @@ namespace Managers
         public static void LoadGame(SaveData save)
         {
             GameManager.CurrentSave = save;
+            GameManager.newGame = false;
             
             Debug.Log("Begin load.");
             var op = SceneManager.LoadSceneAsync("GameplayScene");

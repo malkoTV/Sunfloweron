@@ -2,8 +2,10 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization.Settings;
 
 public class GlobalLobbiesUI : MonoBehaviour
 {
@@ -23,11 +25,13 @@ public class GlobalLobbiesUI : MonoBehaviour
 
     private void OnEnable()
     {
+        noLobbiesText.SetActive(false);
         foreach (Transform child in lobbyParent) Destroy(child.gameObject);
         currentLobbySpawns.Clear();
+        Load.Show_Static(FetchLobbies());
     }
 
-    private async void FetchLobbies()
+    private async Task FetchLobbies()
     {
         try
         {
@@ -72,6 +76,11 @@ public class GlobalLobbiesUI : MonoBehaviour
         catch (Exception e)
         {
             Debug.LogError(e);
+            
+            string str = LocalizationSettings.StringDatabase
+                .GetLocalizedString("StringTable",
+                    "loading_lobbies_failed");
+            ConfirmationDialog.InitializeOK_Static(str, null);
         }
     }
 }

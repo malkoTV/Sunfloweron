@@ -1,0 +1,49 @@
+@startuml
+class Board {
+    + IsOnline : bool = false
+    + tileNum : int
+    + Initialize() : void
+    + <<override>> OnNetworkSpawn() : void
+    Update() : void
+    + <<override>> OnDestroy() : void
+    + PullTile() : void
+    + GetTile() : void
+    + SpawnTile(tileNum:int, pos:Vector2) : Tile
+    + RotateTile() : void
+    + PlaceTile() : void
+    + TossTile() : void
+    + RedrawTile() : void
+    + PullMeeple() : void
+    + SpawnMeeple(playerID:int, tile:Tile, position:Vector2) : Meeple
+    + OnMeepleMoved() : void
+    + OnMeepleMoved_ServerRpc() : void
+    + OnMeepleMoved_ClientRpc() : void
+    + PlaceMeeple() : void
+    + CancelMeeple() : void
+    + SkipMeeple() : void
+    + Score() : void
+    + ScoreEndGame() : void
+    + Deselect() : void
+    + PrintGraphs() : void
+    + ShowGraphs() : void
+    + HideGraphs() : void
+}
+class "List`1"<T> {
+}
+class "HashSet`1"<T> {
+}
+NetworkBehaviour <|-- Board
+Board --> "vertexTypeIndicator" VertexTypeIndicator
+Board --> "baseTilePrefab" GameObject
+Board --> "highlightedPositionPrefab" GameObject
+Board --> "meeplePrefab" GameObject
+Board o-> "tileObjects<GameObject>" "List`1"
+Board o-> "nextPositions<Vector3>" "HashSet`1"
+Board o-> "highlightedTiles<GameObject>" "List`1"
+Board --> "currentTileObject" GameObject
+Board --> "currentTile" Tile
+Board --> "currentMeeple" Meeple
+Board --> "GridSize" Vector3
+Board --> "Deck" CardDeck
+Board o-> "Graphs<Graph>" "List`1"
+@enduml

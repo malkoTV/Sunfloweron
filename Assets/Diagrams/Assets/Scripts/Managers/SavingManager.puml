@@ -1,0 +1,9 @@
+@startuml
+class SavingManager {
+    + Initialize() : void
+    + {static} CreateNewSave(idx:int) : void
+    + {static} LoadGame(save:SaveData) : void
+}
+MonoBehaviour <|-- SavingManager
+SavingManager --> "Instance" SavingManager
+@enduml

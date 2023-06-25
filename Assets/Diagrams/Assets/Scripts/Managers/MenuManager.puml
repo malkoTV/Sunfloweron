@@ -1,0 +1,15 @@
+@startuml
+class MenuManager {
+    + <<async>> PlayButton_OnClick() : void
+    + BackButton_OnClick() : void
+    + RulesButton_OnCLick() : void
+}
+MonoBehaviour <|-- MenuManager
+MenuManager --> "canvas" Canvas
+MenuManager --> "rulesPrefab" GameObject
+MenuManager --> "logoScreen" GameObject
+MenuManager --> "optionsScreen" GameObject
+MenuManager --> "onlineOptionsPanel" GameObject
+MenuManager --> "gameLogo" Image
+MenuManager --> "localeSelector" LocaleSelector
+@enduml

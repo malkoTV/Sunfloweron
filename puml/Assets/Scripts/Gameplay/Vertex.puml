@@ -1,0 +1,31 @@
+@startuml
+class Vertex {
+    + ID : int <<get>> <<protected set>>
+    + MaxEdgeCount : int <<get>> <<protected set>>
+    + EdgesLeft : int <<get>>
+    + Initialized : bool <<get>> <<protected set>>
+    + <<virtual>> IsComplete : bool <<get>>
+    + <<virtual>> InitInstance(tile:Tile) : void
+    + AddEdge(other:Vertex) : void
+    + AddMeeple(meepleToAdd:Meeple) : void
+    + CompareTo(obj:object) : int
+    + Visualize() : void
+    + ShowAvailable() : void
+    + HideAvailable() : void
+    + Show() : void
+    + Hide() : void
+    + Select() : void
+    + Deselect() : void
+}
+class "SerializableDictionary`2"<T1,T2> {
+}
+MonoBehaviour <|-- Vertex
+Vertex --> "Graph" Graph
+Vertex --> "tile" Tile
+Vertex --> "sr" SpriteRenderer
+Vertex --> "background" SpriteRenderer
+Vertex --> "outline" SpriteRenderer
+Vertex --> "linePrefab" LineRenderer
+Vertex --> "areaTypesMaterials<AreaType,Material>" "SerializableDictionary`2"
+Vertex --> "Type" AreaType
+@enduml

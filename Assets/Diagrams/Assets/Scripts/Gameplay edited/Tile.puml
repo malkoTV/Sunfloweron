@@ -1,0 +1,26 @@
+@startuml
+class Tile {
+    + {static} <<readonly>> Difference : double = 0.05
+    + shield : bool
+    + Index : int <<get>>
+    + Placed : bool <<get>>
+    + Shield : bool <<get>>
+    + Rotation : int <<get>>
+    + InitInstance(i:int) : void
+    + Rotate() : void
+    + NextAvailablePositions() : List<Vector3>
+    + CheckPlacementAt(pos:Vector3) : bool
+    + CheckPlacement(logInGame:bool) : bool
+    + Place() : void
+    + {static} OppositeSubSidesInDir(side:Side) : Side[]
+    + {static} Sides() : Side[]
+    + {static} MainSides() : Side[]
+    + {static} SubSides() : Side[]
+    + {static} NextSides(side:Side) : Side[]
+    + ShowVertices() : void
+    + HideVertices() : void
+    + ShowAvailableVertices() : void
+    + HideAvailableVertices() : void
+    + Deselect() : void
+}
+@enduml

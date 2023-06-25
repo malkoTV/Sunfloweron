@@ -84,7 +84,6 @@ public class ObjectDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDr
 
     private void SnapToGrid()
     {
-        Vector3 gridSize = this.gridSize;
         Vector3 pos = transform.position;
 
         pos.x += (float)((Math.Round(pos.x / gridSize.x) - pos.x / gridSize.x) * gridSize.x);

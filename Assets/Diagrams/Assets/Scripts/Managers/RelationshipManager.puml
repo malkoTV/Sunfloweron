@@ -1,0 +1,14 @@
+@startuml
+class RelationshipManager {
+    + <<async>> AddFriend_OnClick() : void
+}
+MonoBehaviour <|-- RelationshipManager
+RelationshipManager --> "friendsView" Transform
+RelationshipManager --> "requestsView" Transform
+RelationshipManager --> "blockedView" Transform
+RelationshipManager --> "friendEntryUIPrefab" FriendEntryUI
+RelationshipManager --> "friendRequestUIPrefab" FriendRequestUI
+RelationshipManager --> "blockedPlayerUIPrefab" BlockedPlayerUI
+RelationshipManager --> "friendCodeInput" TMP_InputField
+RelationshipManager --> "addFriendResultText" TextMeshProUGUI
+@enduml

@@ -1,0 +1,11 @@
+﻿@startuml
+!include GameManager.puml
+!include Board.puml
+!include CardDeck.puml
+!include Graph.puml
+!include Meeple.puml
+!include Monastery.puml
+!include Player.puml
+!include Tile.puml
+!include Vertex.puml
+@enduml

@@ -171,6 +171,22 @@ MonoBehaviour:
     m_Key: delete_save
     m_Metadata:
       m_Items: []
+  - m_Id: 3737951422935040
+    m_Key: quit_game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4739095490228224
+    m_Key: loading_lobbies_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5043149038710784
+    m_Key: no_lobbies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5129806471524352
+    m_Key: client_disconnected
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

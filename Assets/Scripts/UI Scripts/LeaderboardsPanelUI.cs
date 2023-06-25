@@ -7,14 +7,14 @@ using UnityEngine;
 
 public class LeaderboardsPanelUI : MonoBehaviour
 {
-    public GameObject leaderboard1;
-    public GameObject leaderboard2;
+    public Transform leaderboard1;
+    public Transform leaderboard2;
     public LeaderUI leaderPrefab;
 
     private string leaderboard1Name = "TotalGamesWon";
     private string leaderboard2Name = "TotalScore";
 
-    private int entriesPerPage = 20;
+    private int entriesPerPage = 100;
     private int max1 = 10;
     private int max2 = 10;
     private int pageL1 = 0;
@@ -29,11 +29,11 @@ public class LeaderboardsPanelUI : MonoBehaviour
         else
         {
             gameObject.SetActive(true);
-            UpdateLeaderboards();
+            Load.Show_Static(UpdateLeaderboards());
         }
     }
 
-    public void NextPage(GameObject leaderboard)
+    public void NextPage(Transform leaderboard)
     {
         if (leaderboard == leaderboard1)
         {
@@ -55,7 +55,7 @@ public class LeaderboardsPanelUI : MonoBehaviour
         }
     }
 
-    public void PreviousPage(GameObject leaderboard)
+    public void PreviousPage(Transform leaderboard)
     {
         if (leaderboard == leaderboard1)
         {
@@ -79,15 +79,21 @@ public class LeaderboardsPanelUI : MonoBehaviour
 
     private async Task UpdateLeaderboards()
     {
-        LoadLeaderboard(leaderboard1Name, pageL1 * entriesPerPage, entriesPerPage, leaderboard1);
-        LoadLeaderboard(leaderboard2Name, pageL2 * entriesPerPage, entriesPerPage, leaderboard2);
+        leaderboard1.gameObject.SetActive(false);
+        leaderboard2.gameObject.SetActive(false);
+        
+        await LoadLeaderboard(leaderboard1Name, pageL1 * entriesPerPage, entriesPerPage, leaderboard1);
+        await LoadLeaderboard(leaderboard2Name, pageL2 * entriesPerPage, entriesPerPage, leaderboard2);
+        
+        leaderboard1.gameObject.SetActive(true);
+        leaderboard2.gameObject.SetActive(true);
     }
 
-    private async void LoadLeaderboard(string leaderboardID, int start, int count, GameObject leaderboard)
+    private async Task LoadLeaderboard(string leaderboardID, int start, int count, Transform leaderboard)
     {
-        for (int i = 0; i < leaderboard.transform.childCount; i++)
+        for (int i = 0; i < leaderboard.childCount; i++)
         {
-            Destroy(leaderboard.transform.GetChild(i));
+            Destroy(leaderboard.GetChild(i).gameObject);
         }
         
         LeaderboardScoresPage scoresResponse = await LeaderboardsService.Instance
@@ -95,7 +101,7 @@ public class LeaderboardsPanelUI : MonoBehaviour
         
         foreach (var entry in scoresResponse.Results)
         {
-            LeaderUI leaderEntry = Instantiate(leaderPrefab.gameObject, leaderboard.transform)
+            LeaderUI leaderEntry = Instantiate(leaderPrefab.gameObject, leaderboard)
                 .GetComponent<LeaderUI>();
             leaderEntry.Initialize(entry);
         }

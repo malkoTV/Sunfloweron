@@ -1,0 +1,7 @@
+@startuml
+!include .\\.\Assets\Scripts\Managers\AudioManager.puml
+!include .\\.\Assets\Scripts\Managers\GameManager.puml
+!include .\\.\Assets\Scripts\Managers\MenuManager.puml
+!include .\\.\Assets\Scripts\Managers\RelationshipManager.puml
+!include .\\.\Assets\Scripts\Managers\SavingManager.puml
+@enduml

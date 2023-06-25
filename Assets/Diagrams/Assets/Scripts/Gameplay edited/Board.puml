@@ -1,0 +1,28 @@
+@startuml
+class Board {
+    + IsOnline : bool = false
+    + tileNum : int
+    + GridSize : Vector3 <<get>>, <<set>>
+    + Graphs : List<Graph> <<get>>
+    + Initialize() : void
+    + PullTile() : void
+    + GetTile() : void
+    + SpawnTile(tileNum:int, pos:Vector2) : Tile
+    + RotateTile() : void
+    + PlaceTile() : void
+    + RedrawTile() : void
+    + PullMeeple() : void
+    + SpawnMeeple(playerID:int, tile:Tile, position:Vector2) : Meeple
+    + PlaceMeeple() : void
+    + CancelMeeple() : void
+    + SkipMeeple() : void
+    + Score() : void
+    + ScoreEndGame() : void
+    + Deselect() : void
+    + ShowGraphs() : void
+    + HideGraphs() : void
+}
+Board --> "currentTile" Tile
+Board --> "currentMeeple" Meeple
+Board --> "Deck" CardDeck
+@enduml
