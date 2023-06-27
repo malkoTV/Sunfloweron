@@ -104,7 +104,6 @@ public class LobbyHelper : NetworkBehaviour
         try
         {
             await Authentication.Authenticate(serviceProfileName);
-            await FriendsService.Instance.InitializeAsync();
         }
         catch (Exception e)
         {
@@ -275,7 +274,9 @@ public class LobbyHelper : NetworkBehaviour
                 LobbyManager.CurrentLobby.Players.Count);
             GameManager.expectedPlayerCount = LobbyManager.CurrentLobby.Players.Count;
             Debug.Log("Players registered: " + GameManager.expectedPlayerCount);
-            NetworkManager.Singleton.SceneManager.LoadScene("GameplayScene", LoadSceneMode.Single);
+            //NetworkManager.Singleton.SceneManager.LoadScene("GameplayScene", LoadSceneMode.Single);
+            NetworkManager.Singleton.SceneManager
+                .LoadScene("GameplayScene", LoadSceneMode.Single);
             //OnStart_ClientRpc();
         }
         catch (Exception e)

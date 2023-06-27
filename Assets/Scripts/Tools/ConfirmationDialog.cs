@@ -20,8 +20,15 @@ public class ConfirmationDialog : MonoBehaviour
 
     private void Awake()
     {
-        instance = this;
-        Hide();
+        if (instance == null)
+        {
+            instance = this;
+            Hide();
+        }
+        else
+        {
+            Destroy(this);
+        }
     }
 
     private void InitializeOK(string text, Action onOkClicked)

@@ -38,6 +38,7 @@ namespace Managers
             GameManager.newGame = true;
             
             var op = SceneManager.LoadSceneAsync("GameplayScene");
+            LoadingScreen.Show_Static(op);
         }
 
         public static void LoadGame(SaveData save)
@@ -47,13 +48,7 @@ namespace Managers
             
             Debug.Log("Begin load.");
             var op = SceneManager.LoadSceneAsync("GameplayScene");
-            op.allowSceneActivation = true;
-            op.completed += Loaded;
-        }
-
-        private static void Loaded(AsyncOperation asyncOperation)
-        {
-            
+            LoadingScreen.Show_Static(op);
         }
     }
 }

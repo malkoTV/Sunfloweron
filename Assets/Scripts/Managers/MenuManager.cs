@@ -1,4 +1,8 @@
+using System;
+using System.Threading;
+using System.Threading.Tasks;
 using Managers;
+using Unity.Services.Friends;
 using UnityEngine.UI;
 using UnityEngine;
 using UnityEngine.Localization.Settings;
@@ -20,31 +24,50 @@ public class MenuManager : MonoBehaviour
 
     public LocaleSelector localeSelector;
     
+    private async Task InitializeAsync(IProgress<int> progress)
+    {
+        int index = 0;
+        
+        localeSelector.LoadLocale();
+        index += 10;
+        progress?.Report(index);
+        
+        await LobbyHelper.Instance.Login();
+        
+        index += 60;
+        progress?.Report(index);
+
+        await FriendsService.Instance.InitializeAsync();
+        
+        index += 20;
+        progress?.Report(index);
+        
+        SavingManager.Instance.Initialize();
+        
+        index += 10;
+        progress?.Report(index);
+        
+        logoScreen.SetActive(false);
+        optionsScreen.SetActive(true);
+        onlineOptionsPanel.SetActive(Authentication.IsSignedIn);
+
+        index = 100;
+        progress?.Report(index);
+    }
+    
     #region Unity Methods
 
-    private void Awake()
+    private async void Awake()
     {
-        localeSelector.LoadLocale();
+        //loading everything
+        var progressIndicator = new Progress<int>();
+        LoadingScreen.Show_Static(progressIndicator);
+        await InitializeAsync(progressIndicator);
     }
 
     private void Start()
     {
         AudioManager.PlayMusic("Menu theme");
-
-        if (!skipIntro)
-        {
-            skipIntro = true;
-            
-            startPos = gameLogo.transform.localPosition;
-            optionsScreen.SetActive(false);
-            logoScreen.SetActive(true);
-        
-            LogoAnimation();
-        }
-        else
-        {
-            PlayButton_OnClick();
-        }
     }
 
     private void Update()
@@ -72,6 +95,7 @@ public class MenuManager : MonoBehaviour
     {
         //todo display a loading slider
         
+        /*
         await LobbyHelper.Instance.Login();
         
         SavingManager.Instance.Initialize();
@@ -79,7 +103,7 @@ public class MenuManager : MonoBehaviour
         logoScreen.SetActive(false);
         optionsScreen.SetActive(true);
 
-        onlineOptionsPanel.SetActive(Authentication.IsSignedIn);
+        onlineOptionsPanel.SetActive(Authentication.IsSignedIn);*/
     }
 
     public void BackButton_OnClick()

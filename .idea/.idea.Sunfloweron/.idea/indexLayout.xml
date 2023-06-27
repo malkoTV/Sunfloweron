@@ -6,6 +6,10 @@
       <Path>../../../../Users/1/AppData/Local/Unity/cache/packages/packages.unity.com/com.unity.services.wire@1.1.1</Path>
     </attachedFolders>
     <explicitIncludes>
+      <Path>Library/PackageCache/com.unity.2d.animation@7.0.9</Path>
+      <Path>Library/PackageCache/com.unity.2d.common@6.0.6</Path>
+      <Path>Library/PackageCache/com.unity.2d.path@5.0.2</Path>
+      <Path>Library/PackageCache/com.unity.2d.spriteshape@7.0.6</Path>
       <Path>Library/PackageCache/com.unity.addressables@1.19.19</Path>
       <Path>Library/PackageCache/com.unity.burst@1.6.6</Path>
       <Path>Library/PackageCache/com.unity.collab-proxy@1.17.7</Path>
@@ -51,7 +55,6 @@
       <Path>Library</Path>
       <Path>Logs</Path>
       <Path>StandaloneBuild</Path>
-      <Path>Temp</Path>
       <Path>UIElementsSchema</Path>
       <Path>UserSettings</Path>
       <Path>obj</Path>
