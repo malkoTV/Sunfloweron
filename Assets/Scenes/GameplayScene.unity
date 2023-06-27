@@ -3685,6 +3685,8 @@ MonoBehaviour:
     type: 3}
   board: {fileID: 0}
   boardNetworkObject: {fileID: 0}
+  synchronizerPrefab: {fileID: 1328694012637048347, guid: 586d294a9bf88c54eacca6e847f1989b,
+    type: 3}
   canvas: {fileID: 1420860303}
   createPlayersUI: {fileID: 2083143091}
   vertexTypeIndicator: {fileID: 513481467}

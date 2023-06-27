@@ -500,17 +500,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c676ec7f8580184a9058d149c5ae77e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_LocalizedAssetReference:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-  m_UpdateAsset:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &10217318
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1286,17 +1275,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c676ec7f8580184a9058d149c5ae77e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_LocalizedAssetReference:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-  m_UpdateAsset:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &78779396
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2234,17 +2212,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c676ec7f8580184a9058d149c5ae77e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_LocalizedAssetReference:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-  m_UpdateAsset:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &194320479
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2678,17 +2645,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c676ec7f8580184a9058d149c5ae77e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_LocalizedAssetReference:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-  m_UpdateAsset:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &277066782
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2878,17 +2834,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c676ec7f8580184a9058d149c5ae77e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_LocalizedAssetReference:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-  m_UpdateAsset:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!1 &287308570
 GameObject:
   m_ObjectHideFlags: 0
@@ -3519,7 +3464,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.68700004}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 5.584961, y: 1.0000038}
+  m_AnchoredPosition: {x: 5.584961, y: 1}
   m_SizeDelta: {x: -11.169983, y: 5.897995}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &366998945
@@ -3632,17 +3577,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c676ec7f8580184a9058d149c5ae77e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_LocalizedAssetReference:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-  m_UpdateAsset:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &366998948
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4666,17 +4600,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c676ec7f8580184a9058d149c5ae77e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_LocalizedAssetReference:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-  m_UpdateAsset:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &480423385
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4823,17 +4746,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c676ec7f8580184a9058d149c5ae77e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_LocalizedAssetReference:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-  m_UpdateAsset:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &527965454
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5024,17 +4936,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c676ec7f8580184a9058d149c5ae77e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_LocalizedAssetReference:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-  m_UpdateAsset:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &540863599
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5690,17 +5591,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c676ec7f8580184a9058d149c5ae77e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_LocalizedAssetReference:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-  m_UpdateAsset:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &692888087
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6172,17 +6062,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c676ec7f8580184a9058d149c5ae77e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_LocalizedAssetReference:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-  m_UpdateAsset:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &847982476
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7243,17 +7122,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c676ec7f8580184a9058d149c5ae77e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_LocalizedAssetReference:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-  m_UpdateAsset:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &915162847
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8728,7 +8596,6 @@ GameObject:
   - component: {fileID: 1114602672}
   - component: {fileID: 1114602671}
   - component: {fileID: 1114602675}
-  - component: {fileID: 1114602676}
   - component: {fileID: 1114602673}
   - component: {fileID: 1114602674}
   m_Layer: 5
@@ -8964,29 +8831,6 @@ MonoBehaviour:
   references:
     version: 2
     RefIds: []
---- !u!114 &1114602676
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1114602669}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8c676ec7f8580184a9058d149c5ae77e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_LocalizedAssetReference:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-  m_UpdateAsset:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!1 &1126609243
 GameObject:
   m_ObjectHideFlags: 0
@@ -9836,7 +9680,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1188789568
 RectTransform:
   m_ObjectHideFlags: 0
@@ -10184,17 +10028,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c676ec7f8580184a9058d149c5ae77e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_LocalizedAssetReference:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-  m_UpdateAsset:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &1238073026
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11634,17 +11467,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c676ec7f8580184a9058d149c5ae77e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_LocalizedAssetReference:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-  m_UpdateAsset:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &1389970926
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12116,17 +11938,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c676ec7f8580184a9058d149c5ae77e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_LocalizedAssetReference:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-  m_UpdateAsset:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &1442292188
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12372,7 +12183,7 @@ PrefabInstance:
     - target: {fileID: 2567403038521111886, guid: dc46fd7cb9f41d5428db3f2a8954523e,
         type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 8.487061
+      value: 8.487152
       objectReference: {fileID: 0}
     - target: {fileID: 2567403038521111886, guid: dc46fd7cb9f41d5428db3f2a8954523e,
         type: 3}
@@ -12481,17 +12292,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c676ec7f8580184a9058d149c5ae77e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_LocalizedAssetReference:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-  m_UpdateAsset:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &1464245853
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13204,17 +13004,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c676ec7f8580184a9058d149c5ae77e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_LocalizedAssetReference:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-  m_UpdateAsset:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &1546601325
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13391,17 +13180,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c676ec7f8580184a9058d149c5ae77e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_LocalizedAssetReference:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-  m_UpdateAsset:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &1571934692
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13690,17 +13468,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c676ec7f8580184a9058d149c5ae77e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_LocalizedAssetReference:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-  m_UpdateAsset:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &1574652433
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14807,17 +14574,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c676ec7f8580184a9058d149c5ae77e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_LocalizedAssetReference:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-  m_UpdateAsset:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &1843332098
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15194,17 +14950,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c676ec7f8580184a9058d149c5ae77e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_LocalizedAssetReference:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-  m_UpdateAsset:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &1876497281
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15653,17 +15398,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c676ec7f8580184a9058d149c5ae77e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_LocalizedAssetReference:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-  m_UpdateAsset:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &1943372212
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16033,17 +15767,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c676ec7f8580184a9058d149c5ae77e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_LocalizedAssetReference:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-  m_UpdateAsset:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &1966996510
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16395,17 +16118,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c676ec7f8580184a9058d149c5ae77e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_LocalizedAssetReference:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-  m_UpdateAsset:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &1977340284
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17291,17 +17003,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c676ec7f8580184a9058d149c5ae77e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_LocalizedAssetReference:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-  m_UpdateAsset:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &2099598423
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17550,17 +17251,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c676ec7f8580184a9058d149c5ae77e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_LocalizedAssetReference:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-  m_UpdateAsset:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &2147319867
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -20514,17 +20204,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c676ec7f8580184a9058d149c5ae77e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_LocalizedAssetReference:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-  m_UpdateAsset:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!1 &5534184003261057058
 GameObject:
   m_ObjectHideFlags: 0
@@ -21653,17 +21332,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c676ec7f8580184a9058d149c5ae77e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_LocalizedAssetReference:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-  m_UpdateAsset:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &7750709242267630194
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -21848,17 +21516,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c676ec7f8580184a9058d149c5ae77e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_LocalizedAssetReference:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-  m_UpdateAsset:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!1 &8408248386047706868
 GameObject:
   m_ObjectHideFlags: 0
@@ -22014,17 +21671,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c676ec7f8580184a9058d149c5ae77e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_LocalizedAssetReference:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-  m_UpdateAsset:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &8922635045082116195
 MonoBehaviour:
   m_ObjectHideFlags: 0

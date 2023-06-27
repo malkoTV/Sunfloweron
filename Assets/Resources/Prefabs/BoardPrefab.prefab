@@ -103,7 +103,7 @@ MonoBehaviour:
   vertexTypeIndicator: {fileID: 0}
   baseTilePrefab: {fileID: 4679683667639226905, guid: b752d0669b8ea3d40a62642d38f156ee,
     type: 3}
-  highlightedTilePrefab: {fileID: 1933558747086161639, guid: 9c69ad46e7423c5439c9554262d9895f,
+  highlightedPositionPrefab: {fileID: 1933558747086161639, guid: 9c69ad46e7423c5439c9554262d9895f,
     type: 3}
   meeplePrefab: {fileID: 5412407881798075154, guid: 19cfe1ef175b2c544a1649da73e6b667,
     type: 3}
@@ -127,5 +127,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   GlobalObjectIdHash: 951099334
   AlwaysReplicateAsRoot: 0
-  DontDestroyWithOwner: 0
+  DontDestroyWithOwner: 1
   AutoObjectParentSync: 1

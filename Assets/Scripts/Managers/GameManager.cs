@@ -164,6 +164,11 @@ namespace Managers
             board.vertexTypeIndicator = vertexTypeIndicator;
             
             board.IsOnline = LobbyManager.InLobby;
+            if (board.IsOnline)
+            {
+                
+                //DataSynchronizer.Initialize(synchronizerPrefab);
+            }
             
             InitializeButtons();
             DisableAllButtons();
@@ -820,8 +825,9 @@ namespace Managers
             CurrentPlayer = GetNextPlayer();
             
             var clientId = CurrentPlayer.ID;
-            Debug.Log("Changing board ownership. ClientID " + clientId);
+            Debug.Log("Changing data sync ownership. ClientID " + clientId);
             boardNetworkObject.ChangeOwnership(clientId);
+            //DataSynchronizer.Current.NetworkObject.ChangeOwnership(clientId);
             
             OnNewTurn_ClientRpc(CurrentPlayerIdx());
             //set the buttons visible on the right client

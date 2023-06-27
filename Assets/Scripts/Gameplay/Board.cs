@@ -89,7 +89,7 @@ namespace Gameplay
         {
             Debug.Log("Board Spawned. Ownership: " + IsOwner);
         }
-
+        
         private void TransmitGameState()
         {
             if(currentTileObject == null) return;
@@ -166,7 +166,6 @@ namespace Gameplay
 
         private void Awake()
         {
-            //var permission = serverAuth ? NetworkVariableWritePermission.Server : NetworkVariableWritePermission.Owner;
             var permission = NetworkVariableWritePermission.Owner;
             
             tileData = new NetworkVariable<TileNetworkData>(writePerm: permission);
@@ -174,7 +173,7 @@ namespace Gameplay
             
             Deck = new CardDeck();
             Deck.Shuffle();
-            
+
             InitFirstTile();
         }
         
