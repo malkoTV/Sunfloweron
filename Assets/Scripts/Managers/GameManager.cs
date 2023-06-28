@@ -263,8 +263,8 @@ namespace Managers
 
         private int timeout = 10;
         
-        public Action onGameBeginning;
         public Action onConnectionVerified;
+        public Action OnGameStart;
         public Action onGameEnd;
 
         public override void OnNetworkSpawn() 
@@ -295,7 +295,7 @@ namespace Managers
         
         private void OnConnectionVerified()
         {
-            
+            //todo this is the place to set the ping pong
         }
         
         private void OnGameBegin()
@@ -365,6 +365,7 @@ namespace Managers
                 timeout = -1;
                 connecting = false;
                 currentPlayerCount = LobbyManager.CurrentLobby.Players.Count;
+                OnGameStart?.Invoke();
                 StartGameOnline();
             }
         }

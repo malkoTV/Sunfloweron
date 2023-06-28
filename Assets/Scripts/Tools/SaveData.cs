@@ -61,7 +61,7 @@ namespace Tools
                     board.Score();
                 }
                 
-                board.Deselect();
+                //board.Deselect();
             }
 
             board.vertexTypeIndicator.Disable();

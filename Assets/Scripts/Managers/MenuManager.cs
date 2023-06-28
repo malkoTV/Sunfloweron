@@ -42,7 +42,7 @@ public class MenuManager : MonoBehaviour
         index += 20;
         progress?.Report(index);
         
-        SavingManager.Instance.Initialize();
+        //SavingManager.Instance.Initialize();
         
         index += 10;
         progress?.Report(index);

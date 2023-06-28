@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -72,11 +73,19 @@ public class LobbyHelper : NetworkBehaviour
         roomScreen.NextClicked -= OnStart;
         roomScreen.BackClicked -= LeaveOrDeleteLobby;
         LobbyManager.LobbyConnectionLost -= OnConnectionLost;
-        
+
         // We only care about this during Lobby
         if (NetworkManager.Singleton != null)
         {
             NetworkManager.Singleton.OnClientDisconnectCallback -= OnClientDisconnectCallback;
+        }
+
+        if (NetworkManager != null)
+        {
+            if (NetworkManager.SceneManager != null)
+            {
+                NetworkManager.SceneManager.OnSceneEvent -= SceneManager_OnSceneEvent;
+            }
         }
     }
 
@@ -89,6 +98,7 @@ public class LobbyHelper : NetworkBehaviour
             //UpdateInterface();
         }
 
+        NetworkManager.SceneManager.OnSceneEvent += SceneManager_OnSceneEvent;
         // Client uses this in case host destroys the lobby
         NetworkManager.Singleton.OnClientDisconnectCallback += OnClientDisconnectCallback;
     }
@@ -274,14 +284,133 @@ public class LobbyHelper : NetworkBehaviour
                 LobbyManager.CurrentLobby.Players.Count);
             GameManager.expectedPlayerCount = LobbyManager.CurrentLobby.Players.Count;
             Debug.Log("Players registered: " + GameManager.expectedPlayerCount);
-            //NetworkManager.Singleton.SceneManager.LoadScene("GameplayScene", LoadSceneMode.Single);
             NetworkManager.Singleton.SceneManager
-                .LoadScene("GameplayScene", LoadSceneMode.Single);
+                .LoadScene("GameplayScene", LoadSceneMode.Additive);
             //OnStart_ClientRpc();
         }
         catch (Exception e)
         {
             Debug.LogError(e);
+        }
+    }
+
+    private bool gameStarted;
+
+    private async Task LoadingGameplaySceneAsync(AsyncOperation asyncOperation)
+    {
+        Progress<int> progress = new Progress<int>();
+        LoadingScreen.Show_Static(progress);
+        StartCoroutine(LoadingGameplayScene(progress, asyncOperation));
+    }
+
+    private IEnumerator LoadingGameplayScene(IProgress<int> progress, AsyncOperation op)
+    {
+        int index = 0;
+
+        //yield return new WaitUntil(() => op.isDone);
+        
+        Debug.Log("Starting level load reporting");
+        
+        while (!op.isDone)
+        {
+            index = (int) (op.progress * 30f);
+            progress?.Report(index);
+            yield return null;
+        }
+
+        Debug.Log("End level load reporting. Progress value: " + index);
+        
+        //wait for the ping pong
+        GameManager.Current.OnGameStart += OnGameStart;
+        
+        Debug.Log("Waiting for the game to start (Ping-Pong)");
+        yield return new WaitUntil(() => gameStarted);
+        Debug.Log("Game started, unloading the scene");
+
+        // Get last Scene by index in all loaded Scenes
+        var lastLoadedScene = SceneManager.GetSceneAt(0);
+ 
+        // Unload Scene
+        SceneManager.UnloadSceneAsync(lastLoadedScene);
+        GameManager.Current.OnGameStart -= OnGameStart;
+        gameStarted = false;
+
+        index = 100;
+        progress?.Report(index);
+    }
+
+    private void OnGameStart()
+    {
+        gameStarted = true;
+    }
+
+    private void SceneManager_OnSceneEvent(SceneEvent sceneEvent)
+    {
+        var clientOrServer = sceneEvent.ClientId == 
+                             NetworkManager.ServerClientId ? "server" : "client";
+        switch (sceneEvent.SceneEventType)
+        {
+            case SceneEventType.Load:
+            {
+                // This event provides you with the associated AsyncOperation
+                // AsyncOperation.progress can be used to determine scene loading progression
+                var asyncOperation = sceneEvent.AsyncOperation;
+                // Since the server "initiates" the event we can simply just check if we are the server here
+                if (IsServer)
+                {
+                    // Handle server side load event related tasks here
+                }
+                else
+                {
+                    // Handle client side load event related tasks here
+                }     
+                
+                LoadingGameplaySceneAsync(asyncOperation);
+                break;
+            }
+            // Handle client to server LoadComplete notifications
+            case SceneEventType.LoadComplete:
+            {
+                // This will let you know when a load is completed
+                // Server Side: receives thisn'tification for both itself and all clients
+                if (IsServer)
+                {                            
+                    if (sceneEvent.ClientId == NetworkManager.LocalClientId)
+                    {
+                        // Handle server side LoadComplete related tasks here
+                    }
+                    else 
+                    {
+                        // Handle client LoadComplete **server-side** notifications here
+                    }
+                }
+                else // Clients generate thisn'tification locally
+                {
+                    // Handle client side LoadComplete related tasks here
+                }
+
+                // So you can use sceneEvent.ClientId to also track when clients are finished loading a scene
+                break;
+            }
+            // Handle Server to Client Load Complete (all clients finished loading notification)
+            case SceneEventType.LoadEventCompleted:
+            {
+                // This will let you know when all clients have finished loading a scene
+                // Received on both server and clients
+                foreach (var clientId in sceneEvent.ClientsThatCompleted)
+                {
+                    // Example of parsing through the clients that completed list
+                    if (IsServer)
+                    {
+                        // Handle any server-side tasks here
+                    }
+                    else
+                    {
+                        // Handle any client-side tasks here
+                    }
+                }
+                break;
+            }
         }
     }
 

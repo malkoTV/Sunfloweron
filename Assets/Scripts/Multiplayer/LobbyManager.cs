@@ -301,6 +301,8 @@ public static class LobbyManager
         {
             Debug.LogError(e);
         }
+
+        if(NetworkManager.Singleton != null )NetworkManager.Singleton.Shutdown();
     }
     
     private static List<QueryFilter> LobbyTypeToFilters(GameType limitToColor)

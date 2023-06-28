@@ -219,7 +219,6 @@ namespace Gameplay
 #pragma warning disable 4014
             LobbyManager.LeaveLobbyAsync();
 #pragma warning restore 4014
-            if(NetworkManager.Singleton != null )NetworkManager.Singleton.Shutdown();
         }
 
         #endregion

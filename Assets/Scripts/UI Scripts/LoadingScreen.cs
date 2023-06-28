@@ -23,10 +23,8 @@ public class LoadingScreen : MonoBehaviour
         }
         else
         {
-            Destroy(this);
+            Destroy(gameObject);
         }
-
-        Hide();
     }
 
     private IEnumerator LoadAsync()
@@ -36,10 +34,14 @@ public class LoadingScreen : MonoBehaviour
             progressBar.value = Mathf.Clamp01(operation.progress / 0.9f);
             yield return null;
         }
+
+        StartCoroutine(HideAnimation());
     }
 
     private void Show(AsyncOperation op)
     {
+        gameObject.SetActive(true);
+        
         operation = op;
 
         StartCoroutine(LoadAsync());
@@ -56,15 +58,21 @@ public class LoadingScreen : MonoBehaviour
             progressBar.value = Mathf.Clamp01(e / 100f);
             if (e >= 100)
             {
-                Hide();
+                StartCoroutine(HideAnimation());
             }
         };
     }
 
+    private IEnumerator HideAnimation()
+    {
+        yield return new WaitForSeconds(0.3f);
+        gameObject.SetActive(false);
+        progressBar.value = 0;
+    }
+    
     private void Hide()
     {
         gameObject.SetActive(false);
-
         progressBar.value = 0;
     }
 

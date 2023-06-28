@@ -5,8 +5,18 @@ using UnityEngine;
 
 public class PersistentCanvas : MonoBehaviour
 {
+    private static PersistentCanvas instance;
+    
     private void Awake()
     {
-        DontDestroyOnLoad(this);
+        if (instance == null)
+        {
+            instance = this;
+            DontDestroyOnLoad(this);
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
     }
 }
