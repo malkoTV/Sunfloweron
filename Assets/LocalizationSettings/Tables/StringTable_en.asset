@@ -127,7 +127,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2588793920057344
-    m_Localized: Witing for a player
+    m_Localized: Waiting for a player
     m_Metadata:
       m_Items: []
   - m_Id: 2588916028829696
@@ -183,11 +183,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5043149038710784
-    m_Localized: No Lobbies
+    m_Localized: No available lobbies
     m_Metadata:
       m_Items: []
   - m_Id: 5129806471524352
     m_Localized: Somebody left the game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22978481633652736
+    m_Localized: Lobby not found
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23283904274264064
+    m_Localized: Are you sure you want to leave the lobby?
     m_Metadata:
       m_Items: []
   references:

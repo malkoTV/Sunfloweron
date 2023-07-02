@@ -79,13 +79,13 @@ public class ConfirmationDialog : MonoBehaviour
         noButton.gameObject.SetActive(false);
     }
 
-    public static void InitializeOK_Static(string text, Action onOkClicked)
+    public static void InitializeOK_Static(string text, Action onOkClicked = null)
     {
         instance.InitializeOK(text, onOkClicked);
         instance.Show();
     }
 
-    public static void InitializeConfirmation_Static(string text, Action onYesClicked, Action onNoClicked)
+    public static void InitializeConfirmation_Static(string text, Action onYesClicked, Action onNoClicked = null)
     {
         instance.InitializeConfirmation(text, onYesClicked, onNoClicked);
         instance.Show();

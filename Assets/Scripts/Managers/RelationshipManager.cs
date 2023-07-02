@@ -21,7 +21,6 @@ public class RelationshipManager : MonoBehaviour
     public BlockedPlayerUI blockedPlayerUIPrefab;
 
     public TMP_InputField friendCodeInput;
-    public TextMeshProUGUI addFriendResultText;
 
     private void OnEnable()
     {
@@ -221,6 +220,7 @@ public class RelationshipManager : MonoBehaviour
     {
         string memberId = friendCodeInput.text;
         bool success = await SendFriendRequest(memberId);
-        addFriendResultText.text = success ? "Request sent" : "Failed to send";
+        string str = success ? "Request sent" : "Failed to send";
+        ConfirmationDialog.InitializeOK_Static(str);
     }
 }

@@ -20,11 +20,6 @@ namespace Managers
             Instance = this;
         }
 
-        private void Start()
-        {
-            Initialize();
-        }
-
         public void Initialize()
         {
             for (int i = 0; i < saveUIs.Count; i++)

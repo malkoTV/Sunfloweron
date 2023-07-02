@@ -9,14 +9,17 @@ using UnityEngine.Localization.Settings;
 
 public class GlobalLobbiesUI : MonoBehaviour
 {
-    [SerializeField] private GameObject lobbyUIPrefab;
-    [SerializeField] private Transform lobbyParent;
-    [SerializeField] private GameObject noLobbiesText;
-    [SerializeField] private float lobbyRefreshRate = 2;
-    [SerializeField] public TMP_Dropdown typeDropdown;
+    public GameObject lobbyUIPrefab;
+    public Transform lobbyParent;
+    public GameObject noLobbiesText;
+    public float lobbyRefreshRate = 2;
+    public TMP_Dropdown typeDropdown;
+    public TMP_InputField inviteInput;
 
     private readonly List<LobbyUI> currentLobbySpawns = new();
     private float nextRefreshTime;
+
+    public static event Action<string> JoinLobby;
 
     private void Update()
     {
@@ -80,7 +83,21 @@ public class GlobalLobbiesUI : MonoBehaviour
             string str = LocalizationSettings.StringDatabase
                 .GetLocalizedString("StringTable",
                     "loading_lobbies_failed");
-            ConfirmationDialog.InitializeOK_Static(str, null);
+            ConfirmationDialog.InitializeOK_Static(str);
         }
+    }
+
+    public void Join_OnClick()
+    {
+        string lobbyCode = inviteInput.text;
+        JoinLobby?.Invoke(lobbyCode);
+    }
+
+    public void JoinFailed()
+    {
+        string str = LocalizationSettings.StringDatabase
+            .GetLocalizedString("StringTable",
+                "lobby_not_found");
+        ConfirmationDialog.InitializeOK_Static(str);
     }
 }

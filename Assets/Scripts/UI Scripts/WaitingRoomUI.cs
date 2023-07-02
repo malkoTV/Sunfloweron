@@ -6,6 +6,7 @@ using TMPro;
 using Unity.Netcode;
 using Unity.Services.Lobbies.Models;
 using UnityEngine;
+using UnityEngine.Localization.Settings;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Debug = Carcassonne.Debug;
@@ -48,10 +49,17 @@ public class WaitingRoomUI : MonoBehaviour
     {
         UpdatePlayers(lobby.Players);
 
-        if (lobby.Players.Count > 1 && isHost)
+        if (isHost)
         {
-            //if the server -> start
-            nextButton.gameObject.SetActive(true);
+            if (lobby.Players.Count > 1)
+            {
+                //if the server -> start
+                nextButton.gameObject.SetActive(true);
+            }
+            else if (lobby.Players.Count < 2)
+            {
+                nextButton.gameObject.SetActive(false);
+            }
         }
     }
     
@@ -81,8 +89,15 @@ public class WaitingRoomUI : MonoBehaviour
 
     public void Back_OnClick()
     {
-        gameObject.SetActive(false);
-        //LobbyManager.CurrentLobbyRefreshed -= OnCurrentLobbyRefreshed;
-        BackClicked?.Invoke();
+        
+            string str = LocalizationSettings.StringDatabase
+                .GetLocalizedString("StringTable",
+                    "leave_lobby");
+        ConfirmationDialog.InitializeConfirmation_Static(str, delegate
+        {
+            gameObject.SetActive(false);
+            //LobbyManager.CurrentLobbyRefreshed -= OnCurrentLobbyRefreshed;
+            BackClicked?.Invoke();
+        });
     }
 }

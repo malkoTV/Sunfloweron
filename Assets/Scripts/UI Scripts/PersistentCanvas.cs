@@ -13,6 +13,12 @@ public class PersistentCanvas : MonoBehaviour
         {
             instance = this;
             DontDestroyOnLoad(this);
+
+            for (int i = 0; i < transform.childCount; i++)
+            {
+                Transform child = transform.GetChild(i);
+                child.gameObject.SetActive(true);
+            }
         }
         else
         {

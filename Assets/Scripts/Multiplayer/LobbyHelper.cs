@@ -52,6 +52,7 @@ public class LobbyHelper : NetworkBehaviour
         //createLobby = async (lobbyData) => await CreateLobby(lobbyData);
         //NewLobbyUI.LobbyCreated += createLobby;
         InviteUI.JoinLobby += JoinLobby;
+        GlobalLobbiesUI.JoinLobby += JoinLobby;
 
         roomScreen.NextClicked += OnStart;
         roomScreen.BackClicked += LeaveOrDeleteLobby;
@@ -69,6 +70,7 @@ public class LobbyHelper : NetworkBehaviour
         NewLobbyUI.LobbyCreated -= CreateLobby;
         //NewLobbyUI.LobbyCreated -= createLobby;
         InviteUI.JoinLobby -= JoinLobby;
+        GlobalLobbiesUI.JoinLobby -= JoinLobby;
         
         roomScreen.NextClicked -= OnStart;
         roomScreen.BackClicked -= LeaveOrDeleteLobby;
@@ -192,7 +194,8 @@ public class LobbyHelper : NetworkBehaviour
     {
         try
         {
-            GameType gameType = (GameType) globalScreen.typeDropdown.value;
+            //GameType gameType = (GameType) globalScreen.typeDropdown.value;
+            GameType gameType = GameType.Regular;
             
             var lobbyTask = LobbyManager.QuickJoinLobbyAsync(localPlayer, gameType);
             Load.Show_Static(lobbyTask);
@@ -208,7 +211,12 @@ public class LobbyHelper : NetworkBehaviour
         }
         catch (Exception exception)
         {
-            Debug.LogError($"Error joining lobby : {exception} ");
+            string str = LocalizationSettings.StringDatabase
+                .GetLocalizedString("StringTable",
+                    "no_lobbies");
+            ConfirmationDialog.InitializeOK_Static(str);
+            
+            Debug.LogError($"Error quick joining lobby : {exception} ");
         }
     }
     
@@ -230,7 +238,7 @@ public class LobbyHelper : NetworkBehaviour
         }
         catch (Exception exception)
         {
-            inviteScreen.JoinFailed();
+            globalScreen.JoinFailed();
             //SetGameState(GameState.JoinMenu);
             Debug.LogError($"Error joining lobby : {exception} ");
         }
@@ -258,7 +266,7 @@ public class LobbyHelper : NetworkBehaviour
             string str = LocalizationSettings.StringDatabase
                 .GetLocalizedString("StringTable",
                     "lobby_failed_creation");
-            ConfirmationDialog.InitializeOK_Static(str, null);
+            ConfirmationDialog.InitializeOK_Static(str);
         }
     }
     

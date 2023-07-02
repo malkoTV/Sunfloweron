@@ -42,7 +42,7 @@ public class MenuManager : MonoBehaviour
         index += 20;
         progress?.Report(index);
         
-        //SavingManager.Instance.Initialize();
+        SavingManager.Instance.Initialize();
         
         index += 10;
         progress?.Report(index);
@@ -57,27 +57,21 @@ public class MenuManager : MonoBehaviour
     
     #region Unity Methods
 
-    private async void Awake()
+    private async void Start()
     {
+        AudioManager.PlayMusic("Menu theme");
+        
         //loading everything
         var progressIndicator = new Progress<int>();
         LoadingScreen.Show_Static(progressIndicator);
         await InitializeAsync(progressIndicator);
     }
 
-    private void Start()
-    {
-        AudioManager.PlayMusic("Menu theme");
-    }
-
     private void Update()
     {
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            string str = LocalizationSettings.StringDatabase
-                .GetLocalizedString("StringTable",
-                    "quit_game");
-            ConfirmationDialog.InitializeConfirmation_Static(str, Application.Quit, null);
+            ExitGame();
         }
     }
 
@@ -87,6 +81,14 @@ public class MenuManager : MonoBehaviour
     {
         gameLogo.transform.localPosition = startPos + new Vector3(0, 400, 0);
         LeanTween.moveY(gameLogo.rectTransform, startPos.y, 2f);
+    }
+
+    private void ExitGame()
+    {
+        string str = LocalizationSettings.StringDatabase
+            .GetLocalizedString("StringTable",
+                "quit_game");
+        ConfirmationDialog.InitializeConfirmation_Static(str, Application.Quit, null);
     }
     
     #region Button OnClick
@@ -108,10 +110,12 @@ public class MenuManager : MonoBehaviour
 
     public void BackButton_OnClick()
     {
+        /*
         optionsScreen.SetActive(false);
         logoScreen.SetActive(true);
         
-        LogoAnimation();
+        LogoAnimation();*/
+        ExitGame();
     }
 
     public void RulesButton_OnCLick()

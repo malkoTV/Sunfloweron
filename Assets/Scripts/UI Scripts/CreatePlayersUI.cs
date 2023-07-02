@@ -29,7 +29,8 @@ public class CreatePlayersUI : MonoBehaviour
             TMP_InputField inputField = player.Find("NameText").GetComponent<TMP_InputField>();
             playerNameTextInput.Add(inputField);
             
-            player.Find("Color icon").GetComponent<Image>().color 
+            //todo replace the find calls with something else like editor assignments
+            player.Find("Color").Find("Color icon").GetComponent<Image>().color 
                 = GameManager.Current.DefaultColors[i];
             
             player.gameObject.SetActive(false);
