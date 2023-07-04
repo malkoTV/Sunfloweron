@@ -21,6 +21,9 @@ public class RelationshipManager : MonoBehaviour
     public BlockedPlayerUI blockedPlayerUIPrefab;
 
     public TMP_InputField friendCodeInput;
+    
+    public float lobbyRefreshRate = 30;
+    private float nextRefreshTime;
 
     private void OnEnable()
     {
@@ -28,6 +31,15 @@ public class RelationshipManager : MonoBehaviour
         UpdateFriendsView();
         UpdateRequestsView();
         UpdateBlockedView();
+    }
+
+    private void Update()
+    {
+        if (Time.time >= nextRefreshTime)
+        {
+            UpdateFriendsView();
+            UpdateRequestsView();
+        }
     }
 
     private void UpdateFriendsView()
@@ -54,7 +66,7 @@ public class RelationshipManager : MonoBehaviour
         {
             FriendRequestUI friendRequestUI = Instantiate(friendRequestUIPrefab.gameObject, requestsView)
                 .GetComponent<FriendRequestUI>();
-            friendRequestUI.Initialize(request, AcceptRequest, DeclineRequest);
+            friendRequestUI.Initialize(request, AcceptRequest, DeclineRequest, BlockFriend);
         }
     }
 
@@ -159,6 +171,7 @@ public class RelationshipManager : MonoBehaviour
             await FriendsService.Instance.AddBlockAsync(playerId);
             Debug.Log($"{playerId} was blocked.");
             UpdateFriendsView();
+            UpdateRequestsView();
             UpdateBlockedView();
         }
         catch (RelationshipsServiceException e)

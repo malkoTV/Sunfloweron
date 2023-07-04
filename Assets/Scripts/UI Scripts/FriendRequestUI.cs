@@ -12,11 +12,14 @@ public class FriendRequestUI : MonoBehaviour
     public TextMeshProUGUI NameText;
     public Button AcceptButton;
     public Button DeclineButton;
+    public Button BlockButton;
 
     private Action<string> approveAction;
     private Action<string> declineAction;
+    private Action<string> blockAction;
     
-    public void Initialize(Member member, Action<string> onAccept, Action<string> onDecline)
+    public void Initialize(Member member, Action<string> onAccept, 
+        Action<string> onDecline, Action<string> onBlock)
     {
         this.member = member;
         
@@ -24,6 +27,7 @@ public class FriendRequestUI : MonoBehaviour
         NameText.text = member.Profile.Name;
         approveAction = onAccept;
         declineAction = onDecline;
+        blockAction = onBlock;
     }
 
     public void ApproveButton_OnClick()
@@ -34,5 +38,10 @@ public class FriendRequestUI : MonoBehaviour
     public void DeclineButton_OnCLick()
     {
         declineAction?.Invoke(member.Id);
+    }
+
+    public void BlockButton_OnClick()
+    {
+        blockAction?.Invoke(member.Id);
     }
 }
