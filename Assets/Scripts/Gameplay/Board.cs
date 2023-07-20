@@ -700,7 +700,7 @@ namespace Gameplay
 
         #region Scoring
 
-        public void Score()
+        public void Score(bool fxEnabled = true)
         {
             foreach (var graph in Graphs)
             {
@@ -713,9 +713,11 @@ namespace Gameplay
                                       graph.Type.ToString() + " complete " + graph.IsComplete
                                       + " vertex count " + graph.Vertices.Count);
             
-                Debug.LogInGame($"{graph.Type} completed!");
-
-                AudioManager.PlaySound("Score added");
+                if (fxEnabled)
+                {
+                    Debug.LogInGame($"{graph.Type} completed!");
+                    AudioManager.PlaySound("Score added");
+                }
             }
         }
 
