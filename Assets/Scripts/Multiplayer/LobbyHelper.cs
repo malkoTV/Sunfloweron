@@ -28,9 +28,11 @@ public class LobbyHelper : NetworkBehaviour
     public NewLobbyUI createScreen;
     public InviteUI inviteScreen;
 
+    public Transform quickJoinIconTransform;
+    
     private LocalPlayer localPlayer;
 
-    private readonly Dictionary<ulong, bool> playersInLobby = new();
+    //private readonly Dictionary<ulong, bool> playersInLobby = new();
 
     private Action<LobbyData> createLobby;
 
@@ -96,7 +98,7 @@ public class LobbyHelper : NetworkBehaviour
         if (IsServer)
         {
             NetworkManager.Singleton.OnClientConnectedCallback += OnClientConnectedCallback;
-            playersInLobby.Add(NetworkManager.Singleton.LocalClientId, false);
+            //playersInLobby.Add(NetworkManager.Singleton.LocalClientId, false);
             //UpdateInterface();
         }
 
@@ -198,7 +200,8 @@ public class LobbyHelper : NetworkBehaviour
             GameType gameType = GameType.Regular;
             
             var lobbyTask = LobbyManager.QuickJoinLobbyAsync(localPlayer, gameType);
-            Load.Show_Static(lobbyTask);
+            quickJoinIconTransform.gameObject.SetActive(false);
+            Load.Show_Static(lobbyTask, quickJoinIconTransform.position);
             var lobby = await lobbyTask;
             
             localPlayer.IsHost.ForceSet(false);
@@ -218,6 +221,8 @@ public class LobbyHelper : NetworkBehaviour
             
             Debug.LogError($"Error quick joining lobby : {exception} ");
         }
+
+        quickJoinIconTransform.gameObject.SetActive(true);
     }
     
     public async void JoinLobby(string lobbyCode)

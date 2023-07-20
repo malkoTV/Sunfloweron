@@ -13,8 +13,8 @@ public class CreatePlayersUI : MonoBehaviour
     public Button moreButton;
     public TextMeshProUGUI playersCountText;
 
-    public List<Transform> playerNames;
-    private List<TMP_InputField> playerNameTextInput = new List<TMP_InputField>();
+    public List<WaitingPlayerUI> playerNames;
+    //private List<TMP_InputField> playerNameTextInput = new List<TMP_InputField>();
 
     private int playerCount = 2;
 
@@ -26,13 +26,7 @@ public class CreatePlayersUI : MonoBehaviour
         for (int i = 0; i < GameManager.MaxPlayers; i++)
         {
             var player = playerNames[i];
-            TMP_InputField inputField = player.Find("NameText").GetComponent<TMP_InputField>();
-            playerNameTextInput.Add(inputField);
-            
-            //todo replace the find calls with something else like editor assignments
-            player.Find("Color").Find("Color icon").GetComponent<Image>().color 
-                = GameManager.Current.DefaultColors[i];
-            
+            player.colorIcon.color = GameManager.Current.DefaultColors[i];
             player.gameObject.SetActive(false);
         }
         
@@ -72,7 +66,7 @@ public class CreatePlayersUI : MonoBehaviour
         List<string> names = new List<string>();
         for (var i = 0; i < playerCount; i++)
         {
-            var inputField = playerNameTextInput[i];
+            var inputField = playerNames[i].nameInput;
             
             if (inputField.text.IsNullOrWhitespace())
             {

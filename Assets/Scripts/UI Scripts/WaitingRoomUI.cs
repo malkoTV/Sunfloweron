@@ -17,13 +17,30 @@ public class WaitingRoomUI : MonoBehaviour
     public TMP_InputField lobbyCodeText;
     public Button nextButton;
     
-    public List<Transform> playerNames;
-    public List<TMP_InputField> playerNameInputs = new List<TMP_InputField>();
+    public List<WaitingPlayerUI> playerNames;
+    //public List<TMP_InputField> playerNameInputs = new List<TMP_InputField>();
+    public List<Color> DefaultColors = new List<Color>(GameManager.MaxPlayers);
 
     private Lobby currentLobby;
 
     public event Action NextClicked;
     public event Action BackClicked;
+
+    public void Awake()
+    {
+        DefaultColors.Add(Color.yellow);
+        DefaultColors.Add(Color.red);
+        DefaultColors.Add(Color.green);
+        DefaultColors.Add(Color.blue);
+        DefaultColors.Add(Color.black);
+        
+        for (int i = 0; i < GameManager.MaxPlayers; i++)
+        {
+            var player = playerNames[i];
+            player.colorIcon.color = DefaultColors[i];
+            player.gameObject.SetActive(false);
+        }
+    }
 
     public void OnEnable()
     {
@@ -41,6 +58,8 @@ public class WaitingRoomUI : MonoBehaviour
 
         lobbyNameText.text = lobby.Name;
         lobbyCodeText.text = lobby.LobbyCode;
+        
+        nextButton.gameObject.SetActive(false);
         
         UpdatePlayers(lobby.Players);
     }
@@ -65,17 +84,17 @@ public class WaitingRoomUI : MonoBehaviour
     
     private void UpdatePlayers(List<Player> players)
     {
-        for (int i = 0; i < playerNameInputs.Count; i++)
+        for (int i = 0; i < playerNames.Count; i++)
         {
             if (i < players.Count)
             {
-                playerNameInputs[i].text = players[i].Data["DisplayName"].Value;
+                playerNames[i].nameInput.text = players[i].Data["DisplayName"].Value;
                 //playerNameInputs[i].text = players[i].Id;
                 playerNames[i].gameObject.SetActive(true);
             }
             else
             {
-                playerNameInputs[i].text = "";
+                playerNames[i].nameInput.text = "";
                 playerNames[i].gameObject.SetActive(false);
             }
         }
