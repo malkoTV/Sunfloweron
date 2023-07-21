@@ -4275,8 +4275,8 @@ RectTransform:
   m_Father: {fileID: 832114337}
   m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.372, y: 0}
-  m_AnchorMax: {x: 0.372, y: 1}
+  m_AnchorMin: {x: 0.30222222, y: 0}
+  m_AnchorMax: {x: 0.30222222, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 58.6778, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -6163,8 +6163,8 @@ RectTransform:
   m_Father: {fileID: 1023652137}
   m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.735, y: 0}
-  m_AnchorMax: {x: 0.735, y: 1}
+  m_AnchorMin: {x: 0.70555556, y: 0}
+  m_AnchorMax: {x: 0.70555556, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 58.6778, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -7047,7 +7047,7 @@ RectTransform:
   m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0.735, y: 1}
+  m_AnchorMax: {x: 0.70555556, y: 1}
   m_AnchoredPosition: {x: 2.2999268, y: 0}
   m_SizeDelta: {x: 14.2363, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -16095,6 +16095,28 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: b7c88909b9c230442ae7ac0053efd79c, type: 3}
+--- !u!1 &1243375461 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7690296028983604847, guid: b7c88909b9c230442ae7ac0053efd79c,
+    type: 3}
+  m_PrefabInstance: {fileID: 1243375460}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1243375462
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1243375461}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b93f7cd22de1a774cb779118ac558f28, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  musicMixer: {fileID: 24100000, guid: caa3ae0147ee8fd478d4392da5091f2e, type: 2}
+  soundMixer: {fileID: 24100000, guid: 182c4e9b616041e4e9c22a11e3ea050d, type: 2}
+  musicSlider: {fileID: 1708542511}
+  soundSlider: {fileID: 1838787200}
 --- !u!1 &1248668437
 GameObject:
   m_ObjectHideFlags: 0
@@ -16129,7 +16151,7 @@ RectTransform:
   m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0.372, y: 1}
+  m_AnchorMax: {x: 0.30222222, y: 1}
   m_AnchoredPosition: {x: 2.2999268, y: 0}
   m_SizeDelta: {x: 14.2363, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -21349,13 +21371,25 @@ MonoBehaviour:
   m_FillRect: {fileID: 1248668438}
   m_HandleRect: {fileID: 301173947}
   m_Direction: 0
-  m_MinValue: 0
+  m_MinValue: 0.001
   m_MaxValue: 1
   m_WholeNumbers: 0
   m_Value: 0.372
   m_OnValueChanged:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1243375462}
+        m_TargetAssemblyTypeName: VolumeSettings, Assembly-CSharp
+        m_MethodName: SetMusicLevel
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &1713562457
 GameObject:
   m_ObjectHideFlags: 0
@@ -22970,7 +23004,7 @@ GameObject:
   - component: {fileID: 1838787199}
   - component: {fileID: 1838787200}
   m_Layer: 5
-  m_Name: AFX Slider
+  m_Name: SFX Slider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23043,13 +23077,25 @@ MonoBehaviour:
   m_FillRect: {fileID: 494902571}
   m_HandleRect: {fileID: 432609844}
   m_Direction: 0
-  m_MinValue: 0
+  m_MinValue: 0.001
   m_MaxValue: 1
   m_WholeNumbers: 0
   m_Value: 0.735
   m_OnValueChanged:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1243375462}
+        m_TargetAssemblyTypeName: VolumeSettings, Assembly-CSharp
+        m_MethodName: SetSoundLevel
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &1841872059
 GameObject:
   m_ObjectHideFlags: 0

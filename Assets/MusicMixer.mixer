@@ -15,7 +15,9 @@ AudioMixerController:
   m_SuspendThreshold: -80
   m_EnableSuspend: 1
   m_UpdateMode: 0
-  m_ExposedParameters: []
+  m_ExposedParameters:
+  - guid: 7179805a7d599264ba91fe1efe29e08f
+    name: MusicVol
   m_AudioMixerGroupViews:
   - guids:
     - 4a71fbf133d6f184296e05d3ef23131c
@@ -65,5 +67,5 @@ AudioMixerSnapshotController:
   m_AudioMixer: {fileID: 24100000}
   m_SnapshotID: d5eae3b9c180e73468cfa2eb708e4d3b
   m_FloatValues:
-    7179805a7d599264ba91fe1efe29e08f: -14.816608
+    7179805a7d599264ba91fe1efe29e08f: -14.96685
   m_TransitionOverrides: {}
