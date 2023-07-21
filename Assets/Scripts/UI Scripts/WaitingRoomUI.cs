@@ -16,6 +16,7 @@ public class WaitingRoomUI : MonoBehaviour
     public TextMeshProUGUI lobbyNameText;
     public TMP_InputField lobbyCodeText;
     public Button nextButton;
+    public SendInviteUI sendInviteUI;
     
     public List<WaitingPlayerUI> playerNames;
     //public List<TMP_InputField> playerNameInputs = new List<TMP_InputField>();
@@ -108,8 +109,7 @@ public class WaitingRoomUI : MonoBehaviour
 
     public void Back_OnClick()
     {
-        
-            string str = LocalizationSettings.StringDatabase
+        string str = LocalizationSettings.StringDatabase
                 .GetLocalizedString("StringTable",
                     "leave_lobby");
         ConfirmationDialog.InitializeConfirmation_Static(str, delegate
@@ -118,5 +118,14 @@ public class WaitingRoomUI : MonoBehaviour
             //LobbyManager.CurrentLobbyRefreshed -= OnCurrentLobbyRefreshed;
             BackClicked?.Invoke();
         });
+    }
+
+    public async void InviteFriends_OnClick()
+    {
+        var localUser = await LobbyHelper.Instance.AwaitLocalUserInitialization();
+        Invite invite = new Invite(
+            localUser.DisplayName.Value, currentLobby.LobbyCode);
+        sendInviteUI.Initialize(invite);
+        sendInviteUI.Toggle();
     }
 }

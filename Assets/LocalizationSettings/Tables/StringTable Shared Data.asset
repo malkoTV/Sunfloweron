@@ -195,6 +195,10 @@ MonoBehaviour:
     m_Key: leave_lobby
     m_Metadata:
       m_Items: []
+  - m_Id: 30470277635760128
+    m_Key: invite_received
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

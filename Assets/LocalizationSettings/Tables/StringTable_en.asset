@@ -16,7 +16,8 @@ MonoBehaviour:
     m_Code: en
   m_SharedData: {fileID: 11400000, guid: 0c6e14e59c3b2c54abb7b67935b6a9e1, type: 2}
   m_Metadata:
-    m_Items: []
+    m_Items:
+    - rid: 6033153826672607251
   m_TableData:
   - m_Id: 2156736311296
     m_Localized: Play
@@ -198,6 +199,15 @@ MonoBehaviour:
     m_Localized: Are you sure you want to leave the lobby?
     m_Metadata:
       m_Items: []
+  - m_Id: 30470277635760128
+    m_Localized: '{0} invited you to a game. Join?'
+    m_Metadata:
+      m_Items:
+      - rid: 6033153826672607251
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 6033153826672607251
+      type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_Entries: 00e0af5a8e406c00

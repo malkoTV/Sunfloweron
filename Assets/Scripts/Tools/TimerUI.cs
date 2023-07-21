@@ -60,6 +60,9 @@ public class TimerUI : MonoBehaviour
 
     public static void HideTimer_Static()
     {
-        instance.HideTimer();
+        if (instance != null)
+        {
+            instance.HideTimer();
+        }
     }
 }

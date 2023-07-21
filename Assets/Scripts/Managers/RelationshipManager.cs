@@ -96,7 +96,7 @@ public class RelationshipManager : MonoBehaviour
     /// Get an amount of friends (including presence data).
     /// </summary>
     /// <returns>List of friends.</returns>
-    private List<Member> GetFriends()
+    public static List<Member> GetFriends()
     {
         return GetNonBlockedMembers(FriendsService.Instance.Friends);
     }
@@ -124,7 +124,7 @@ public class RelationshipManager : MonoBehaviour
     /// </summary>
     /// <param name="relationships">The list of relationships to filter.</param>
     /// <returns>Filtered list of members.</returns>
-    private List<Member> GetNonBlockedMembers(IReadOnlyList<Relationship> relationships)
+    private static List<Member> GetNonBlockedMembers(IReadOnlyList<Relationship> relationships)
     {
         var blocks = FriendsService.Instance.Blocks;
         return relationships

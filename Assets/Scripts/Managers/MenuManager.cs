@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Managers;
@@ -6,6 +7,7 @@ using Unity.Services.Friends;
 using UnityEngine.UI;
 using UnityEngine;
 using UnityEngine.Localization.Settings;
+using UnityEngine.Localization.SmartFormat.Extensions;
 #if UNITY_EDITOR
 using ParrelSync;
 #endif
@@ -33,12 +35,14 @@ public class MenuManager : MonoBehaviour
         progress?.Report(index);
         
         await LobbyHelper.Instance.Login();
+        await LobbyHelper.Instance.AwaitLocalUserInitialization();
         
         index += 60;
         progress?.Report(index);
 
         await FriendsService.Instance.InitializeAsync();
-        
+        await SubscribeToInvites();
+
         index += 20;
         progress?.Report(index);
         
@@ -89,6 +93,26 @@ public class MenuManager : MonoBehaviour
             .GetLocalizedString("StringTable",
                 "quit_game");
         ConfirmationDialog.InitializeConfirmation_Static(str, Application.Quit, null);
+    }
+
+    private async Task SubscribeToInvites()
+    {
+        FriendsService.Instance.MessageReceived += (e) =>
+        {
+            // MyCustomMessage must match the same type that was used to send the message to avoid deserialization errors.
+            Invite receivedMessage = e.GetMessageAs<Invite>(); 
+            string str = LocalizationSettings.StringDatabase
+                .GetLocalizedString("StringTable",
+                    "invite_received", 
+                    new List<object>(){receivedMessage.PlayerName});
+            ConfirmationDialog.InitializeConfirmation_Static(str,
+                delegate
+                {
+                    //joining the lobby
+                    LobbyHelper.Instance.JoinLobby(receivedMessage.Code);
+                }
+            );
+        };
     }
     
     #region Button OnClick

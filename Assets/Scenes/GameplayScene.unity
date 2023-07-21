@@ -3749,6 +3749,7 @@ MonoBehaviour:
   - {fileID: 1080534361}
   currentPayerIndex: -1
   gameOverObj: {fileID: 1766976737}
+  cardsLeftText: {fileID: 1036294881}
   pullTileButton: {fileID: 5620052039449392728}
   rotateTileButton: {fileID: 1829687555}
   placeTileButton: {fileID: 515685650}
