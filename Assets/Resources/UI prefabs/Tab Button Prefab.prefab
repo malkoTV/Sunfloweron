@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 5348924792230860527}
   - component: {fileID: 5526614648685524194}
   - component: {fileID: 5226790334802834171}
+  - component: {fileID: 7186441477440085457}
   m_Layer: 5
   m_Name: Tab Button Prefab
   m_TagString: Untagged
@@ -119,6 +120,18 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!114 &7186441477440085457
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5535809400142003113}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2f1e9b3265c02449a2dc50ad84269c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &6295891122748095696
 GameObject:
   m_ObjectHideFlags: 0

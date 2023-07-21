@@ -19,7 +19,16 @@ public class UserProfileUI : MonoBehaviour
 
     public async void ChangeName(string text)
     {
+        playerNameTextInput.interactable = false;
         LobbyHelper.Instance.SetLocalUserName(text);
+    }
+
+    public void PromptChangeName()
+    {
+        playerNameTextInput.interactable = true;
+        string oldName = playerNameTextInput.text;
+        playerNameTextInput.text = oldName.Remove(oldName.IndexOf('#'));
+        playerNameTextInput.Select();
     }
     
     public void Toggle()
@@ -39,6 +48,6 @@ public class UserProfileUI : MonoBehaviour
 
     public void CopyPlayerID()
     {
-        GUIUtility.systemCopyBuffer = playerIDText.text;
+        playerIDText.text.CopyToClipboard();
     }
 }

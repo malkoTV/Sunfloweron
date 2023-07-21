@@ -120,6 +120,11 @@ public class WaitingRoomUI : MonoBehaviour
         });
     }
 
+    public void CopyInvite_OnCLick()
+    {
+        currentLobby.LobbyCode.CopyToClipboard();
+    }
+
     public async void InviteFriends_OnClick()
     {
         var localUser = await LobbyHelper.Instance.AwaitLocalUserInitialization();

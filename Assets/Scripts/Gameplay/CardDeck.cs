@@ -34,6 +34,8 @@ namespace Gameplay
 
         public bool IsEmpty => fullDeck.Count == 0;
 
+        public int CardsLeft => fullDeck.Count;
+
         #endregion
 
         #region Methods

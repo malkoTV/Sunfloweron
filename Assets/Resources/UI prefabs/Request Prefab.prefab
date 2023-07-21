@@ -195,7 +195,7 @@ MonoBehaviour:
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 8358312836657955996}
+  m_TargetGraphic: {fileID: 2727419343591471142}
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
@@ -1118,12 +1118,12 @@ MonoBehaviour:
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 6832250692538816450}
+  m_TargetGraphic: {fileID: 4702257510298816748}
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: FriendEntryUI, Assembly-CSharp
+      - m_Target: {fileID: 7652942961656146044}
+        m_TargetAssemblyTypeName: FriendRequestUI, Assembly-CSharp
         m_MethodName: BlockButton_OnClick
         m_Mode: 1
         m_Arguments:
@@ -1342,7 +1342,7 @@ MonoBehaviour:
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 766085178961251559}
+  m_TargetGraphic: {fileID: 4349295466975384101}
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
@@ -1467,6 +1467,7 @@ MonoBehaviour:
   NameText: {fileID: 847998533837799320}
   AcceptButton: {fileID: 4086859198222203757}
   DeclineButton: {fileID: 1845272100655350682}
+  BlockButton: {fileID: 0}
 --- !u!114 &5922199629518477805
 MonoBehaviour:
   m_ObjectHideFlags: 0

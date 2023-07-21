@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Gameplay;
 using Sirenix.OdinInspector;
+using TMPro;
 using Tools;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
@@ -60,8 +61,9 @@ namespace Managers
     
         [SerializeField]
         private GameObject gameOverObj;
-    
-        [Header("Buttons Tile")]
+
+        [Header("Buttons Tile")] [SerializeField]
+        private TextMeshProUGUI cardsLeftText;
         [SerializeField] private Button pullTileButton;
         [SerializeField] private Button rotateTileButton;
         [SerializeField] private Button placeTileButton;
@@ -814,6 +816,7 @@ namespace Managers
             CurrentPlayer = GetNextPlayer();
             CurrentPlayer.PlayerUI.Select();
 
+            cardsLeftText.text = board.Deck.CardsLeft.ToString();
             pullTileButton.gameObject.SetActive(true);
         
             MoveToNextState();
@@ -848,6 +851,7 @@ namespace Managers
         [ClientRpc]
         private void NewTurn_ClientRpc(ClientRpcParams clientRpcParams = default)
         {
+            cardsLeftText.text = board.Deck.CardsLeft.ToString();
             pullTileButton.gameObject.SetActive(true);
         }
 

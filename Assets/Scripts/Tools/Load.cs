@@ -50,6 +50,7 @@ public class Load : MonoBehaviour
 
     private void Hide()
     {
+        roundSlider.localPosition = Vector3.zero;
         gameObject.SetActive(false);
         gameObject.SetActive(false);
         currentTask = null;

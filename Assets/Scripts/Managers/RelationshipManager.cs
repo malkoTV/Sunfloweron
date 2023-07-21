@@ -22,7 +22,7 @@ public class RelationshipManager : MonoBehaviour
 
     public TMP_InputField friendCodeInput;
     
-    public float lobbyRefreshRate = 30;
+    public float friendsRefreshRate = 30;
     private float nextRefreshTime;
 
     private void OnEnable()
@@ -37,6 +37,7 @@ public class RelationshipManager : MonoBehaviour
     {
         if (Time.time >= nextRefreshTime)
         {
+            nextRefreshTime = Time.time + friendsRefreshRate;
             UpdateFriendsView();
             UpdateRequestsView();
         }
