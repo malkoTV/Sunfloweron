@@ -224,7 +224,10 @@ namespace Managers
 
             if (board.IsOnline)
             {
-                NetworkManager.Singleton.Shutdown();
+                if (NetworkManager.Singleton != null)
+                {
+                    NetworkManager.Singleton.Shutdown();
+                }
             }
 
             Player.idGen = 100;
@@ -428,13 +431,13 @@ namespace Managers
             timer.Initialize(str, LobbyManager.ReconnectionInterval, 
                 () =>
                 {
+                    TimerUI.HideTimer_Static();
                     string str = LocalizationSettings.StringDatabase
                         .GetLocalizedString("StringTable",
                             "client_disconnected");
                     ConfirmationDialog.InitializeOK_Static(str, null);
                     
                     UpdatePlayersCount(LobbyManager.CurrentLobby.Players.Count);
-                    TimerUI.HideTimer_Static();
                     Destroy(timer);
                 });
             timer.Begin();
@@ -467,11 +470,11 @@ namespace Managers
                     "waiting_reconnect_local");
             timer.Initialize(str, LobbyManager.ReconnectionInterval, () =>
             {
+                TimerUI.HideTimer_Static();
                 string str = LocalizationSettings.StringDatabase
                     .GetLocalizedString("StringTable",
                         "connection_not_found");
                 ConfirmationDialog.InitializeOK_Static(str, ExitGame);
-                TimerUI.HideTimer_Static();
                 Destroy(timer);
             });
             timer.Begin();
@@ -554,32 +557,49 @@ namespace Managers
             }
             else
             {
-                ulong[] connectedIDs = NetworkManager.Singleton.ConnectedClients.Keys.ToArray();
-                List<Player> connectedPlayers = new List<Player>(connectedIDs.Length);
-                List<Player> disconnectedPlayers = new List<Player>(connectedIDs.Length);
-                foreach (var player in Players)
+                if (IsServer)
                 {
-                    if (connectedIDs.Contains(player.ID))
-                    {
-                        connectedPlayers.Add(player);
-                    }
-                    else
-                    {
-                        disconnectedPlayers.Add(player);
-                    }
+                    UpdatePlayers_ServerRPC();
                 }
-
-                foreach (var player in disconnectedPlayers)
-                {
-                    player.PlayerUI.gameObject.SetActive(false);
-                    if (currentPayerIndex == Players.IndexOf(player))
-                    {
-                        ForceEndTurn();
-                    }
-                }
-
-                Players = connectedPlayers;
             }
+        }
+
+        [ServerRpc]
+        private void UpdatePlayers_ServerRPC()
+        {
+            //todo connected clients cannot be accessed by a client
+            ulong[] connectedIDs = NetworkManager.Singleton.ConnectedClients.Keys.ToArray();
+            UpdatePlayers_ClientRpc(connectedIDs);
+            
+        }
+
+        [ClientRpc]
+        private void UpdatePlayers_ClientRpc(ulong[] connectedIDs)
+        {
+            List<Player> connectedPlayers = new List<Player>(connectedIDs.Length);
+            List<Player> disconnectedPlayers = new List<Player>(connectedIDs.Length);
+            foreach (var player in Players)
+            {
+                if (connectedIDs.Contains(player.ID))
+                {
+                    connectedPlayers.Add(player);
+                }
+                else
+                {
+                    disconnectedPlayers.Add(player);
+                }
+            }
+            
+            foreach (var player in disconnectedPlayers)
+            {
+                player.PlayerUI.gameObject.SetActive(false);
+                if (currentPayerIndex == Players.IndexOf(player))
+                {
+                    ForceEndTurn();
+                }
+            }
+
+            Players = connectedPlayers;
         }
 
         public void LoadSavedGame(SaveData save)
@@ -1050,95 +1070,118 @@ namespace Managers
 
         private void InitializeButtons()
         {
-            pullTileButton.onClick.AddListener(delegate { board.PullTile(); });
+            pullTileButton.onClick.AddListener(delegate
+            {
+                OnTilePlacement();
+                board.PullTile();
+            });
             rotateTileButton.onClick.AddListener(delegate { board.RotateTile(); });
-            placeTileButton.onClick.AddListener(delegate { board.PlaceTile(); });
+            placeTileButton.onClick.AddListener(delegate
+            {
+                rotateTileButton.interactable = false;
+                placeTileButton.interactable = false;
+                redrawButton.interactable = false;
+                
+                bool success = board.PlaceTile();
+                if (success)
+                {
+                    OnTilePlaced();
+                }
+                
+                rotateTileButton.interactable = true;
+                placeTileButton.interactable = true;
+                redrawButton.interactable = true;
+            });
             redrawButton.onClick.AddListener(delegate { board.RedrawTile(); });
 
-            pullMeepleButton.onClick.AddListener(delegate { board.PullMeeple(); });
-            placeMeeple.onClick.AddListener(delegate { board.PlaceMeeple(); });
-            cancelMeeple.onClick.AddListener(delegate { board.CancelMeeple(); });
-            skipMeeple.onClick.AddListener(delegate { board.SkipMeeple(); });
-            
+            pullMeepleButton.onClick.AddListener(delegate
+            {
+                OnMeeplePlacement();
+                board.PullMeeple();
+            });
+            placeMeeple.onClick.AddListener(delegate
+            {
+                placeMeeple.interactable = false;
+                cancelMeeple.interactable = false;
+                
+                bool success = board.PlaceMeeple();
+                if (success)
+                {
+                    OnMeeplePlaced();
+                }
+                placeMeeple.interactable = true;
+                cancelMeeple.interactable = true;
+            });
+            cancelMeeple.onClick.AddListener(delegate
+            {
+                OnMeepleSkipped();
+                board.CancelMeeple();
+            });
+            skipMeeple.onClick.AddListener(delegate
+            {
+                OnMeepleSkipped();
+                board.SkipMeeple();
+            });
         }
-    
+
+        private void OnTilePlacement()
+        {
+            pullTileButton.gameObject.SetActive(false);
+        }
+        
         private void TilePlacement()
         {
-            
-            pullTileButton.gameObject.SetActive(false);
-
             rotateTileButton.gameObject.SetActive(true);
             placeTileButton.gameObject.SetActive(true);
-            
-            //this button is no longer needed because there is a mechanism
-            //for detecting if the tile can be placed at all
-            //redrawButton.gameObject.SetActive(true);
-        
-            /*
-        pullMeepleButton.interactable = false;
-        placeMeeple.interactable = false;
-        cancelMeeple.interactable = false;
-        skipMeeple.interactable = false;*/
+        }
+
+        private void OnTilePlaced()
+        {
+            rotateTileButton.gameObject.SetActive(false);
+            placeTileButton.gameObject.SetActive(false);
+            redrawButton.gameObject.SetActive(false);
         }
 
         private void TilePlaced(Color meepleColor)
         {
-            //pullTileButton.interactable = false;
-        
-            rotateTileButton.gameObject.SetActive(false);
-            placeTileButton.gameObject.SetActive(false);
-            redrawButton.gameObject.SetActive(false);
-        
             pullMeepleButton.gameObject.SetActive(true);
             pullMeepleImage.color = meepleColor;
-        
-            /*
-        placeTileButton.interactable = false;
-        cancelMeeple.interactable = false;*/
-        
             skipMeeple.gameObject.SetActive(true);
+        }
+
+        private void OnMeepleSkipped()
+        {
+            pullMeepleButton.gameObject.SetActive(false);
+            cancelMeeple.gameObject.SetActive(false);
+            skipMeeple.gameObject.SetActive(false);
         }
 
         private void MeepleSkipped()
         {
-            rotateTileButton.gameObject.SetActive(false);
-            placeTileButton.gameObject.SetActive(false);
-            redrawButton.gameObject.SetActive(false);
-        
+            
+        }
+
+        private void OnMeeplePlacement()
+        {
             pullMeepleButton.gameObject.SetActive(false);
-            cancelMeeple.gameObject.SetActive(false);
             skipMeeple.gameObject.SetActive(false);
         }
     
         private void MeeplePlacement()
         {
-            /*
-        pullTileButton.interactable = false;
-        rotateTileButton.interactable = false;
-        placeTileButton.interactable = false;
-        redrawButton.interactable = false;*/
-        
-            pullMeepleButton.gameObject.SetActive(false);
-        
             placeMeeple.gameObject.SetActive(true);
             cancelMeeple.gameObject.SetActive(true);
-        
-            skipMeeple.gameObject.SetActive(false);
+        }
+
+        private void OnMeeplePlaced()
+        {
+            placeMeeple.gameObject.SetActive(false);
+            cancelMeeple.gameObject.SetActive(false);
         }
     
         private void MeeplePlaced()
         {
-            /*
-        pullTileButton.interactable = false;
-        rotateTileButton.interactable = false;
-        placeTileButton.interactable = false;
-        redrawButton.interactable = false;
-        pullMeepleButton.interactable = false;*/
-        
-            placeMeeple.gameObject.SetActive(false);
-            cancelMeeple.gameObject.SetActive(false);
-        
-            //skipMeeple.interactable = false;
+            
         }
 
         public void Menu()

@@ -8,6 +8,7 @@ using UnityEngine.UI;
 using UnityEngine;
 using UnityEngine.Localization.Settings;
 using UnityEngine.Localization.SmartFormat.Extensions;
+using Debug = Carcassonne.Debug;
 #if UNITY_EDITOR
 using ParrelSync;
 #endif
@@ -33,16 +34,31 @@ public class MenuManager : MonoBehaviour
         localeSelector.LoadLocale();
         index += 10;
         progress?.Report(index);
-        
-        await LobbyHelper.Instance.Login();
-        await LobbyHelper.Instance.AwaitLocalUserInitialization();
-        
+
+        try
+        {
+            await LobbyHelper.Instance.Login();
+            await LobbyHelper.Instance.AwaitLocalUserInitialization();
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError("Error signing in");
+        }
+
         index += 60;
         progress?.Report(index);
 
-        await FriendsService.Instance.InitializeAsync();
-        await SubscribeToInvites();
+        try
+        {
+            await FriendsService.Instance.InitializeAsync();
+            await SubscribeToInvites();
 
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError("Initializing Friends service");
+        }
+        
         index += 20;
         progress?.Report(index);
         

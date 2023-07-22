@@ -381,13 +381,11 @@ namespace Gameplay
         {
             //todo possible improvement - passing the direction
             
+            currentTile.Rotate();
+            
             if (IsOnline)
             {
                 RotateTile_ServerRpc();
-            }
-            else
-            {
-                currentTile.Rotate();
             }
         }
         
@@ -400,10 +398,13 @@ namespace Gameplay
         [ClientRpc]
         private void RotateTile_ClientRpc()
         {
-            currentTile.Rotate();
+            if (!IsOwner)
+            {
+                currentTile.Rotate();
+            }
         }
 
-        public void PlaceTile()
+        public bool PlaceTile()
         {
             //todo may need to prevent cheating - check on the server side
             
@@ -423,6 +424,8 @@ namespace Gameplay
                     
                     GameManager.Current.MoveToNextState();
                 }
+
+                return true;
             }
             else
             {
@@ -430,6 +433,7 @@ namespace Gameplay
                 //Print the reasons
                 AudioManager.PlaySound("Failed");
                 Debug.LogInGame("Cannot be placed!");
+                return false;
             }
         }
         
@@ -593,7 +597,7 @@ namespace Gameplay
             currentMeeple.UpdateVertexInfo();
         }
     
-        public void PlaceMeeple()
+        public bool PlaceMeeple()
         {
             //todo may need to prevent cheating - check on the server side
             
@@ -614,13 +618,14 @@ namespace Gameplay
             
                     GameManager.Current.MoveToNextState();
                 }
-                
-                //Debug.LogInGame("Can be placed");
+
+                return true;
             }
             else
             {
                 AudioManager.PlaySound("Failed");
                 Debug.LogInGame("Cannot be placed");
+                return false;
             }
         }
 
@@ -664,7 +669,6 @@ namespace Gameplay
         private void CancelMeeple_ServerRpc()
         {
             CancelMeeple_ClientRpc();
-            GameManager.Current.MoveToNextState();
         }
 
         [ClientRpc]

@@ -204,6 +204,8 @@ namespace Gameplay
     
         public void Place()
         {
+            if(Placed) return;
+
             //find the neighbors - needed for online
             FindNext();
             

@@ -92,6 +92,8 @@ namespace Gameplay
 
         public void Place()
         {
+            if(IsPlaced) return;
+            
             //get the right vertex - needed for online
             Vertex = FindClosestVertex();
             

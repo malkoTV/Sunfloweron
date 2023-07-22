@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 
@@ -8,13 +9,25 @@ public class UserProfileUI : MonoBehaviour
 
     public async void Start()
     {
-        var localUser = await LobbyHelper.Instance.AwaitLocalUserInitialization();
-        localUser.DisplayName.onChanged += SetNameText;
-        localUser.ID.onChanged += SetIDText;
+        try
+        {
+            var localUser = await LobbyHelper.Instance.AwaitLocalUserInitialization();
+            localUser.DisplayName.onChanged += SetNameText;
+            localUser.ID.onChanged += SetIDText;
 
-        SetIDText(localUser.ID.Value);
-        SetNameText(localUser.DisplayName.Value);
-        Debug.Log("User playerName " + localUser.DisplayName.Value);
+            SetIDText(localUser.ID.Value);
+            SetNameText(localUser.DisplayName.Value);
+            Debug.Log("User playerName " + localUser.DisplayName.Value);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError("Not signed in");
+        }
+        finally
+        {
+            SetIDText("  ");
+            SetNameText("Player");
+        }
     }
 
     public async void ChangeName(string text)
@@ -25,6 +38,7 @@ public class UserProfileUI : MonoBehaviour
 
     public void PromptChangeName()
     {
+        if(!Authentication.IsSignedIn) return;
         playerNameTextInput.interactable = true;
         string oldName = playerNameTextInput.text;
         playerNameTextInput.text = oldName.Remove(oldName.IndexOf('#'));

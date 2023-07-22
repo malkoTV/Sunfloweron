@@ -27,6 +27,12 @@ public class RelationshipManager : MonoBehaviour
 
     private void OnEnable()
     {
+        if (!Authentication.IsSignedIn)
+        {
+            ClearView(friendsView);
+            ClearView(requestsView);
+            ClearView(blockedView);
+        }
         //update all views
         UpdateFriendsView();
         UpdateRequestsView();
@@ -35,6 +41,7 @@ public class RelationshipManager : MonoBehaviour
 
     private void Update()
     {
+        if(!Authentication.IsSignedIn) return;
         if (Time.time >= nextRefreshTime)
         {
             nextRefreshTime = Time.time + friendsRefreshRate;
