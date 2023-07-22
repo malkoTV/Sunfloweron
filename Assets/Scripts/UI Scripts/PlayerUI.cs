@@ -27,7 +27,7 @@ public class PlayerUI : MonoBehaviour
         icon.color = player.Color;
         nameText.text = player.Name;
         
-        for (int i = 0; i < player.MeeplesLeft; i++)
+        for (int i = 0; i < player.MeeplesLeft && i < meeples.Count; i++)
         {
             meeples[i].color = player.Color;
         }
@@ -39,7 +39,7 @@ public class PlayerUI : MonoBehaviour
     {
         scoreText.text = player.Score.ToString();
 
-        for (int i = meeples.Count - 1; i >= player.MeeplesLeft && i >= meeples.Count; i--)
+        for (int i = meeples.Count - 1; i >= player.MeeplesLeft && i >= 0; i--)
         {
             meeples[i].gameObject.SetActive(false);
         }

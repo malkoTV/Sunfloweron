@@ -117,6 +117,8 @@ namespace Gameplay
             {
                 meeple.Return();
             }
+            
+            Meeples.Clear();
         }
     
         private int ScoreCity()

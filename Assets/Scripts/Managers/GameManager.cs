@@ -40,6 +40,7 @@ namespace Managers
         public NetworkObject boardNetworkObject;
         public Canvas canvas;
         public CreatePlayersUI createPlayersUI;
+        public EndGameUI endGameUI;
         [FormerlySerializedAs("vertexIndicator")] public VertexTypeIndicator vertexTypeIndicator;
 
         public static SaveData CurrentSave;
@@ -816,6 +817,7 @@ namespace Managers
             CurrentPlayer = GetNextPlayer();
             CurrentPlayer.PlayerUI.Select();
 
+            //TurnAnnoceUI.Show_Static(CurrentPlayer.Name);
             cardsLeftText.text = board.Deck.CardsLeft.ToString();
             pullTileButton.gameObject.SetActive(true);
         
@@ -851,6 +853,7 @@ namespace Managers
         [ClientRpc]
         private void NewTurn_ClientRpc(ClientRpcParams clientRpcParams = default)
         {
+            //TurnAnnoceUI.Show_Static(CurrentPlayer.Name);
             cardsLeftText.text = board.Deck.CardsLeft.ToString();
             pullTileButton.gameObject.SetActive(true);
         }
@@ -992,20 +995,12 @@ namespace Managers
 
             PanZoom.Current.disabled = true;
         
-            gameOverObj.SetActive(true);
-        
             board.ScoreEndGame();
 
             Players = Players.OrderByDescending(x => x.Score).ToList();
-        
-            Debug.LogInGame("Game over!", false);
-
-            for (int i = 0; i < Players.Count; i++)
-            {
-                Debug.LogInGame(Players[i].Name + " - " + Players[i].Score, false);
-            }
-
+            
             AudioManager.PlaySound("Winning");
+            endGameUI.Initialize(Players, ConfirmedExit);
         }
 
         [ServerRpc]
@@ -1151,58 +1146,60 @@ namespace Managers
             string str = LocalizationSettings.StringDatabase
                 .GetLocalizedString("StringTable",
                     "exit_game");
-            ConfirmationDialog.InitializeConfirmation_Static(str, () =>
-            {
-                if (board.IsOnline)
-                {
-                    GetComponent<Timer>()?.Stop();
-                    TimerUI.HideTimer_Static();
-                    LobbyManager.StopReconnecting();
-                        
-#pragma warning disable 4014
-                    LobbyManager.LeaveLobbyAsync();
-#pragma warning restore 4014
-                }
-                else
-                {
-
-                    try
-                    {
-                        StopCoroutine(gameplay);
-
-                        int lastPlayerId;
-
-                        switch (TurnState)
-                        {
-                            //on start new turn the player index will be incremented
-                            //so we have to get the previous player in some cases
-                            case TurnState.TilePlaced:
-                            case TurnState.WaitingForMeeple:
-                            case TurnState.MeeplePlaced:
-                            case TurnState.Over:
-                                lastPlayerId = (int) CurrentPlayer.ID;
-                                break;
-                            case TurnState.Started:
-                            case TurnState.WaitingForTile:
-                                lastPlayerId = (int) GetPrevPlayer().ID;
-                                break;
-                            default:
-                                lastPlayerId = (int) CurrentPlayer.ID;
-                                break;
-                        }
-
-                        CurrentSave.lastPlayerID = lastPlayerId;
-                    }
-                    catch (Exception e)
-                    {
-                        Debug.LogError(e);
-                    }
-                }
-
-                ExitGame();
-            }, null);
+            ConfirmationDialog.InitializeConfirmation_Static(str, ConfirmedExit, null);
         }
 
+        private void ConfirmedExit()
+        {
+            if (board.IsOnline)
+            {
+                GetComponent<Timer>()?.Stop();
+                TimerUI.HideTimer_Static();
+                LobbyManager.StopReconnecting();
+                        
+#pragma warning disable 4014
+                LobbyManager.LeaveLobbyAsync();
+#pragma warning restore 4014
+            }
+            else
+            {
+
+                try
+                {
+                    StopCoroutine(gameplay);
+
+                    int lastPlayerId;
+
+                    switch (TurnState)
+                    {
+                        //on start new turn the player index will be incremented
+                        //so we have to get the previous player in some cases
+                        case TurnState.TilePlaced:
+                        case TurnState.WaitingForMeeple:
+                        case TurnState.MeeplePlaced:
+                        case TurnState.Over:
+                            lastPlayerId = (int) CurrentPlayer.ID;
+                            break;
+                        case TurnState.Started:
+                        case TurnState.WaitingForTile:
+                            lastPlayerId = (int) GetPrevPlayer().ID;
+                            break;
+                        default:
+                            lastPlayerId = (int) CurrentPlayer.ID;
+                            break;
+                    }
+
+                    CurrentSave.lastPlayerID = lastPlayerId;
+                }
+                catch (Exception e)
+                {
+                    Debug.LogError(e);
+                }
+            }
+
+            ExitGame();
+        }
+        
         public void ExitGame()
         {
             SceneManager.LoadSceneAsync("MenuScene");

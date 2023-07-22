@@ -29,6 +29,7 @@ Transform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_RootOrder: 0
@@ -71,6 +72,7 @@ MonoBehaviour:
     - Winning
     - Score added
     - Failed
+    - Turn Announcement
     values:
     - {fileID: 8300000, guid: 9345544b328400449b6e67f631eb392b, type: 3}
     - {fileID: 8300000, guid: 23eac382fa19b7847ac57d9170c757d9, type: 3}
@@ -78,6 +80,7 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 7412c62a511020547b6d67fab0734640, type: 3}
     - {fileID: 8300000, guid: ecfa1f74f3ffda8449d4b76b5b7d31f6, type: 3}
     - {fileID: 8300000, guid: 119d7d52d7303324286a33a530ad288e, type: 3}
+    - {fileID: 8300000, guid: 647ac565c2f349449910c6b0861de026, type: 3}
 --- !u!82 &7690296028983604845
 AudioSource:
   m_ObjectHideFlags: 0

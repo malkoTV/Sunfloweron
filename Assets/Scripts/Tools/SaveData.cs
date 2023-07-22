@@ -57,9 +57,9 @@ namespace Tools
 
                     Meeple meeple = board.SpawnMeeple(meepleData.PlayerId, tile, meepleData.Position);
                     meeple.Place();
-                    
-                    board.Score(false);
                 }
+                
+                board.Score(false);
                 
                 board.Deselect();
             }
