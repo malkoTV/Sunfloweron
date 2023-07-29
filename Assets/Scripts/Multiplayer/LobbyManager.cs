@@ -249,16 +249,33 @@ public static class LobbyManager
         if (quickJoinCooldown.IsCoolingDown) return null;
         await quickJoinCooldown.QueueUntilCooldown();
 
-        var filters = LobbyTypeToFilters(limitToColor);
-        string uasId = AuthenticationService.Instance.PlayerId;
-
-        var joinRequest = new QuickJoinLobbyOptions
+        try
         {
-            Filter = filters,
-            Player = new Player(id: uasId, data: CreateInitialPlayerData(localUser))
-        };
+            var filters = LobbyTypeToFilters(limitToColor);
+            string uasId = AuthenticationService.Instance.PlayerId;
 
-        return CurrentLobby = await LobbyService.Instance.QuickJoinLobbyAsync(joinRequest);
+            var joinRequest = new QuickJoinLobbyOptions
+            {
+                Filter = filters,
+                Player = new Player(id: uasId, data: CreateInitialPlayerData(localUser))
+            };
+
+            CurrentLobby = await LobbyService.Instance.QuickJoinLobbyAsync(joinRequest);
+        
+            var a = await RelayService.Instance.JoinAllocationAsync(CurrentLobby.Data[Constants.JoinKey].Value);
+
+            Transport.SetClientRelayData(a.RelayServer.IpV4, (ushort) a.RelayServer.Port, a.AllocationIdBytes, a.Key,
+                a.ConnectionData, a.HostConnectionData);
+
+            PeriodicallyRefreshLobby();
+
+            return CurrentLobby;
+        }
+        catch (Exception e)
+        {
+            Debug.LogError(e);
+            return null;
+        }
     }
 
     public static async Task UpdateLobbyLobbyDataAsync(string lobbyId, string lobbyName, int maxPlayers)
@@ -275,7 +292,7 @@ public static class LobbyManager
         CurrentLobby = lobby;
     }
     
-    public static async Task LeaveLobbyAsync()
+    public static async Task LeaveOrDeleteLobbyAsync()
     {
         await leaveLobbyOrRemovePlayer.QueueUntilCooldown();
         await deleteLobbyCooldown.QueueUntilCooldown();
@@ -305,6 +322,28 @@ public static class LobbyManager
         if(NetworkManager.Singleton != null )NetworkManager.Singleton.Shutdown();
     }
     
+    public static async Task LeaveLobbyAsync()
+    {
+        await leaveLobbyOrRemovePlayer.QueueUntilCooldown();
+        if (!InLobby) return;
+        
+        heartbeatSource?.Cancel();
+        updateLobbySource?.Cancel();
+
+        try
+        {
+            await Lobbies.Instance.RemovePlayerAsync(CurrentLobby.Id, Authentication.PlayerId);
+                
+            CurrentLobby = null;
+        }
+        catch (Exception e)
+        {
+            Debug.LogError(e);
+        }
+
+        if(NetworkManager.Singleton != null) NetworkManager.Singleton.Shutdown();
+    }
+
     private static List<QueryFilter> LobbyTypeToFilters(GameType limitToColor)
     {
         List<QueryFilter> filters = new List<QueryFilter>();

@@ -11,6 +11,7 @@ using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using Unity.Networking.Transport;
 using Unity.Services.Leaderboards;
+using Unity.Services.Lobbies;
 using Unity.Services.Lobbies.Models;
 using Unity.Services.Relay;
 using Unity.Services.Relay.Models;
@@ -146,7 +147,7 @@ namespace Managers
 
         #region Unity Methods
 
-        private void Awake()
+        private async void Awake()
         {
             Current = this;
 
@@ -157,7 +158,6 @@ namespace Managers
             LobbyManager.LobbyConnectionFound += OnConnectionFound;
             
             NetworkManager.OnClientDisconnectCallback += OnClientDisconnected;
-            //todo questionable -> check for disconnect because it may fire on first connect
             NetworkManager.OnClientConnectedCallback += OnClientReconnected;
             
             CardDeck.Initialize();
@@ -167,11 +167,6 @@ namespace Managers
             board.vertexTypeIndicator = vertexTypeIndicator;
             
             board.IsOnline = LobbyManager.InLobby;
-            if (board.IsOnline)
-            {
-                
-                //DataSynchronizer.Initialize(synchronizerPrefab);
-            }
             
             InitializeButtons();
             DisableAllButtons();
@@ -212,7 +207,7 @@ namespace Managers
             }
         }
 
-        private void OnDisable()
+        private async void OnDisable()
         {
             if (CurrentSave != null)
             {
@@ -222,35 +217,39 @@ namespace Managers
 
             CurrentSave = null;
 
+            Player.idGen = 100;
+
+            NetworkManager.OnClientDisconnectCallback -= OnClientDisconnected;
+            NetworkManager.OnClientConnectedCallback -= OnClientReconnected;
+            
+            LobbyManager.CurrentLobbyRefreshed -= OnCurrentLobbyRefreshed;
+            LobbyManager.LobbyConnectionLost -= OnConnectionLost;
+            LobbyManager.LobbyConnectionFound -= OnConnectionFound;
+
             if (board.IsOnline)
             {
                 if (NetworkManager.Singleton != null)
                 {
-                    NetworkManager.Singleton.Shutdown();
+                    await LobbyManager.LeaveLobbyAsync();
+                    Debug.Log("Leaving the Lobby OnDisable (NetworkManager != null)");
                 }
-            }
-
-            Player.idGen = 100;
-
-            LobbyManager.CurrentLobbyRefreshed -= OnCurrentLobbyRefreshed;
-
-            if (NetworkManager.Singleton != null)
-            {
-                NetworkManager.OnClientDisconnectCallback -= OnClientDisconnected;
-                //todo questionable -> check for disconnect because it may fire on first connect
-                NetworkManager.OnClientConnectedCallback -= OnClientReconnected;
             }
         }
 
         public override void OnDestroy()
         {
             base.OnDestroy();
-            LobbyManager.CurrentLobbyRefreshed -= OnCurrentLobbyRefreshed;
-            LobbyManager.LobbyConnectionLost -= OnConnectionLost;
-            LobbyManager.LobbyConnectionFound -= OnConnectionFound;
         }
 
         #endregion
+
+        private IEnumerator CleanAndExit()
+        {
+            NetworkManager.Singleton.Shutdown();
+            Debug.Log("Shutting down the NetworkManager");
+            yield return new WaitWhile(() => NetworkManager.ShutdownInProgress);
+            ExitGame();
+        }
         
         #region Online Multiplayer
 
@@ -394,37 +393,25 @@ namespace Managers
             }
             
             /*
-            if (isHost)
+            if (lobby.Players.Count < 2)
             {
-                if (currentPlayerCount > lobby.Players.Count)
-                {
-                    //detected client connected
-                    OnClientReconnected();
-                }
-                else if (currentPlayerCount < lobby.Players.Count)
-                {
-                    //detected client disconnected
-                    OnClientDisconnected();
-                }
-
-                currentPlayerCount = lobby.Players.Count;
-            
-                if (expectedPlayerCount != lobby.Players.Count)
-                {
-                    //waiting for clients to reconnect
-                }
+                //quit the game because there are not enough players
+                string str = LocalizationSettings.StringDatabase
+                    .GetLocalizedString("StringTable",
+                        "not_enough_players");
+                ConfirmationDialog.InitializeOK_Static(str, ConfirmedExit);
             }*/
         }
 
         private void OnClientDisconnected(ulong id)
         {
-            //todo disconnected client
-            
             // pause the game (UI will cover & prevent actions)
             // start the waiting timer -> on finished action
             // on finished -> update expected players count
             
             Timer timer = gameObject.AddComponent<Timer>();
+            
+            //dim the UI of the disconnected client
             string str = LocalizationSettings.StringDatabase
                 .GetLocalizedString("StringTable",
                     "waiting_reconnect_client");
@@ -432,23 +419,53 @@ namespace Managers
                 () =>
                 {
                     TimerUI.HideTimer_Static();
-                    string str = LocalizationSettings.StringDatabase
-                        .GetLocalizedString("StringTable",
-                            "client_disconnected");
-                    ConfirmationDialog.InitializeOK_Static(str, null);
-                    
-                    UpdatePlayersCount(LobbyManager.CurrentLobby.Players.Count);
                     Destroy(timer);
+                    
+                    if (!NetworkManager.Singleton.IsListening)
+                    {
+                        //todo host migration is not supported by Lobby 1.0.3
+                        //quit the game because there are not enough players
+                        string str = LocalizationSettings.StringDatabase
+                            .GetLocalizedString("StringTable",
+                                "host_left");
+                        ConfirmationDialog.InitializeOK_Static(str, ExitGame);
+                    }
+                    else
+                    {
+                        string str = LocalizationSettings.StringDatabase
+                            .GetLocalizedString("StringTable",
+                                "client_disconnected");
+                        ConfirmationDialog.InitializeOK_Static(str, null);
+                    
+                        if (IsServer)
+                        {
+                            var connectedIDs = NetworkManager.Singleton.ConnectedClients.Keys;
+                            var iDs = connectedIDs.ToList();
+                            iDs.Remove(id);
+                            UpdatePlayers_ClientRpc(iDs.ToArray());
+                        }
+                    }
                 });
             timer.Begin();
             TimerUI.ShowTimer_Static(timer);
             
-            //dim the UI of the disconnected client
+            /*
+            string str = LocalizationSettings.StringDatabase
+                .GetLocalizedString("StringTable",
+                    "client_disconnected");
+            ConfirmationDialog.InitializeOK_Static(str, null);
+
+            if (IsServer)
+            {
+                var connectedIDs = NetworkManager.Singleton.ConnectedClients.Keys;
+                var iDs = connectedIDs.ToList();
+                iDs.Remove(id);
+                UpdatePlayers_ClientRpc(iDs.ToArray());
+            }*/
         }
 
         private void OnClientReconnected(ulong id)
         {
-            //todo disconnected client
             // unpause the game (hide the timer UI)
             GetComponent<Timer>()?.Stop();
             TimerUI.HideTimer_Static();
@@ -479,6 +496,12 @@ namespace Managers
             });
             timer.Begin();
             TimerUI.ShowTimer_Static(timer);
+            
+            /*
+            string str = LocalizationSettings.StringDatabase
+                .GetLocalizedString("StringTable",
+                    "connection_not_found");
+            ConfirmationDialog.InitializeOK_Static(str, ConfirmedExit);*/
         }
 
         private void OnConnectionFound()
@@ -486,6 +509,45 @@ namespace Managers
             // unpause the game (hide the timer UI)
             GetComponent<Timer>()?.Stop();
             TimerUI.HideTimer_Static();
+        }
+        
+        [ClientRpc]
+        private void UpdatePlayers_ClientRpc(ulong[] connectedIDs)
+        {
+            List<Player> connectedPlayers = new List<Player>(connectedIDs.Length);
+            List<Player> disconnectedPlayers = new List<Player>(connectedIDs.Length);
+            foreach (var player in Players)
+            {
+                if (connectedIDs.Contains(player.ID))
+                {
+                    connectedPlayers.Add(player);
+                }
+                else
+                {
+                    disconnectedPlayers.Add(player);
+                }
+            }
+
+            if (connectedPlayers.Count < 2)
+            {
+                //quit the game because there are not enough players
+                string str = LocalizationSettings.StringDatabase
+                    .GetLocalizedString("StringTable",
+                        "not_enough_players");
+                ConfirmationDialog.InitializeOK_Static(str, ExitGame);
+                return;
+            }
+            
+            foreach (var player in disconnectedPlayers)
+            {
+                player.PlayerUI.gameObject.SetActive(false);
+                if (currentPayerIndex == Players.IndexOf(player))
+                {
+                    ForceEndTurn();
+                }
+            }
+
+            Players = connectedPlayers;
         }
         
         #endregion
@@ -541,65 +603,6 @@ namespace Managers
         private void BindPlayers_ClientRpc(ulong[] ids)
         {
             BindPlayersOnline(ids);
-        }
-
-        private void UpdatePlayersCount(int newPlayersCount)
-        {
-            currentPlayerCount = newPlayersCount;
-            
-            if (newPlayersCount < 2)
-            {
-                //quit the game because there are not enough players
-                string str = LocalizationSettings.StringDatabase
-                    .GetLocalizedString("StringTable",
-                        "not_enough_players");
-                ConfirmationDialog.InitializeOK_Static(str, ExitGame);
-            }
-            else
-            {
-                if (IsServer)
-                {
-                    UpdatePlayers_ServerRPC();
-                }
-            }
-        }
-
-        [ServerRpc]
-        private void UpdatePlayers_ServerRPC()
-        {
-            //todo connected clients cannot be accessed by a client
-            ulong[] connectedIDs = NetworkManager.Singleton.ConnectedClients.Keys.ToArray();
-            UpdatePlayers_ClientRpc(connectedIDs);
-            
-        }
-
-        [ClientRpc]
-        private void UpdatePlayers_ClientRpc(ulong[] connectedIDs)
-        {
-            List<Player> connectedPlayers = new List<Player>(connectedIDs.Length);
-            List<Player> disconnectedPlayers = new List<Player>(connectedIDs.Length);
-            foreach (var player in Players)
-            {
-                if (connectedIDs.Contains(player.ID))
-                {
-                    connectedPlayers.Add(player);
-                }
-                else
-                {
-                    disconnectedPlayers.Add(player);
-                }
-            }
-            
-            foreach (var player in disconnectedPlayers)
-            {
-                player.PlayerUI.gameObject.SetActive(false);
-                if (currentPayerIndex == Players.IndexOf(player))
-                {
-                    ForceEndTurn();
-                }
-            }
-
-            Players = connectedPlayers;
         }
 
         public void LoadSavedGame(SaveData save)
@@ -1020,7 +1023,7 @@ namespace Managers
             Players = Players.OrderByDescending(x => x.Score).ToList();
             
             AudioManager.PlaySound("Winning");
-            endGameUI.Initialize(Players, ConfirmedExit);
+            endGameUI.Initialize(Players, ExitGame);
         }
 
         [ServerRpc]
@@ -1196,13 +1199,17 @@ namespace Managers
         {
             if (board.IsOnline)
             {
-                GetComponent<Timer>()?.Stop();
-                TimerUI.HideTimer_Static();
-                LobbyManager.StopReconnecting();
+                //GetComponent<Timer>()?.Stop();
+                //TimerUI.HideTimer_Static();
+                //LobbyManager.StopReconnecting();
                         
 #pragma warning disable 4014
-                LobbyManager.LeaveLobbyAsync();
+                //LobbyManager.LeaveLobbyAsync();
 #pragma warning restore 4014
+
+                StartCoroutine(CleanAndExit());
+
+                //ExitGame();
             }
             else
             {
@@ -1238,9 +1245,9 @@ namespace Managers
                 {
                     Debug.LogError(e);
                 }
+                
+                ExitGame();
             }
-
-            ExitGame();
         }
         
         public void ExitGame()

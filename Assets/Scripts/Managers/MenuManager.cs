@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Managers;
+using Unity.Netcode;
 using Unity.Services.Friends;
 using UnityEngine.UI;
 using UnityEngine;
@@ -22,6 +23,7 @@ public class MenuManager : MonoBehaviour
     public GameObject logoScreen;
     public GameObject optionsScreen;
     public GameObject onlineOptionsPanel;
+    public NetworkManager networkManagerPrefab;
     public Image gameLogo;
     private Vector3 startPos;
 
@@ -45,7 +47,7 @@ public class MenuManager : MonoBehaviour
             Debug.LogError("Error signing in");
         }
 
-        index += 60;
+        index += 50;
         progress?.Report(index);
 
         try
@@ -58,7 +60,15 @@ public class MenuManager : MonoBehaviour
         {
             Debug.LogError("Initializing Friends service");
         }
-        
+
+        index += 10;
+        progress?.Report(index);
+
+        if (NetworkManager.Singleton == null)
+        {
+            Instantiate(networkManagerPrefab.gameObject);
+        }
+
         index += 20;
         progress?.Report(index);
         

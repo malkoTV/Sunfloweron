@@ -216,9 +216,6 @@ namespace Gameplay
         public override void OnDestroy() 
         {
             base.OnDestroy();
-#pragma warning disable 4014
-            LobbyManager.LeaveLobbyAsync();
-#pragma warning restore 4014
         }
 
         #endregion

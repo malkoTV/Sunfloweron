@@ -279,7 +279,7 @@ public class LobbyHelper : NetworkBehaviour
     {
         localPlayer.ResetState();
 #pragma warning disable 4014
-        LobbyManager.LeaveLobbyAsync();
+        LobbyManager.LeaveOrDeleteLobbyAsync();
 #pragma warning restore 4014
         //ResetLocalLobby();
         //m_VivoxSetup.LeaveLobbyChannel();

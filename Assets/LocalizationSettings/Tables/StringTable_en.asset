@@ -156,7 +156,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2931303188033536
-    m_Localized: Not enough players to continue
+    m_Localized: Not enough players to continue.Exiting the game.
     m_Metadata:
       m_Items: []
   - m_Id: 2931882278809600
@@ -204,6 +204,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 6033153826672607251
+  - m_Id: 33420505447915520
+    m_Localized: The host of the game has left. Exiting the game.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

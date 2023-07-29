@@ -199,6 +199,10 @@ MonoBehaviour:
     m_Key: invite_received
     m_Metadata:
       m_Items: []
+  - m_Id: 33420505447915520
+    m_Key: host_left
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
