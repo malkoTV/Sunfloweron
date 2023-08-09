@@ -92,44 +92,58 @@ namespace Gameplay
         
         private void TransmitGameState()
         {
-            if(currentTileObject == null) return;
-            
-            if (!currentTile.Placed)
+            try
             {
-                var tileState = new TileNetworkData
+                if(currentTileObject == null) return;
+            
+                if (!currentTile.Placed)
                 {
-                    Position = currentTileObject.transform.position,
-                    //Rotation = currentTileObject.transform.rotation.eulerAngles
-                };
+                    var tileState = new TileNetworkData
+                    {
+                        Position = currentTileObject.transform.position,
+                        //Rotation = currentTileObject.transform.rotation.eulerAngles
+                    };
                 
-                //check if the player is currently the owner of the board
-                if (IsOwner)
-                {
-                    tileData.Value = tileState;
-                }
-                else
-                {
-                    TransmitTileState_ServerRpc(tileState);
+                    //check if the player is currently the owner of the board
+                    if (IsOwner)
+                    {
+                        tileData.Value = tileState;
+                    }
+                    else
+                    {
+                        TransmitTileState_ServerRpc(tileState);
+                    }
                 }
             }
-            
-            if(currentMeepleObject == null) return;
-
-            if (!currentMeeple.IsPlaced)
+            catch (Exception ex)
             {
-                var meepleState = new MeepleNetworkData
-                {
-                    Position = currentMeepleObject.transform.position
-                };
+                Debug.Log("Tile data transmission failed");
+            }
+
+            try
+            {
+                if(currentMeepleObject == null) return;
                 
-                if (IsOwner)
+                if (!currentMeeple.IsPlaced)
                 {
-                    meepleData.Value = meepleState;
+                    var meepleState = new MeepleNetworkData
+                    {
+                        Position = currentMeepleObject.transform.position
+                    };
+                
+                    if (IsOwner)
+                    {
+                        meepleData.Value = meepleState;
+                    }
+                    else
+                    {
+                        TransmitMeepleState_ServerRpc(meepleState);
+                    }
                 }
-                else
-                {
-                    TransmitMeepleState_ServerRpc(meepleState);
-                }
+            }
+            catch (Exception ex)
+            {
+                Debug.Log("Meeple data transmission failed");
             }
         }
 
@@ -147,16 +161,23 @@ namespace Gameplay
 
         private void ConsumeState()
         {
-            //set the tile pos
-            if (currentTileObject != null)
+            try
             {
-                currentTileObject.transform.position = tileData.Value.Position;
-            }
+                //set the tile pos
+                if (currentTileObject != null)
+                {
+                    currentTileObject.transform.position = tileData.Value.Position;
+                }
 
-            //set the meeple pos
-            if (currentMeepleObject != null)
+                //set the meeple pos
+                if (currentMeepleObject != null)
+                {
+                    currentMeepleObject.transform.position = meepleData.Value.Position;
+                }
+            }
+            catch (Exception ex)
             {
-                currentMeepleObject.transform.position = meepleData.Value.Position;
+                Debug.Log("Tile & Meeple data consumption failed");
             }
         }
 
@@ -675,6 +696,8 @@ namespace Gameplay
             currentMeeple = null;
         
             vertexTypeIndicator.Disable();
+
+            GameManager.Current.MoveToNextState();
         }
 
         public void SkipMeeple()

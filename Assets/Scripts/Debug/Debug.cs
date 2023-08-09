@@ -59,7 +59,7 @@ namespace Carcassonne
 
         public static TextMeshProUGUI CreateText(object toLog, Vector3 position)
         {
-            UnityEngine.Debug.Log("At position " + position + " " + toLog);
+            //UnityEngine.Debug.Log("At position " + position + " " + toLog);
             return current.CreateTextNotStatic(toLog, position);
         }
 

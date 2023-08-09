@@ -159,6 +159,7 @@ namespace Managers
             
             NetworkManager.OnClientDisconnectCallback += OnClientDisconnected;
             NetworkManager.OnClientConnectedCallback += OnClientReconnected;
+            NetworkManager.OnTransportFailure += ConfirmedExit;
             
             CardDeck.Initialize();
 
@@ -651,8 +652,6 @@ namespace Managers
         
         private IEnumerator LocalGameplay()
         {
-            //todo display a loading slider
-            
             while (!board.Deck.IsEmpty && !GameOver)
             {
                 if (debugMode)
@@ -722,8 +721,6 @@ namespace Managers
         
         private IEnumerator OnlineGameplay()
         {
-            //todo display a loading slider
-            
             Debug.Log("Starting Gameplay Online");
             
             TurnState = TurnState.Over;
@@ -1154,6 +1151,7 @@ namespace Managers
 
         private void OnMeepleSkipped()
         {
+            placeMeeple.gameObject.SetActive(false);
             pullMeepleButton.gameObject.SetActive(false);
             cancelMeeple.gameObject.SetActive(false);
             skipMeeple.gameObject.SetActive(false);
@@ -1161,7 +1159,8 @@ namespace Managers
 
         private void MeepleSkipped()
         {
-            
+            placeMeeple.gameObject.SetActive(false);
+            cancelMeeple.gameObject.SetActive(false);
         }
 
         private void OnMeeplePlacement()
@@ -1184,7 +1183,7 @@ namespace Managers
     
         private void MeeplePlaced()
         {
-            
+           
         }
 
         public void Menu()
@@ -1199,21 +1198,14 @@ namespace Managers
         {
             if (board.IsOnline)
             {
-                //GetComponent<Timer>()?.Stop();
-                //TimerUI.HideTimer_Static();
-                //LobbyManager.StopReconnecting();
-                        
-#pragma warning disable 4014
-                //LobbyManager.LeaveLobbyAsync();
-#pragma warning restore 4014
-
+                GetComponent<Timer>()?.Stop();
+                TimerUI.HideTimer_Static();
+                LobbyManager.StopReconnecting();
+                
                 StartCoroutine(CleanAndExit());
-
-                //ExitGame();
             }
             else
             {
-
                 try
                 {
                     StopCoroutine(gameplay);

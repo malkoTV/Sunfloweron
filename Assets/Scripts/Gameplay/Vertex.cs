@@ -91,7 +91,9 @@ namespace Gameplay
 
         private void OnMouseUpAsButton()
         {
-            edgesText.text = edges.Count + "/" + maxEdgeCount;
+            //edgesText.text = edges.Count + "/" + maxEdgeCount;
+            edgesText.text = Graph.ID.ToString();
+            
             edgesText.transform.position = Camera.main.WorldToScreenPoint(transform.position);
             edgesText.gameObject.SetActive(true);
         }
@@ -135,12 +137,14 @@ namespace Gameplay
         public void Visualize()
         {
             #if UNITY_EDITOR
-            
+
+            if (edgesText == null)
+            {
+                edgesText = Debug.CreateText(EdgesLeft, transform.position);
+                edgesText.gameObject.SetActive(false);
+            }
+
             if(edgesLines.Count == edges.Count) return;
-
-            edgesText = Debug.CreateText(EdgesLeft, transform.position);
-            edgesText.gameObject.SetActive(false);
-
             foreach (var other in edges)
             {
                 VisualizeEdge(other);

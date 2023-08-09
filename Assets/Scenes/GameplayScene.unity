@@ -1611,10 +1611,10 @@ RectTransform:
   m_Father: {fileID: 1420860304}
   m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 60.711, y: 109.600006}
+  m_SizeDelta: {x: 825.56, y: 128.27002}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &443384256
 MonoBehaviour:
@@ -5357,7 +5357,7 @@ PrefabInstance:
     - target: {fileID: 1641268235808379062, guid: 1a17bfc3914e83b44906fa4749110298,
         type: 3}
       propertyPath: m_RootOrder
-      value: 3
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 1641268235808379062, guid: 1a17bfc3914e83b44906fa4749110298,
         type: 3}
@@ -7337,10 +7337,10 @@ RectTransform:
   m_Father: {fileID: 443384255}
   m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 180}
-  m_AnchorMin: {x: 0.5, y: 0}
-  m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 60.710266, y: -273.39688}
-  m_SizeDelta: {x: 825.5627, y: 128.27}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: -0.00076293945, y: 0.13812256}
+  m_SizeDelta: {x: -0.4373169, y: 0.27000427}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1178901432
 MonoBehaviour:
@@ -9997,7 +9997,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 180}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 110.69995, y: -820.60315}
+  m_AnchoredPosition: {x: 412.76898, y: -511.33826}
   m_SizeDelta: {x: 825.6, y: 79.2032}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1621026063 stripped
@@ -10587,7 +10587,7 @@ PrefabInstance:
     - target: {fileID: 1641268235808379062, guid: 1a17bfc3914e83b44906fa4749110298,
         type: 3}
       propertyPath: m_RootOrder
-      value: 7
+      value: 9
       objectReference: {fileID: 0}
     - target: {fileID: 1641268235808379062, guid: 1a17bfc3914e83b44906fa4749110298,
         type: 3}
@@ -12350,7 +12350,7 @@ PrefabInstance:
     - target: {fileID: 2650681345288611138, guid: 4507846ccde2b2744a4fb6344b1df37b,
         type: 3}
       propertyPath: m_RootOrder
-      value: 14
+      value: 16
       objectReference: {fileID: 0}
     - target: {fileID: 2650681345288611138, guid: 4507846ccde2b2744a4fb6344b1df37b,
         type: 3}

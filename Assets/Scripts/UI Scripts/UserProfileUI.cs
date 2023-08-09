@@ -22,9 +22,6 @@ public class UserProfileUI : MonoBehaviour
         catch (Exception ex)
         {
             Debug.LogError("Not signed in");
-        }
-        finally
-        {
             SetIDText("  ");
             SetNameText("Player");
         }

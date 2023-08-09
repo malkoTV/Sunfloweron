@@ -35,32 +35,39 @@ namespace Tools
         public void Load(Board board)
         {
             Tile tile = null;
-            foreach (var turnData in turns)
+            for (var i = 0; i < turns.Count; i++)
             {
-                if (turnData is TileData tileData)
+                var turnData = turns[i];
+
+                TileData tileData = (TileData) turnData;
+                
+                tile = board.SpawnTile(tileData.TileIdx, tileData.Position);
+
+                //int rotations = (int)(tileData.Rotation / 90f);
+                int rotations = tileData.Rotation;
+
+                for (int j = 0; j < rotations; j++)
                 {
-                    tile = board.SpawnTile(tileData.TileIdx, tileData.Position);
+                    tile.Rotate();
+                }
 
-                    //int rotations = (int)(tileData.Rotation / 90f);
-                    int rotations = tileData.Rotation;
+                tile.Place();
 
-                    for (int i = 0; i < rotations; i++)
+                if (i + 1 < turns.Count)
+                {
+                    if (turns[i + 1] is MeepleData meepleData)
                     {
-                        tile.Rotate();
+                        if (tile == null) continue;
+
+                        Meeple meeple = board.SpawnMeeple(meepleData.PlayerId, tile, meepleData.Position);
+                        meeple.Place();
+
+                        i++;
                     }
-
-                    tile.Place();
                 }
-                else if (turnData is MeepleData meepleData)
-                {
-                    if(tile == null) continue;
 
-                    Meeple meeple = board.SpawnMeeple(meepleData.PlayerId, tile, meepleData.Position);
-                    meeple.Place();
-                }
-                
                 board.Score(false);
-                
+
                 board.Deselect();
             }
 

@@ -57,6 +57,7 @@
       <Path>Library</Path>
       <Path>Logs</Path>
       <Path>StandaloneBuild</Path>
+      <Path>SunfloweronBuild</Path>
       <Path>Temp</Path>
       <Path>UIElementsSchema</Path>
       <Path>UserSettings</Path>
