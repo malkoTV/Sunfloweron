@@ -151,6 +151,20 @@ namespace Managers
         {
             Current = this;
 
+            #if UNITY_WEBGL
+            CardDeck.Initialize();
+
+            board = Instantiate(boardPrefab).GetComponent<Board>();
+            board.Initialize();
+            board.vertexTypeIndicator = vertexTypeIndicator;
+            
+            board.IsOnline = LobbyManager.InLobby;
+            
+            InitializeButtons();
+            DisableAllButtons();
+            return;
+            #endif
+            
             localPlayer = new LocalPlayer("", 0, false, "LocalPlayer");
 
             LobbyManager.CurrentLobbyRefreshed += OnCurrentLobbyRefreshed;
@@ -202,14 +216,20 @@ namespace Managers
                 FinishGame();
             }
             #endif
+            #if !UNITY_WEBGL
             if (Input.GetKeyDown(KeyCode.Escape))
             {
                 Menu();
             }
+            #endif
         }
 
         private async void OnDisable()
         {
+            #if UNITY_WEBGL
+            return;
+            #endif
+            
             if (CurrentSave != null)
             {
                 SavingSystem.Save(CurrentSave);
@@ -625,6 +645,10 @@ namespace Managers
             playersCount = playerCount;
             CreatePlayersLocal(playersCount, names);
 
+            #if UNITY_WEBGL
+            CurrentSave = new SaveData();
+            #endif
+            
             CurrentSave.playerNames = names;
 
             GameOver = false;

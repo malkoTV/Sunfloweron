@@ -58,6 +58,7 @@
       <Path>Logs</Path>
       <Path>StandaloneBuild</Path>
       <Path>SunfloweronBuild</Path>
+      <Path>SunfloweronWebGL</Path>
       <Path>Temp</Path>
       <Path>UIElementsSchema</Path>
       <Path>UserSettings</Path>

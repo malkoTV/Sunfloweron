@@ -9,6 +9,7 @@ using UnityEngine.UI;
 using UnityEngine;
 using UnityEngine.Localization.Settings;
 using UnityEngine.Localization.SmartFormat.Extensions;
+using UnityEngine.SceneManagement;
 using Debug = Carcassonne.Debug;
 #if UNITY_EDITOR
 using ParrelSync;
@@ -89,6 +90,13 @@ public class MenuManager : MonoBehaviour
 
     private async void Start()
     {
+        #if UNITY_WEBGL
+        GameManager.newGame = true;
+        var op = SceneManager.LoadSceneAsync("GameplayScene");
+        LoadingScreen.Show_Static(op);
+        return;
+        #endif
+        
         AudioManager.PlayMusic("Menu theme");
         
         //loading everything
@@ -99,10 +107,12 @@ public class MenuManager : MonoBehaviour
 
     private void Update()
     {
+        #if !UNITY_WEBGL
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             ExitGame();
         }
+        #endif
     }
 
     #endregion
