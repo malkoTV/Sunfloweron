@@ -294,7 +294,7 @@ namespace Managers
                     string str = LocalizationSettings.StringDatabase
                         .GetLocalizedString("StringTable",
                             "lobby_failed");
-                    ConfirmationDialog.InitializeOK_Static(str, ExitGame);
+                    ConfirmationDialog.InitializeOK_Static(str, ConfirmedExit);
                 }
             }
         } 
@@ -429,7 +429,7 @@ namespace Managers
                         string str = LocalizationSettings.StringDatabase
                             .GetLocalizedString("StringTable",
                                 "host_left");
-                        ConfirmationDialog.InitializeOK_Static(str, ExitGame);
+                        ConfirmationDialog.InitializeOK_Static(str, ConfirmedExit);
                     }
                     else
                     {
@@ -492,7 +492,7 @@ namespace Managers
                 string str = LocalizationSettings.StringDatabase
                     .GetLocalizedString("StringTable",
                         "connection_not_found");
-                ConfirmationDialog.InitializeOK_Static(str, ExitGame);
+                ConfirmationDialog.InitializeOK_Static(str, ConfirmedExit);
                 Destroy(timer);
             });
             timer.Begin();
@@ -535,7 +535,7 @@ namespace Managers
                 string str = LocalizationSettings.StringDatabase
                     .GetLocalizedString("StringTable",
                         "not_enough_players");
-                ConfirmationDialog.InitializeOK_Static(str, ExitGame);
+                ConfirmationDialog.InitializeOK_Static(str, ConfirmedExit);
                 return;
             }
             
@@ -1020,7 +1020,7 @@ namespace Managers
             Players = Players.OrderByDescending(x => x.Score).ToList();
             
             AudioManager.PlaySound("Winning");
-            endGameUI.Initialize(Players, ExitGame);
+            endGameUI.Initialize(Players, ConfirmedExit);
         }
 
         [ServerRpc]
